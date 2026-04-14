@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.8.0.final using JasperReports Library version 6.8.0-2ed8dfabb690ff337a5797129f2cd92902b0c87b  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" pageWidth="660" pageHeight="410" columnWidth="620" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="31c33b0f-84fd-4efa-ab79-dbe2e1e0caa6">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="111"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Koneksi database"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="namars" class="java.lang.String"/>
+	<parameter name="alamatrs" class="java.lang.String"/>
+	<parameter name="kotars" class="java.lang.String"/>
+	<parameter name="propinsirs" class="java.lang.String"/>
+	<parameter name="kontakrs" class="java.lang.String"/>
+	<parameter name="emailrs" class="java.lang.String"/>
+	<parameter name="logo" class="java.io.InputStream"/>
+	<queryString>
+		<![CDATA[select * from temporary_booking_registrasi order by no asc]]>
+	</queryString>
+	<field name="no" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp1" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp2" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp3" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp4" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp5" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp6" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp7" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp8" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp9" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp10" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp11" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp12" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp13" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp14" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp15" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp16" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp17" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp18" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp19" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp20" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp21" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp22" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp23" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp24" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp25" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp26" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp27" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp28" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp29" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp30" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp31" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp32" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp33" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp34" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp35" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp36" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="temp37" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<detail>
+		<band height="355" splitType="Stretch">
+			<staticText>
+				<reportElement x="-12" y="120" width="92" height="14" uuid="3519dd96-58d7-4172-ac99-ae2f1269ba5a"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[NO. RM]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-12" y="135" width="92" height="13" uuid="b5e4df10-847b-47f4-97b0-116a4e54ff5f"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[NAMA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-12" y="106" width="92" height="13" uuid="4461cbe5-4c99-4a4f-94fe-19cf80b7112f"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[NO. SURAT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-12" y="149" width="92" height="13" uuid="99096f17-8a67-4cba-b519-e1e634c9d332"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[DIAGNOSA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-12" y="163" width="92" height="17" uuid="ddc0f4e9-d224-42a8-8750-59128c711001"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[TERAPI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="57" y="106" width="34" height="13" uuid="966d6b37-0616-406e-a982-b2ffcf6ebf56"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="57" y="120" width="34" height="14" uuid="93532044-bc7b-4304-983e-0fb952defd2a"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="57" y="135" width="34" height="13" uuid="4c78e500-84e8-422c-9f6d-c3e20664fe70"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="57" y="149" width="34" height="13" uuid="35a77530-c4e9-4f09-9aba-7e8dc5b35179"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="57" y="163" width="34" height="17" uuid="465373af-e18b-413c-906f-d062f81d6e25"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="64" y="106" width="196" height="13" uuid="eacc3a0c-a07e-467c-8270-a58f541098de"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp12}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="64" y="120" width="196" height="14" uuid="ad277fef-04e5-4695-b44e-b906051259bb"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="64" y="135" width="196" height="13" uuid="45a23da6-422d-44b2-bd13-176bde2d0bb1"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp3}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="64" y="149" width="196" height="13" uuid="2f8dc291-7f17-4a77-b95d-529bbe748315"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp4}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="64" y="163" width="196" height="17" uuid="cc769000-a76c-40f6-a7ef-f28767392170"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp5}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-12" y="209" width="272" height="15" uuid="a06c83db-9b0b-4d2c-9670-aa161311a25a"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Tanggal surat rujukan "+$F{temp11}.substring( 0, 10 )]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="-12" y="225" width="272" height="13" uuid="749d395a-ad0e-49c7-a654-49fc47d270bf"/>
+				<textElement markup="none">
+					<font fontName="Tahoma" size="10" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Belum dapat dikembalikan ke Fasilitas Perujuk dengan alasan]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="-12" y="239" width="272" height="14" uuid="1d10b82b-7e62-4180-8b92-d85387ebe2a9"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["1. "+$F{temp6}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-12" y="254" width="272" height="13" uuid="26945079-7f99-4238-99e7-9ebc8ec625da"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["2. "+$F{temp7}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="262" y="106" width="354" height="13" uuid="65fbede1-62f0-4f0d-bac7-ed70d24f2bf7"/>
+				<textElement markup="none">
+					<font fontName="Tahoma" size="10" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Rencana tindak lanjut yang akan diberikan pada ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="262" y="120" width="354" height="14" uuid="add3597f-fd5e-4ba3-ab4a-e25d58714947"/>
+				<textElement markup="none">
+					<font fontName="Tahoma" size="10" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[kunjungan berikutnya]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="262" y="149" width="354" height="14" uuid="9ffb53bb-b694-4428-b006-ec4a23534137"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["2. "+$F{temp9}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="262" y="135" width="354" height="13" uuid="5a7eba87-6e51-467a-9516-b59fbdb22d13"/>
+				<textElement markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["1. "+$F{temp8}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="262" y="164" width="354" height="16" uuid="b63f4f66-3a95-49ef-bcce-208fd7d8c9c6"/>
+				<textElement markup="none">
+					<font fontName="Tahoma" size="10" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Surat keterangan ini digunakan untuk 1 (satu) kali kunjungan dengan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="262" y="181" width="354" height="15" uuid="59a61f1b-e142-4cb0-82dc-6da026155683"/>
+				<textElement markup="none">
+					<font fontName="Tahoma" size="10" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[diagnosa di atas pada tanggal :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="344" y="174" width="214" height="28" uuid="90c34248-1f11-4c95-abd1-304c0738200d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="DejaVu Sans" size="14" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp10}.substring( 0, 10 )]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="280" y="243" width="335" height="14" uuid="95ecc72b-7c9f-498c-8700-4530ea3fbfb6"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{kotars}+","]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="280" y="257" width="336" height="13" uuid="62131289-eada-4b78-879b-1b1884550bab"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Dokter]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="280" y="319" width="336" height="35" uuid="048c4afc-106e-4ef1-8d99-8a4cda15e7ba"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["( "+$F{temp15}+" )"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-12" y="44" width="628" height="12" uuid="5e0fc30e-2304-4887-b5d7-45a060168dea"/>
+				<textElement textAlignment="Center">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{kontakrs}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="-10" y="57" width="625" height="12" uuid="db4caecb-2b3a-4e36-968d-45dc427daa03"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA["E-mail : "+$P{emailrs}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="-12" y="79" width="628" height="21" uuid="f777569c-9d0d-4473-9cbb-c704b21d6c5e"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Tahoma" size="12" isBold="true" isUnderline="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[SURAT KONTROL PASIEN]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="-12" y="30" width="628" height="14" uuid="78c07feb-635a-4f3d-9385-e36e54b9c086"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{alamatrs}+", "+$P{kotars}+", "+$P{propinsirs}]]></textFieldExpression>
+			</textField>
+			<image scaleImage="FillFrame" onErrorType="Blank">
+				<reportElement x="-7" y="17" width="54" height="48" uuid="9b4cee94-3f59-414c-9478-a025ddda27be"/>
+				<imageExpression><![CDATA[$P{logo}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="-12" y="17" width="628" height="14" uuid="d29aaf3e-1b83-46c1-9b8f-13837e1a4995"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="12" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{namars}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="-8" y="72" width="615" height="1" uuid="57be94bb-ca93-4355-a131-e09130cb6c91"/>
+				<graphicElement>
+					<pen lineWidth="2.0" lineStyle="Double"/>
+				</graphicElement>
+			</line>
+			<textField>
+				<reportElement x="64" y="176" width="196" height="34" uuid="1ff001a6-3a8c-405e-88c0-4e31bab1f726"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{temp17}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="57" y="176" width="9" height="16" uuid="bc778508-93ae-405e-b94f-eb5a0c204c8d"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-12" y="177" width="68" height="15" uuid="a15307d0-e3d2-471d-b377-00c98c9c955d"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="11" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Poliklinik]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement x="280" y="269" width="336" height="49" uuid="db7b8b35-5325-4680-8cde-cfedda14b3d8"/>
+				<jr:QRCode xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<jr:codeExpression><![CDATA[$F{temp14}]]></jr:codeExpression>
+				</jr:QRCode>
+			</componentElement>
+			<staticText>
+				<reportElement x="-12" y="279" width="69" height="11" forecolor="#000000" uuid="a8fe8f5c-d96b-47ca-a7ad-0f706581edfe"/>
+				<textElement>
+					<font size="8" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Penting ...!!!]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="291" width="279" height="10" uuid="416e9049-ef18-4278-8af9-df25d5d63455"/>
+				<textElement>
+					<font fontName="Tahoma" size="7" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[1. Jadwal kontrol harus sesuai dengan tanggal disurat ini]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="302" width="279" height="10" uuid="e4439f48-3b4e-4d13-b2cc-dcdffca6a860"/>
+				<textElement>
+					<font fontName="Tahoma" size="7" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[2. Jika anda datang lebih awal tidak sesuai tanggal disurat ini, ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="10" y="313" width="169" height="10" uuid="588cd41a-1de5-4aea-8776-627b17bdb53c"/>
+				<textElement>
+					<font fontName="Tahoma" size="7" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[maka anda tidak akan bisa dilayani. ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="324" width="279" height="10" uuid="5c41eebe-e8ce-44d9-8fdd-e6120e8664bc"/>
+				<textElement>
+					<font fontName="Tahoma" size="7" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[3. Dan jika jadwal anda terlewatkan maka akan dijadwalkan ulang.]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+</jasperReport>
