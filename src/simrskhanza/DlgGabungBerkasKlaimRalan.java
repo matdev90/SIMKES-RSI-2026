@@ -18,8 +18,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -35,6 +38,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
+import javafx.concurrent.Worker;
 import static javafx.concurrent.Worker.State.FAILED;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
@@ -2405,7 +2409,7 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
                     + "left join bridging_sep on bridging_sep.no_rawat=reg_periksa.no_rawat and bridging_sep.jnspelayanan='2' "
                     + "left join bridging_sep_internal on bridging_sep_internal.no_rawat=reg_periksa.no_rawat "
                     + "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "
-                    + "where reg_periksa.tgl_registrasi between ? and ? and reg_periksa.status_lanjut='Ralan' and reg_periksa.kd_pj='A66' and reg_periksa.stts<>'Batal'"
+                    + "where reg_periksa.tgl_registrasi between ? and ? and reg_periksa.status_lanjut='Ralan' and reg_periksa.kd_pj='BPJ' and reg_periksa.stts<>'Batal'"
                     + (semua ? "" : "and (reg_periksa.kd_pj like ? or poliklinik.nm_poli like ? or dokter.nm_dokter like ? or reg_periksa.no_rkm_medis like ? or pasien.nm_pasien like ? or bridging_sep.no_sep like ?) "));
             try {
                 pskasir.setString(1, Valid.SetTgl(DTPCari1.getSelectedItem() + ""));
@@ -2908,96 +2912,123 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
     public void setCoderNik(String nik) {
         lblCoderNIK.setText(nik);
     }
-
+    
     public void tampilINACBG() {
-        String url = "http://" + koneksiDB.HOSTHYBRIDWEB() + ":" + koneksiDB.PORTWEB() + "/"
-                + koneksiDB.HYBRIDWEB() + "/"
-                + "inacbg/login.php?act=login&usere=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB() + "&page=DetailKirimMod&codernik="
-                + lblCoderNIK.getText() + "&norawat=" + lblNoRawat.getText();
-//         System.out.println(url);
+    try {
+        String baseUrl = "http://" + koneksiDB.HOSTHYBRIDWEB() + ":" + koneksiDB.PORTWEB() + "/" + koneksiDB.HYBRIDWEB();
+        
+        // Debug: Print URL yang akan diakses
+        String url = baseUrl + "/inacbg/login.php?act=login"
+                + "&usere=" + URLEncoder.encode(koneksiDB.USERHYBRIDWEB(), StandardCharsets.UTF_8)
+                + "&passwordte=" + URLEncoder.encode(koneksiDB.PASHYBRIDWEB(), StandardCharsets.UTF_8)
+                + "&page=DetailKirimMod"
+                + "&codernik=" + URLEncoder.encode(lblCoderNIK.getText(), StandardCharsets.UTF_8)
+                + "&norawat=" + URLEncoder.encode(lblNoRawat.getText(), StandardCharsets.UTF_8);
+        
+        //System.out.println("🔗 URL INACBG: " + url);
+
         Platform.runLater(() -> {
             WebView view = new WebView();
             engine = view.getEngine();
+            
+            // PENTING: Aktifkan JavaScript dan Cookies
             engine.setJavaScriptEnabled(true);
-            engine.setCreatePopupHandler(new Callback<PopupFeatures, WebEngine>() {
-                @Override
-                public WebEngine call(PopupFeatures p) {
-                    Stage stage = new Stage(StageStyle.TRANSPARENT);
-                    return view.getEngine();
+            engine.setCreatePopupHandler(p -> null);
+            
+            // Track loading state
+//            engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+//                if (newState == Worker.State.SUCCEEDED) {
+//                    System.out.println("✅ Halaman berhasil dimuat: " + engine.getLocation());
+//                    System.out.println("📄 HTML Title: " + engine.getTitle());
+//                    
+//                    // Cek apakah redirect ke DetailKirimMod berhasil
+//                    if (engine.getLocation().contains("DetailKirimMod")) {
+//                        System.out.println("✅ Redirect ke DetailKirimMod berhasil!");
+//                    } else {
+//                        System.out.println("⚠️ Redirect gagal! Lokasi saat ini: " + engine.getLocation());
+//                    }
+//                } else if (newState == Worker.State.FAILED) {
+//                    System.err.println("❌ Gagal memuat halaman");
+//                } else if (newState == Worker.State.RUNNING) {
+//                    System.out.println("⏳ Loading: " + engine.getLocation());
+//                }
+//            });
+            
+            // Handle error
+            engine.getLoadWorker().exceptionProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal != null) {
+                    System.err.println("❌ Exception: " + newVal.getMessage());
+                    newVal.printStackTrace();
                 }
             });
-            engine.getLoadWorker().exceptionProperty()
-                    .addListener((ObservableValue<? extends Throwable> o, Throwable old, final Throwable value) -> {
-                        if (engine.getLoadWorker().getState() == FAILED) {
-                            SwingUtilities.invokeLater(() -> {
-                                JOptionPane.showMessageDialog(panelInacbg,
-                                        (value != null)
-                                                ? engine.getLocation() + "\n" + value.getMessage()
-                                                : engine.getLocation() + "\nUnexpected Catatan.",
-                                        "Loading Catatan...",
-                                        JOptionPane.ERROR_MESSAGE);
-                            });
-                        }
-                    });
-
-            jfxPanelinacbg.setScene(new Scene(view));
-
-            try {
-                engine.load(url);
-                // System.out.println(alamat);
-            } catch (Exception exception) {
-                engine.load(url);
-            }
+            
+            // Set scene
+            jfxPanelinacbg.setScene(new Scene(view, 800, 600));
+            
+            // Load URL
+            engine.load(url);
         });
 
-        panelInacbg.add(jfxPanelinacbg, BorderLayout.CENTER);
+        // Tambahkan panel ke Swing
+        SwingUtilities.invokeLater(() -> {
+            panelInacbg.removeAll();
+            panelInacbg.add(jfxPanelinacbg, BorderLayout.CENTER);
+            panelInacbg.revalidate();
+            panelInacbg.repaint();
+        });
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(panelInacbg, 
+            "Error: " + e.getMessage(), 
+            "Gagal Load Form", 
+            JOptionPane.ERROR_MESSAGE);
     }
+}
 
     public void tampilInvoice() {
-        String url = "http://" + koneksiDB.HOSTHYBRIDWEB() + ":" + koneksiDB.PORTWEB() + "/"
-                + koneksiDB.HYBRIDWEB() + "/berkasrawat/pages/billingtampil.php?norawat=" + koneksiDB.USERHYBRIDWEB() + "&passwordte=" + koneksiDB.PASHYBRIDWEB()
-                + "&norawat=" + lblNoRawat.getText() + "&page=Billing";
-        // System.out.println(url);
-        Platform.runLater(() -> {
-            // System.out.println("panel invoice dipanggil : " + url);
-            WebView view = new WebView();
-            engine = view.getEngine();
-            engine.setJavaScriptEnabled(true);
-            engine.setCreatePopupHandler(new Callback<PopupFeatures, WebEngine>() {
-                @Override
-                public WebEngine call(PopupFeatures p) {
-                    Stage stage = new Stage(StageStyle.TRANSPARENT);
-                    return view.getEngine();
-                }
-            });
-            engine.getLoadWorker().exceptionProperty()
-                    .addListener((ObservableValue<? extends Throwable> o, Throwable old, final Throwable value) -> {
-                        if (engine.getLoadWorker().getState() == FAILED) {
-                            SwingUtilities.invokeLater(() -> {
-                                JOptionPane.showMessageDialog(panelInvoices,
-                                        (value != null)
-                                                ? engine.getLocation() + "\n" + value.getMessage()
-                                                : engine.getLocation() + "\nUnexpected Catatan.",
-                                        "Loading Catatan...",
-                                        JOptionPane.ERROR_MESSAGE);
-                            });
-                        }
-                    });
-
-            jfxinvoices.setScene(new Scene(view));
-
-            try {
-                engine.load(url);
-                // System.out.println(alamat);
-            } catch (Exception exception) {
-                engine.load(url);
+    String url = "http://" + koneksiDB.HOSTHYBRIDWEB() + ":" + koneksiDB.PORTWEB() + "/"
+            + koneksiDB.HYBRIDWEB() + "/berkasrawat/pages/billingtampil.php?"
+            + "user=" + koneksiDB.USERHYBRIDWEB() 
+            + "&password=" + koneksiDB.PASHYBRIDWEB()
+            + "&norawat=" + lblNoRawat.getText() 
+            + "&page=Billing";
+    
+    Platform.runLater(() -> {
+        WebView view = new WebView();
+        engine = view.getEngine();
+        engine.setJavaScriptEnabled(true);
+        engine.setCreatePopupHandler(new Callback<PopupFeatures, WebEngine>() {
+            @Override
+            public WebEngine call(PopupFeatures p) {
+                Stage stage = new Stage(StageStyle.TRANSPARENT);
+                return view.getEngine();
             }
         });
-
-        panelInvoices.add(jfxinvoices, BorderLayout.CENTER);
-
-    }
-
+        engine.getLoadWorker().exceptionProperty()
+                .addListener((ObservableValue<? extends Throwable> o, Throwable old, final Throwable value) -> {
+                    if (engine.getLoadWorker().getState() == FAILED) {
+                        SwingUtilities.invokeLater(() -> {
+                            JOptionPane.showMessageDialog(panelInvoices,
+                                    (value != null)
+                                            ? engine.getLocation() + "\n" + value.getMessage()
+                                            : engine.getLocation() + "\nUnexpected Error.",
+                                    "Loading Error...",
+                                    JOptionPane.ERROR_MESSAGE);
+                        });
+                    }
+                });
+        jfxinvoices.setScene(new Scene(view));
+        try {
+            engine.load(url);
+            System.out.println("Engine loaded successfully");
+        } catch (Exception exception) {
+            System.out.println("Error loading engine: " + exception.getMessage());
+            engine.load(url);
+        }
+    });
+    panelInvoices.add(jfxinvoices, BorderLayout.CENTER);
+}
     private void btnTriase() {
         if (tbRalan.getSelectedRow() > -1) {
             try {

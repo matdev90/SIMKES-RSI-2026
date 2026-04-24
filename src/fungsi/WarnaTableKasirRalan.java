@@ -34,11 +34,11 @@ public class WarnaTableKasirRalan extends DefaultTableCellRenderer {
             component.setBackground(new Color(152,152,156));
             component.setForeground(new Color(245,245,255));
         }else if(table.getValueAt(row,10).toString().equals("Dirawat")){
-            component.setBackground(new Color(119,221,119));
+            component.setBackground(new Color(255,102,0));
             component.setForeground(new Color(245,255,245));
         }
         if(table.getValueAt(row,15).toString().equals("Sudah Bayar")){
-            component.setBackground(new Color(50,50,50));
+            component.setBackground(new Color(0,153,51));
             component.setForeground(new Color(255,255,255));
         }
         return component;

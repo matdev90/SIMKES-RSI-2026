@@ -392,52 +392,75 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
     // End of variables declaration//GEN-END:variables
 
     private void tampil() {  
-        Valid.tabelKosong(tabMode);
-        try{
-            file=new File("./cache/pegawai.iyem");
-            file.createNewFile();
-            fileWriter = new FileWriter(file);
-            StringBuilder iyembuilder = new StringBuilder();
-            ps=koneksi.prepareStatement("select pegawai.nik,pegawai.nama,pegawai.jk,pegawai.jbtn,pegawai.jnj_jabatan,pegawai.departemen,pegawai.bidang,pegawai.stts_wp,pegawai.stts_kerja,"+
-                 "pegawai.npwp,pegawai.pendidikan,pegawai.tmp_lahir,pegawai.tgl_lahir,pegawai.alamat,pegawai.kota,pegawai.mulai_kerja,pegawai.ms_kerja,"+
-                 "pegawai.indexins,pegawai.bpd,pegawai.rekening,pegawai.stts_aktif,pegawai.wajibmasuk,pegawai.mulai_kontrak,pegawai.no_ktp from pegawai "+
-                 "where pegawai.stts_aktif<>'KELUAR' order by pegawai.id ASC ");
-            try {
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    tabMode.addRow(new Object[]{
-                       rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6),rs.getString(7),rs.getString(8),rs.getString(9),rs.getString(10),
-                       rs.getString(11),rs.getString(12),rs.getString(13),rs.getString(14),rs.getString(15),rs.getString(16),rs.getString(17),rs.getString(18),rs.getString(19),rs.getString(20),
-                       rs.getString(21),rs.getString(22),rs.getString(23),rs.getString(24)
-                    });
-                    iyembuilder.append("{\"NIP\":\"").append(rs.getString(1)).append("\",\"Nama\":\"").append(rs.getString(2).replaceAll("\"","")).append("\",\"JK\":\"").append(rs.getString(3)).append("\",\"Jabatan\":\"").append(rs.getString(4)).append("\",\"KodeJenjang\":\"").append(rs.getString(5)).append("\",\"Departemen\":\"").append(rs.getString(6)).append("\",\"Bidang\":\"").append(rs.getString(7)).append("\",\"Status\":\"").append(rs.getString(8)).append("\",\"StatusKaryawan\":\"").append(rs.getString(9)).append("\",\"NPWP\":\"").append(rs.getString(10)).append("\",\"Pendidikan\":\"").append(rs.getString(11)).append("\",\"TmpLahir\":\"").append(rs.getString(12)).append("\",\"TglLahir\":\"").append(rs.getString(13)).append("\",\"Alamat\":\"").append(rs.getString(14).replaceAll("\"","")).append("\",\"Kota\":\"").append(rs.getString(15).replaceAll("\"","")).append("\",\"MulaiKerja\":\"").append(rs.getString(16)).append("\",\"KodeMsKerja\":\"").append(rs.getString(17)).append("\",\"KodeIndex\":\"").append(rs.getString(18)).append("\",\"BPD\":\"").append(rs.getString(19)).append("\",\"Rekening\":\"").append(rs.getString(20)).append("\",\"SttsAktif\":\"").append(rs.getString(21)).append("\",\"WajibMasuk\":\"").append(rs.getString(22)).append("\",\"MulaiKontrak\":\"").append(rs.getString(23)).append("\",\"NoKTP\":\"").append(rs.getString(24)).append("\"},");
-                }
-            } catch (Exception e) {
-                System.out.println("Note : "+e);
-            }finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
-            }  
-            
-            if (iyembuilder.length() > 0) {
-                iyembuilder.setLength(iyembuilder.length() - 1);
-                fileWriter.write("{\"pegawai\":["+iyembuilder+"]}");
-                fileWriter.flush();
+    Valid.tabelKosong(tabMode);
+    try{
+        file=new File("./cache/pegawai.iyem");
+        file.createNewFile();
+        fileWriter = new FileWriter(file);
+        StringBuilder iyembuilder = new StringBuilder();
+        
+        ps=koneksi.prepareStatement("select pegawai.nik,pegawai.nama,pegawai.jk,pegawai.jbtn,pegawai.jnj_jabatan,pegawai.departemen,pegawai.bidang,pegawai.stts_wp,pegawai.stts_kerja,"+
+             "pegawai.npwp,pegawai.pendidikan,pegawai.tmp_lahir,pegawai.tgl_lahir,pegawai.alamat,pegawai.kota,pegawai.mulai_kerja,pegawai.ms_kerja,"+
+             "pegawai.indexins,pegawai.bpd,pegawai.rekening,pegawai.stts_aktif,pegawai.wajibmasuk,pegawai.mulai_kontrak,pegawai.no_ktp from pegawai "+
+             "where pegawai.stts_aktif<>'KELUAR' order by pegawai.id ASC ");
+        try {
+            rs=ps.executeQuery();
+            while(rs.next()){
+                // ✅ SANITASI: Bersihkan karakter kontrol sebelum masuk JSON
+                String nip = sanitizeJson(rs.getString(1));
+                String nama = sanitizeJson(rs.getString(2));
+                String jk = sanitizeJson(rs.getString(3));
+                String jbtn = sanitizeJson(rs.getString(4));
+                String jnj = sanitizeJson(rs.getString(5));
+                String dept = sanitizeJson(rs.getString(6));
+                String bidang = sanitizeJson(rs.getString(7));
+                String stts_wp = sanitizeJson(rs.getString(8));
+                String stts_kerja = sanitizeJson(rs.getString(9));
+                String npwp = sanitizeJson(rs.getString(10));
+                String pendidikan = sanitizeJson(rs.getString(11));
+                String tmp_lahir = sanitizeJson(rs.getString(12));
+                String tgl_lahir = sanitizeJson(rs.getString(13));
+                String alamat = sanitizeJson(rs.getString(14));
+                String kota = sanitizeJson(rs.getString(15));
+                String mulai_kerja = sanitizeJson(rs.getString(16));
+                String ms_kerja = sanitizeJson(rs.getString(17));
+                String indexins = sanitizeJson(rs.getString(18));
+                String bpd = sanitizeJson(rs.getString(19));
+                String rekening = sanitizeJson(rs.getString(20));
+                String stts_aktif = sanitizeJson(rs.getString(21));
+                String wajibmasuk = sanitizeJson(rs.getString(22));
+                String mulai_kontrak = sanitizeJson(rs.getString(23));
+                String no_ktp = sanitizeJson(rs.getString(24));
+                
+                tabMode.addRow(new Object[]{
+                   rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6),rs.getString(7),rs.getString(8),rs.getString(9),rs.getString(10),
+                   rs.getString(11),rs.getString(12),rs.getString(13),rs.getString(14),rs.getString(15),rs.getString(16),rs.getString(17),rs.getString(18),rs.getString(19),rs.getString(20),
+                   rs.getString(21),rs.getString(22),rs.getString(23),rs.getString(24)
+                });
+                
+                // ✅ Gunakan variabel yang sudah disanitize untuk JSON
+                iyembuilder.append("{\"NIP\":\"").append(nip).append("\",\"Nama\":\"").append(nama).append("\",\"JK\":\"").append(jk).append("\",\"Jabatan\":\"").append(jbtn).append("\",\"KodeJenjang\":\"").append(jnj).append("\",\"Departemen\":\"").append(dept).append("\",\"Bidang\":\"").append(bidang).append("\",\"Status\":\"").append(stts_wp).append("\",\"StatusKaryawan\":\"").append(stts_kerja).append("\",\"NPWP\":\"").append(npwp).append("\",\"Pendidikan\":\"").append(pendidikan).append("\",\"TmpLahir\":\"").append(tmp_lahir).append("\",\"TglLahir\":\"").append(tgl_lahir).append("\",\"Alamat\":\"").append(alamat).append("\",\"Kota\":\"").append(kota).append("\",\"MulaiKerja\":\"").append(mulai_kerja).append("\",\"KodeMsKerja\":\"").append(ms_kerja).append("\",\"KodeIndex\":\"").append(indexins).append("\",\"BPD\":\"").append(bpd).append("\",\"Rekening\":\"").append(rekening).append("\",\"SttsAktif\":\"").append(stts_aktif).append("\",\"WajibMasuk\":\"").append(wajibmasuk).append("\",\"MulaiKontrak\":\"").append(mulai_kontrak).append("\",\"NoKTP\":\"").append(no_ktp).append("\"},");
             }
-            
-            fileWriter.close();
-            iyembuilder=null;
-        }catch(Exception e){
-            System.out.println("Notifikasi : "+e);
-        }finally {
-            if (fileWriter != null) try { fileWriter.close(); } catch (Exception e) {}
+        } catch (Exception e) {
+            System.out.println("Note : "+e);
+        }finally{
+            if(rs!=null){ rs.close(); }
+            if(ps!=null){ ps.close(); }
+        }  
+        
+        if (iyembuilder.length() > 0) {
+            iyembuilder.setLength(iyembuilder.length() - 1);
+            fileWriter.write("{\"pegawai\":["+iyembuilder+"]}");
+            fileWriter.flush();
         }
-        LCount.setText(""+tabMode.getRowCount());
+        fileWriter.close();
+    }catch(Exception e){
+        System.out.println("Notifikasi : "+e);
+    }finally {
+        if (fileWriter != null) try { fileWriter.close(); } catch (Exception e) {}
     }
+    LCount.setText(""+tabMode.getRowCount());
+}
 
     public void emptTeks() {
         Kd2.setText("");   
@@ -449,79 +472,141 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
     }
     
     private void tampil2() {
-        try {
-            myObj = new FileReader("./cache/pegawai.iyem");
-            root = mapper.readTree(myObj);
-            Valid.tabelKosong(tabMode);
-            response = root.path("pegawai");
-            if(response.isArray()){
-                if(TCari.getText().trim().equals("")){
-                    for(JsonNode list:response){
-                        tabMode.addRow(new Object[]{
-                            list.path("NIP").asText(),list.path("Nama").asText(),list.path("JK").asText(),list.path("Jabatan").asText(),list.path("KodeJenjang").asText(),list.path("Departemen").asText(),list.path("Bidang").asText(),list.path("Status").asText(),list.path("StatusKaryawan").asText(),list.path("NPWP").asText(),list.path("Pendidikan").asText(),list.path("TmpLahir").asText(),list.path("TglLahir").asText(),list.path("Alamat").asText(),list.path("Kota").asText(),list.path("MulaiKerja").asText(),list.path("KodeMsKerja").asText(),list.path("KodeIndex").asText(),list.path("BPD").asText(),list.path("Rekening").asText(),list.path("SttsAktif").asText(),list.path("WajibMasuk").asText(),list.path("MulaiKontrak").asText(),list.path("NoKTP").asText()
-                        });
-                    }
-                }else{
-                    for(JsonNode list:response){
-                        if(list.path("NIP").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Nama").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Jabatan").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Bidang").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Departemen").asText().toLowerCase().contains(TCari.getText().toLowerCase())){
-                            tabMode.addRow(new Object[]{
-                                list.path("NIP").asText(),list.path("Nama").asText(),list.path("JK").asText(),list.path("Jabatan").asText(),list.path("KodeJenjang").asText(),list.path("Departemen").asText(),list.path("Bidang").asText(),list.path("Status").asText(),list.path("StatusKaryawan").asText(),list.path("NPWP").asText(),list.path("Pendidikan").asText(),list.path("TmpLahir").asText(),list.path("TglLahir").asText(),list.path("Alamat").asText(),list.path("Kota").asText(),list.path("MulaiKerja").asText(),list.path("KodeMsKerja").asText(),list.path("KodeIndex").asText(),list.path("BPD").asText(),list.path("Rekening").asText(),list.path("SttsAktif").asText(),list.path("WajibMasuk").asText(),list.path("MulaiKontrak").asText(),list.path("NoKTP").asText()
-                            });
-                        }
-                    }
-                }
-            }
-            myObj.close();
-        } catch (Exception ex) {
-            if(ex.toString().contains("java.io.FileNotFoundException")){
-                tampil();
-            }else{
-                System.out.println("Notifikasi : "+ex);
-            }
-        } finally {
-            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
-            response = null;
-            root = null;
-        }
-    } 
-    
-    public String tampil3(String kode) {
-        try {
-            if(Valid.daysOld("./cache/pegawai.iyem")>7){
-                tampil();
-            }
-        } catch (Exception e) {
-            if(e.toString().contains("No such file or directory")){
-                tampil();
-            }
+    try {
+        File cacheFile = new File("./cache/pegawai.iyem");
+        if (!cacheFile.exists()) {
+            tampil(); // Generate cache jika belum ada
+            return;
         }
         
-        String iyem="";
-        try {
-            myObj = new FileReader("./cache/pegawai.iyem");
-            root = mapper.readTree(myObj);
-            response = root.path("pegawai");
-            if(response.isArray()){
-                for(JsonNode list:response){
-                    if(list.path("NIP").asText().equalsIgnoreCase(kode)){
-                        iyem=list.path("Nama").asText();
-                        break;
-                    }
+        myObj = new FileReader(cacheFile);
+        root = mapper.readTree(myObj);
+        Valid.tabelKosong(tabMode);
+        response = root.path("pegawai");
+        
+        if (response != null && response.isArray()) {
+            String keyword = TCari.getText().trim().toLowerCase();
+            boolean hasKeyword = !keyword.isEmpty();
+            
+            for (JsonNode list : response) {
+                // ✅ Null-safe access dengan default value
+                String nip = safeGet(list, "NIP");
+                String nama = safeGet(list, "Nama");
+                String jk = safeGet(list, "JK");
+                String jabatan = safeGet(list, "Jabatan");
+                String kodeJenjang = safeGet(list, "KodeJenjang");
+                String departemen = safeGet(list, "Departemen");
+                String bidang = safeGet(list, "Bidang");
+                String status = safeGet(list, "Status");
+                String statusKaryawan = safeGet(list, "StatusKaryawan");
+                String npwp = safeGet(list, "NPWP");
+                String pendidikan = safeGet(list, "Pendidikan");
+                String tmpLahir = safeGet(list, "TmpLahir");
+                String tglLahir = safeGet(list, "TglLahir");
+                String alamat = safeGet(list, "Alamat");
+                String kota = safeGet(list, "Kota");
+                String mulaiKerja = safeGet(list, "MulaiKerja");
+                String kodeMsKerja = safeGet(list, "KodeMsKerja");
+                String kodeIndex = safeGet(list, "KodeIndex");
+                String bpd = safeGet(list, "BPD");
+                String rekening = safeGet(list, "Rekening");
+                String sttsAktif = safeGet(list, "SttsAktif");
+                String wajibMasuk = safeGet(list, "WajibMasuk");
+                String mulaiKontrak = safeGet(list, "MulaiKontrak");
+                String noKtp = safeGet(list, "NoKTP");
+                
+                // Filter berdasarkan keyword jika ada
+                if (!hasKeyword || 
+                    nip.toLowerCase().contains(keyword) ||
+                    nama.toLowerCase().contains(keyword) ||
+                    jabatan.toLowerCase().contains(keyword) ||
+                    bidang.toLowerCase().contains(keyword) ||
+                    departemen.toLowerCase().contains(keyword)) {
+                    
+                    tabMode.addRow(new Object[]{
+                        nip, nama, jk, jabatan, kodeJenjang, departemen, bidang,
+                        status, statusKaryawan, npwp, pendidikan, tmpLahir, tglLahir,
+                        alamat, kota, mulaiKerja, kodeMsKerja, kodeIndex, bpd, rekening,
+                        sttsAktif, wajibMasuk, mulaiKontrak, noKtp
+                    });
                 }
             }
-            myObj.close();
-        } catch (Exception ex) {
-            System.out.println("Notifikasi : "+ex);
-        } finally {
-            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
-            response = null;
-            root = null;
         }
-        if(iyem.equals("")){
-            iyem=Sequel.cariIsi("select pegawai.nama from pegawai where pegawai.nik=?",kode);
+        myObj.close();
+    } catch (com.fasterxml.jackson.core.JsonParseException e) {
+        // ✅ Jika JSON korup, hapus cache dan regenerate
+        System.out.println("Cache JSON korup, regenerate: " + e.getMessage());
+        try {
+            new File("./cache/pegawai.iyem").delete();
+        } catch (Exception ex) {}
+        tampil(); // Regenerate dari database
+    } catch (Exception ex) {
+        if (ex.toString().contains("java.io.FileNotFoundException")) {
+            tampil();
+        } else {
+            System.out.println("Notifikasi tampil2: " + ex);
         }
-        return iyem;
+    } finally {
+        if (myObj != null) try { myObj.close(); } catch (Exception e) {}
+        response = null;
+        root = null;
     }
+}
+    
+    public String tampil3(String kode) {
+    // Refresh cache jika sudah lama
+    try {
+        if (Valid.daysOld("./cache/pegawai.iyem") > 7) {
+            tampil();
+        }
+    } catch (Exception e) {
+        if (e.toString().contains("No such file or directory")) {
+            tampil();
+        }
+    }
+    
+    String iyem = "";
+    try {
+        File cacheFile = new File("./cache/pegawai.iyem");
+        if (!cacheFile.exists()) {
+            return Sequel.cariIsi("select pegawai.nama from pegawai where pegawai.nik=?", kode);
+        }
+        
+        myObj = new FileReader(cacheFile);
+        root = mapper.readTree(myObj);
+        response = root.path("pegawai");
+        
+        if (response != null && response.isArray()) {
+            for (JsonNode list : response) {
+                String nip = safeGet(list, "NIP");
+                if (nip != null && nip.equalsIgnoreCase(kode)) {
+                    iyem = safeGet(list, "Nama");
+                    break;
+                }
+            }
+        }
+        myObj.close();
+    } catch (com.fasterxml.jackson.core.JsonParseException e) {
+        // Jika JSON korup, fallback ke database
+        System.out.println("Cache JSON korup di tampil3: " + e.getMessage());
+        try { new File("./cache/pegawai.iyem").delete(); } catch (Exception ex) {}
+        iyem = Sequel.cariIsi("select pegawai.nama from pegawai where pegawai.nik=?", kode);
+    } catch (Exception ex) {
+        System.out.println("Notifikasi tampil3: " + ex);
+        // Fallback ke database jika cache gagal
+        iyem = Sequel.cariIsi("select pegawai.nama from pegawai where pegawai.nik=?", kode);
+    } finally {
+        if (myObj != null) try { myObj.close(); } catch (Exception e) {}
+        response = null;
+        root = null;
+    }
+    
+    // Fallback terakhir ke database jika cache tidak ditemukan
+    if (iyem == null || iyem.isEmpty()) {
+        iyem = Sequel.cariIsi("select pegawai.nama from pegawai where pegawai.nik=?", kode);
+    }
+    return iyem;
+}
     
     public String tampilJbatan(String kode) {
         try {
@@ -628,4 +713,19 @@ public final class DlgCariPegawai extends javax.swing.JDialog {
         executor.shutdownNow();
         super.dispose();
     }
+private String sanitizeJson(String input) {
+    if (input == null) return "";
+    return input
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t")
+        .replaceAll("[\\x00-\\x1F\\x7F]", ""); // Hapus karakter kontrol lain
+}
+private String safeGet(JsonNode node, String fieldName) {
+    if (node == null) return "";
+    // ✅ path() tidak pernah return null, asText() pada MissingNode return ""
+    return node.path(fieldName).asText();
+}
 }

@@ -7143,7 +7143,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                             "user.surat_pemesanan_dapur,user.pengajuan_barang_dapur,user.dapur_returbeli,user.hibah_dapur,user.ringkasan_penerimaan_dapur,user.ringkasan_pengajuan_dapur,"+
                             "user.ringkasan_pemesanan_dapur,user.ringkasan_returbeli_dapur,user.ringkasan_stokkeluar_dapur,user.dapur_stokkeluar_pertanggal,user.sirkulasi_dapur,"+
                             "user.sirkulasi_dapur2,user.verifikasi_penerimaan_dapur,user.nilai_penerimaan_vendor_dapur_perbulan,user.ringkasan_hutang_vendor_dapur,user.penilaian_psikologi_klinis,"+
-                            "user.penilaian_awal_medis_ranap_neonatus,user.penilaian_derajat_dehidrasi,user.ringkasan_jasa_tindakan_medis,user.pendapatan_per_akun,user.hasil_pemeriksaan_echo,"+
+                            "user.penilaian_awal_medis_ranap_neonatus,user.penilaian_derajat_dehidrasi,user.ringkasan_jasa_tindakan_medis,user.pendapatan_per_akun,user.berkas_klaim_ralan,user.berkas_klaim_ranap,user.hasil_pemeriksaan_echo,"+
                             "user.penilaian_bayi_baru_lahir,user.rl1_3_ketersediaan_kamar,user.pendapatan_per_akun_closing,user.pengeluaran_pengeluaran,user.skrining_diabetes_melitus,"+
                             "user.laporan_tindakan,user.pelaksanaan_informasi_edukasi,user.layanan_kedokteran_fisik_rehabilitasi,user.skrining_kesehatan_gigi_mulut_balita,user.skrining_anemia,"+
                             "user.layanan_program_kfr,user.skrining_hipertensi,user.skrining_kesehatan_penglihatan,user.catatan_observasi_hemodialisa,user.skrining_kesehatan_gigi_mulut_dewasa,"+
@@ -7164,7 +7164,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                             "user.pcra_icra_kelas_risiko_pencegahan,user.pcra_icra_tindakan_pengendalian,user.pcra_icra_identifkasi_risiko_infeksi,user.pcra_icra_identifkasi_risiko_keselamatan,"+
                             "user.pcra_icra_identifkasi_risiko_kebakaran,user.pcra_icra_identifkasi_risiko_utilitas,user.bpjs_daftar_resep_apotek,user.daftar_permintaan_resep_iterasi_bpjs,"+
                             "user.pcra_icra_pengkajian_risiko_prakonstruksi,user.pcra_icra_persyaratan_harus_dipenuhi,user.satu_sehat_kirim_questionresponse_telaah_farmasi,"+
-                            "user.satu_sehat_kirim_allergy_intolerance,user.berkas_klaim_ralan,user.berkas_klaim_ranap from user order by AES_DECRYPT(user.id_user,'nur')");
+                            "user.satu_sehat_kirim_allergy_intolerance from user order by AES_DECRYPT(user.id_user,'nur')");
                         try {
                             rs=ps.executeQuery();
                             i=0;
@@ -8278,7 +8278,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                            rs.getBoolean("penilaian_awal_medis_ranap_neonatus"),
                                            rs.getBoolean("penilaian_derajat_dehidrasi"),
                                            rs.getBoolean("ringkasan_jasa_tindakan_medis"),
-                                           rs.getBoolean("pendapatan_per_akun"),
+                                           rs.getBoolean("pendapatan_per_akun"),                                           
+                                           rs.getBoolean("berkas_klaim_ralan"),
+                                           rs.getBoolean("berkas_klaim_ranap"),
                                            rs.getBoolean("hasil_pemeriksaan_echo"),
                                            rs.getBoolean("penilaian_bayi_baru_lahir"),
                                            rs.getBoolean("rl1_3_ketersediaan_kamar"),
@@ -8365,8 +8367,6 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                            rs.getBoolean("pcra_icra_identifkasi_risiko_kebakaran"),
                                            rs.getBoolean("pcra_icra_identifkasi_risiko_utilitas"),
                                            rs.getBoolean("bpjs_daftar_resep_apotek"),
-                                           rs.getBoolean("berkas_klaim_ralan"),
-                                           rs.getBoolean("berkas_klaim_ranap"),
                                            rs.getBoolean("daftar_permintaan_resep_iterasi_bpjs"),
                                            rs.getBoolean("pcra_icra_pengkajian_risiko_prakonstruksi"),
                                            rs.getBoolean("pcra_icra_persyaratan_harus_dipenuhi"),
@@ -9473,7 +9473,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                        rs.getBoolean("penilaian_awal_medis_ranap_neonatus"),
                                        rs.getBoolean("penilaian_derajat_dehidrasi"),
                                        rs.getBoolean("ringkasan_jasa_tindakan_medis"),
-                                       rs.getBoolean("pendapatan_per_akun"),
+                                       rs.getBoolean("pendapatan_per_akun"),                                       
+                                       rs.getBoolean("berkas_klaim_ralan"),
+                                       rs.getBoolean("berkas_klaim_ranap"),
                                        rs.getBoolean("hasil_pemeriksaan_echo"),
                                        rs.getBoolean("penilaian_bayi_baru_lahir"),
                                        rs.getBoolean("rl1_3_ketersediaan_kamar"),
@@ -9560,8 +9562,6 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                        rs.getBoolean("pcra_icra_identifkasi_risiko_kebakaran"),
                                        rs.getBoolean("pcra_icra_identifkasi_risiko_utilitas"),
                                        rs.getBoolean("bpjs_daftar_resep_apotek"),
-                                       rs.getBoolean("berkas_klaim_ralan"),
-                                       rs.getBoolean("berkas_klaim_ranap"),
                                        rs.getBoolean("daftar_permintaan_resep_iterasi_bpjs"),
                                        rs.getBoolean("pcra_icra_pengkajian_risiko_prakonstruksi"),
                                        rs.getBoolean("pcra_icra_persyaratan_harus_dipenuhi"),

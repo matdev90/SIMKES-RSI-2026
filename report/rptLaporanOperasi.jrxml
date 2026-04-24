@@ -43,50 +43,54 @@
 	<parameter name="norawat" class="java.lang.String"/>
 	<parameter name="tanggaloperasi" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[SELECT
-     operasi.no_rawat,
-     reg_periksa.no_rkm_medis,
-     pasien.nm_pasien,
-     pasien.jk,
-     pasien.tgl_lahir,
-     reg_periksa.umurdaftar,
-     reg_periksa.sttsumur,
-     operasi.tgl_operasi,
-     operasi.jenis_anasthesi,
-     operasi.kategori,
-     laporan_operasi.diagnosa_preop,
-     laporan_operasi.diagnosa_postop,
-     laporan_operasi.jaringan_dieksekusi,
-     laporan_operasi.selesaioperasi,
-     laporan_operasi.permintaan_pa,
-     laporan_operasi.laporan_operasi,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.operator1 ) as operator1,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.operator2 ) as operator2,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.operator3 ) as operator3,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.asisten_operator1 ) as asistenoperator1,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.asisten_operator2 ) as asistenoperator2,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.asisten_operator3 ) as asistenoperator3,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.instrumen ) as instrumen,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.dokter_anak ) as dokteranak,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.perawaat_resusitas )as perawatresusitas,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.dokter_anestesi ) as anastesi,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.asisten_anestesi ) as asistenanastesi,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.asisten_anestesi2 ) as asistenanastesi2,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.bidan ) as bidan1,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.bidan2 ) as bidan2,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.bidan3 ) as bidan3,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.perawat_luar ) as perawatluar,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.omloop ) as omloop,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.omloop2 ) as omloop2,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.omloop3 ) as omloop3,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.omloop4 ) as omloop4,
-     ( SELECT nama FROM petugas WHERE petugas.nip = operasi.omloop5 ) as omloop5,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.dokter_pjanak ) as pjanak,
-     ( SELECT nm_dokter FROM dokter WHERE dokter.kd_dokter = operasi.dokter_umum ) as dokumum
-     from operasi inner join reg_periksa on operasi.no_rawat=reg_periksa.no_rawat
-     inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis inner join laporan_operasi
-     on operasi.no_rawat=laporan_operasi.no_rawat and operasi.tgl_operasi=laporan_operasi.tanggal
-     where operasi.tgl_operasi= $P{tanggaloperasi} and operasi.no_rawat= $P{norawat}]]>
+		<![CDATA[SELECT 
+         o.no_rawat,
+         r.no_rkm_medis,
+         p.nm_pasien,
+         p.jk,
+         p.tgl_lahir,
+         r.umurdaftar,
+         r.sttsumur,
+         o.tgl_operasi,
+         o.jenis_anasthesi,
+         o.kategori,
+         lo.diagnosa_preop,
+         lo.diagnosa_postop,
+         lo.jaringan_dieksekusi,
+         lo.selesaioperasi,
+         lo.permintaan_pa,
+         lo.laporan_operasi,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.operator1) AS operator1,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.operator2) AS operator2,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.operator3) AS operator3,
+         (SELECT nama FROM petugas WHERE nip = o.asisten_operator1) AS asistenoperator1,
+         (SELECT nama FROM petugas WHERE nip = o.asisten_operator2) AS asistenoperator2,
+         (SELECT nama FROM petugas WHERE nip = o.asisten_operator3) AS asistenoperator3,
+         (SELECT nama FROM petugas WHERE nip = o.instrumen) AS instrumen,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.dokter_anak) AS dokteranak,
+         (SELECT nama FROM petugas WHERE nip = o.perawaat_resusitas) AS perawatresusitas,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.dokter_anestesi) AS anastesi,
+         (SELECT nama FROM petugas WHERE nip = o.asisten_anestesi) AS asistenanastesi,
+         (SELECT nama FROM petugas WHERE nip = o.asisten_anestesi2) AS asistenanastesi2,
+         (SELECT nama FROM petugas WHERE nip = o.bidan) AS bidan1,
+         (SELECT nama FROM petugas WHERE nip = o.bidan2) AS bidan2,
+         (SELECT nama FROM petugas WHERE nip = o.bidan3) AS bidan3,
+         (SELECT nama FROM petugas WHERE nip = o.perawat_luar) AS perawatluar,
+         (SELECT nama FROM petugas WHERE nip = o.omloop) AS omloop,
+         (SELECT nama FROM petugas WHERE nip = o.omloop2) AS omloop2,
+         (SELECT nama FROM petugas WHERE nip = o.omloop3) AS omloop3,
+         (SELECT nama FROM petugas WHERE nip = o.omloop4) AS omloop4,
+         (SELECT nama FROM petugas WHERE nip = o.omloop5) AS omloop5,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.dokter_pjanak) AS pjanak,
+         (SELECT nm_dokter FROM dokter WHERE kd_dokter = o.dokter_umum) AS dokumum
+    FROM operasi o
+    INNER JOIN reg_periksa r ON o.no_rawat = r.no_rawat
+    INNER JOIN pasien p ON r.no_rkm_medis = p.no_rkm_medis
+    LEFT JOIN laporan_operasi lo 
+           ON o.no_rawat = lo.no_rawat 
+          AND DATE(o.tgl_operasi) = DATE(lo.tanggal)
+    WHERE DATE_FORMAT(o.tgl_operasi, '%Y-%m-%d') = LEFT($P{tanggaloperasi}, 10)
+      AND TRIM(o.no_rawat) = TRIM($P{norawat})]]>
 	</queryString>
 	<field name="no_rawat" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="no_rawat"/>

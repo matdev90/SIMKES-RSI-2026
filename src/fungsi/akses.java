@@ -1380,6 +1380,8 @@ public final class akses {
                         akses.penilaian_derajat_dehidrasi=true;
                         akses.ringkasan_jasa_tindakan_medis=true;
                         akses.pendapatan_per_akun=true;
+                        akses.berkas_klaim_ralan=true;
+                        akses.berkas_klaim_ranap=true;
                         akses.hasil_pemeriksaan_echo=true;
                         akses.penilaian_bayi_baru_lahir=true;
                         akses.rl1_3_ketersediaan_kamar=true;
@@ -1471,8 +1473,6 @@ public final class akses {
                         akses.pcra_icra_persyaratan_harus_dipenuhi=true;
                         akses.satu_sehat_kirim_questionresponse_telaah_farmasi=true;
                         akses.satu_sehat_kirim_allergy_intolerance=true;
-                        akses.berkas_klaim_ralan=true;
-                        akses.berkas_klaim_ranap=true;
                     }else if(rs2.getRow()>=1){   
                         rs2.beforeFirst();
                         rs2.next();
@@ -2577,6 +2577,8 @@ public final class akses {
                         akses.penilaian_derajat_dehidrasi=rs2.getBoolean("penilaian_derajat_dehidrasi");
                         akses.ringkasan_jasa_tindakan_medis=rs2.getBoolean("ringkasan_jasa_tindakan_medis");
                         akses.pendapatan_per_akun=rs2.getBoolean("pendapatan_per_akun");
+                        akses.berkas_klaim_ralan=rs2.getBoolean("berkas_klaim_ralan");
+                        akses.berkas_klaim_ranap=rs2.getBoolean("berkas_klaim_ranap");
                         akses.hasil_pemeriksaan_echo=rs2.getBoolean("hasil_pemeriksaan_echo");
                         akses.penilaian_bayi_baru_lahir=rs2.getBoolean("penilaian_bayi_baru_lahir");
                         akses.rl1_3_ketersediaan_kamar=rs2.getBoolean("rl1_3_ketersediaan_kamar");
@@ -2668,8 +2670,6 @@ public final class akses {
                         akses.pcra_icra_persyaratan_harus_dipenuhi=rs2.getBoolean("pcra_icra_persyaratan_harus_dipenuhi");
                         akses.satu_sehat_kirim_questionresponse_telaah_farmasi=rs2.getBoolean("satu_sehat_kirim_questionresponse_telaah_farmasi");
                         akses.satu_sehat_kirim_allergy_intolerance=rs2.getBoolean("satu_sehat_kirim_allergy_intolerance");
-                        akses.berkas_klaim_ralan=rs2.getBoolean("berkas_klaim_ralan");
-                        akses.berkas_klaim_ranap=rs2.getBoolean("berkas_klaim_ranap");
                     }else if((rs.getRow()==0)&&(rs2.getRow()==0)){
                         setLogOut();
                     }
@@ -3796,7 +3796,9 @@ public final class akses {
         akses.penilaian_awal_medis_ranap_neonatus=false;
         akses.penilaian_derajat_dehidrasi=false;
         akses.ringkasan_jasa_tindakan_medis=false;
-        akses.pendapatan_per_akun=false;
+        akses.pendapatan_per_akun=false;        
+        akses.berkas_klaim_ralan=false;
+        akses.berkas_klaim_ranap=false;
         akses.hasil_pemeriksaan_echo=false;
         akses.penilaian_bayi_baru_lahir=false;
         akses.rl1_3_ketersediaan_kamar=false;
@@ -3888,8 +3890,6 @@ public final class akses {
         akses.pcra_icra_persyaratan_harus_dipenuhi=false;
         akses.satu_sehat_kirim_questionresponse_telaah_farmasi=false;
         akses.satu_sehat_kirim_allergy_intolerance=false;
-        akses.berkas_klaim_ralan=false;
-        akses.berkas_klaim_ranap=false;
     }
     
     public static int getjml1() {return akses.jml1;}    
@@ -5030,7 +5030,9 @@ public final class akses {
     public static boolean getpenilaian_awal_medis_ranap_neonatus(){return akses.penilaian_awal_medis_ranap_neonatus;}
     public static boolean getpenilaian_derajat_dehidrasi(){return akses.penilaian_derajat_dehidrasi;}
     public static boolean getringkasan_jasa_tindakan_medis(){return akses.ringkasan_jasa_tindakan_medis;}
-    public static boolean getpendapatan_per_akun(){return akses.pendapatan_per_akun;}
+    public static boolean getpendapatan_per_akun(){return akses.pendapatan_per_akun;}    
+    public static boolean getberkas_klaim_ralan(){return akses.berkas_klaim_ralan;}
+    public static boolean getberkas_klaim_ranap(){return akses.berkas_klaim_ranap;}
     public static boolean gethasil_pemeriksaan_echo(){return akses.hasil_pemeriksaan_echo;}
     public static boolean getpenilaian_bayi_baru_lahir(){return akses.penilaian_bayi_baru_lahir;}
     public static boolean getrl1_3_ketersediaan_kamar(){return akses.rl1_3_ketersediaan_kamar;}
@@ -5122,6 +5124,4 @@ public final class akses {
     public static boolean getpcra_icra_persyaratan_harus_dipenuhi(){return akses.pcra_icra_persyaratan_harus_dipenuhi;}
     public static boolean getsatu_sehat_kirim_questionresponse_telaah_farmasi(){return akses.satu_sehat_kirim_questionresponse_telaah_farmasi;}
     public static boolean getsatu_sehat_kirim_allergy_intolerance(){return akses.satu_sehat_kirim_allergy_intolerance;}
-    public static boolean getberkas_klaim_ralan(){return akses.berkas_klaim_ralan;}
-    public static boolean getberkas_klaim_ranap(){return akses.berkas_klaim_ranap;}
 }   

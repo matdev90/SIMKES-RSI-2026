@@ -2066,148 +2066,114 @@ private void BtnGudangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
     // End of variables declaration//GEN-END:variables
 
     private void tampil() {
-        try{  
-            Valid.tabelKosong(tabMode);
-            file=new File("./cache/stokopname.iyem");
-            file.createNewFile();
-            fileWriter = new FileWriter(file);
-            StringBuilder iyembuilder = new StringBuilder();
-            pstampil=koneksi.prepareStatement(
-                "select databarang.kode_brng,databarang.nama_brng,jenis.nama,databarang.kode_sat,databarang."+hppfarmasi+" as dasar,"+
-                "if(databarang.expire='0000-00-00','',databarang.expire) as expire from databarang inner join jenis "+
-                "on databarang.kdjns=jenis.kdjns where databarang.status='1' "+order
-            );
-            try {
-                rstampil=pstampil.executeQuery();
-                while(rstampil.next()){                            
-                    tabMode.addRow(new Object[]{
-                        "",rstampil.getString("kode_brng"),rstampil.getString("nama_brng"),rstampil.getString("nama"),rstampil.getString("kode_sat"),rstampil.getDouble("dasar"),0,0,0,0,0,"","",rstampil.getString("expire")
-                    });
-                    iyembuilder.append("{\"KodeBarang\":\"").append(rstampil.getString("kode_brng")).append("\",\"NamaBarang\":\"").append(rstampil.getString("nama_brng").replaceAll("\"","")).append("\",\"Kategori\":\"").append(rstampil.getString("nama")).append("\",\"Satuan\":\"").append(rstampil.getString("kode_sat")).append("\",\"Harga\":\"").append(rstampil.getString("dasar")).append("\",\"NoBatch\":\"\",\"NoFaktur\":\"\",\"Stok\":\"0\",\"Kadaluarsa\":\"").append(rstampil.getString("expire")).append("\"},");
-                }  
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            } finally{
-                if(rstampil!=null){
-                    rstampil.close();
-                }
-                if(pstampil!=null){
-                    pstampil.close();
-                }
-            }      
-            
-            if (iyembuilder.length() > 0) {
-                iyembuilder.setLength(iyembuilder.length() - 1);
-                fileWriter.write("{\"stokopname\":["+iyembuilder+"]}");
-                fileWriter.flush();
-            }
-
-            fileWriter.close();
-            iyembuilder=null;
-        }catch(Exception e){
-            System.out.println("Notifikasi : "+e);
-        }finally {
-            if (fileWriter != null) try { fileWriter.close(); } catch (Exception e) {}
+    try {  
+        Valid.tabelKosong(tabMode);
+        file = new File("./cache/stokopname.iyem");
+        file.createNewFile();
+        fileWriter = new FileWriter(file);
+        StringBuilder iyembuilder = new StringBuilder();
+        
+        pstampil = koneksi.prepareStatement(
+            "select databarang.kode_brng,databarang.nama_brng,jenis.nama,databarang.kode_sat,"+
+            "databarang."+hppfarmasi+" as dasar,if(databarang.expire='0000-00-00','',databarang.expire) as expire "+
+            "from databarang inner join jenis on databarang.kdjns=jenis.kdjns "+
+            "where databarang.status='1' "+order
+        );
+        
+        try {
+            rstampil = pstampil.executeQuery();
+            while(rstampil.next()){                            
+                String kode = rstampil.getString("kode_brng");
+                String nama = rstampil.getString("nama_brng");
+                String kategori = rstampil.getString("nama");
+                String satuan = rstampil.getString("kode_sat");
+                String harga = rstampil.getString("dasar");
+                String expire = rstampil.getString("expire");
+                
+                // Tambah ke tabel UI
+                tabMode.addRow(new Object[]{
+                    "", kode, nama, kategori, satuan, 
+                    rstampil.getDouble("dasar"), 0, 0, 0, 0, 0, "", "", expire
+                });
+                
+                // Bangun JSON dengan escape yang benar
+                iyembuilder.append("{\"KodeBarang\":\"").append(escapeJson(kode)).append("\",")
+                           .append("\"NamaBarang\":\"").append(escapeJson(nama)).append("\",")
+                           .append("\"Kategori\":\"").append(escapeJson(kategori)).append("\",")
+                           .append("\"Satuan\":\"").append(escapeJson(satuan)).append("\",")
+                           .append("\"Harga\":").append(harga).append(",")  // Numeric, tidak perlu quote
+                           .append("\"Stok\":0,")
+                           .append("\"NoBatch\":\"\",\"NoFaktur\":\"\",")
+                           .append("\"Kadaluarsa\":\"").append(escapeJson(expire)).append("\"},");
+            }  
+        } finally {
+            if(rstampil != null) rstampil.close();
+            if(pstampil != null) pstampil.close();
+        }      
+        
+        if (iyembuilder.length() > 0) {
+            iyembuilder.setLength(iyembuilder.length() - 1);
+            fileWriter.write("{\"stokopname\":["+iyembuilder+"]}");
+            fileWriter.flush();
         }
+    } catch(Exception e) {
+        System.out.println("Notifikasi tampil: "+e);
+    } finally {
+        if (fileWriter != null) try { fileWriter.close(); } catch (Exception e) {}
     }
+}
     
     private void tampil2() {
-        try{  
-            jml=0;
-            for(i=0;i<tbDokter.getRowCount();i++){
-                if(!tbDokter.getValueAt(i,0).toString().equals("")){
-                    jml++;
-                }
-            }
-            real=new String[jml];
-            kodebarang=new String[jml];
-            namabarang=new String[jml];
-            kategori=new String[jml];
-            satuan=new String[jml];
-            hargabeli=new double[jml];
-            stok=new double[jml];
-            selisih=new double[jml];
-            lebih=new double[jml];
-            nomihilang=new double[jml];
-            nomilebih=new double[jml];
-            nobatch=new String[jml];
-            nofaktur=new String[jml];
-            kadaluarsa=new String[jml];
-
-            index=0;        
-            for(i=0;i<tbDokter.getRowCount();i++){
-                if(!tbDokter.getValueAt(i,0).toString().equals("")){
-                    real[index]=tbDokter.getValueAt(i,0).toString();
-                    kodebarang[index]=tbDokter.getValueAt(i,1).toString();
-                    namabarang[index]=tbDokter.getValueAt(i,2).toString();
-                    kategori[index]=tbDokter.getValueAt(i,3).toString();
-                    satuan[index]=tbDokter.getValueAt(i,4).toString();
-                    hargabeli[index]=Double.parseDouble(tbDokter.getValueAt(i,5).toString());
-                    stok[index]=Double.parseDouble(tbDokter.getValueAt(i,6).toString());
-                    selisih[index]=Double.parseDouble(tbDokter.getValueAt(i,7).toString());
-                    lebih[index]=Double.parseDouble(tbDokter.getValueAt(i,8).toString());
-                    nomihilang[index]=Double.parseDouble(tbDokter.getValueAt(i,9).toString());
-                    nomilebih[index]=Double.parseDouble(tbDokter.getValueAt(i,10).toString());
-                    nobatch[index]=tbDokter.getValueAt(i,11).toString();
-                    nofaktur[index]=tbDokter.getValueAt(i,12).toString();
-                    kadaluarsa[index]=tbDokter.getValueAt(i,13).toString();
-                    index++;
-                }
-            }
-
-            Valid.tabelKosong(tabMode);
-            for(i=0;i<jml;i++){
-                tabMode.addRow(new Object[]{
-                    real[i],kodebarang[i],namabarang[i],kategori[i],satuan[i],
-                    hargabeli[i],stok[i],selisih[i],lebih[i],nomihilang[i],nomilebih[i],
-                    nobatch[i],nofaktur[i],kadaluarsa[i]
-                });
-            }
-            
-            real=null;
-            kodebarang=null;
-            namabarang=null;
-            kategori=null;
-            satuan=null;
-            hargabeli=null;
-            stok=null;
-            selisih=null;
-            lebih=null;
-            nomihilang=null;
-            nomilebih=null;
-            nobatch=null;
-            nofaktur=null;
-            kadaluarsa=null;
-            
-            myObj = new FileReader("./cache/stokopname.iyem");
-            root = mapper.readTree(myObj);
-            response = root.path("stokopname");
-            if(response.isArray()){
-                if(TCari.getText().trim().equals("")){
-                    for(JsonNode list:response){
-                        tabMode.addRow(new Object[]{
-                            "",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Kategori").asText(),list.path("Satuan").asText(),list.path("Harga").asDouble(),list.path("Stok").asDouble(),0,0,0,0,list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                        });
-                    }
-                }else{
-                    for(JsonNode list:response){
-                        if(list.path("KodeBarang").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("NamaBarang").asText().toLowerCase().contains(TCari.getText().toLowerCase())||list.path("Kategori").asText().toLowerCase().contains(TCari.getText().toLowerCase())){
+    try {  
+        Valid.tabelKosong(tabMode);
+        
+        // ✅ PILIHAN A: Load dari cache JSON saja (direkomendasikan)
+        File jsonFile = new File("./cache/stokopname.iyem");
+        if (jsonFile.exists() && jsonFile.length() > 0) {
+            try (FileReader myObj = new FileReader(jsonFile)) {
+                root = mapper.readTree(myObj);
+                response = root.path("stokopname");
+                
+                if (response != null && response.isArray()) {
+                    String cari = TCari.getText().trim().toLowerCase();
+                    
+                    for (JsonNode list : response) {
+                        // Filter pencarian
+                        if (cari.isEmpty() || 
+                            list.path("KodeBarang").asText().toLowerCase().contains(cari) || 
+                            list.path("NamaBarang").asText().toLowerCase().contains(cari) || 
+                            list.path("Kategori").asText().toLowerCase().contains(cari)) {
+                            
                             tabMode.addRow(new Object[]{
-                                "",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Kategori").asText(),list.path("Satuan").asText(),list.path("Harga").asDouble(),list.path("Stok").asDouble(),0,0,0,0,list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
+                                "",  // Kolom P (checkbox) - kosong
+                                list.path("KodeBarang").asText(), 
+                                list.path("NamaBarang").asText(), 
+                                list.path("Kategori").asText(), 
+                                list.path("Satuan").asText(), 
+                                list.path("Harga").asDouble(), 
+                                list.path("Stok").asDouble(), 
+                                0, 0, 0, 0,  // selisih, lebih, nomihilang, nomilebih
+                                list.path("NoBatch").asText(), 
+                                list.path("NoFaktur").asText(), 
+                                list.path("Kadaluarsa").asText()
                             });
                         }
                     }
                 }
+            } catch (com.fasterxml.jackson.core.JsonParseException e) {
+                System.out.println("Cache JSON korup: " + e.getMessage());
+                jsonFile.delete();
             }
-            myObj.close();
-        }catch(Exception e){
-            System.out.println("Notifikasi : "+e);
-        } finally {
-            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
-            response = null;
-            root = null;
-        }
+        } 
+        
+    } catch (Exception e) {
+        System.out.println("Notifikasi tampil2: " + e);
+        e.printStackTrace();
+    } finally {
+        response = null;
+        root = null;
     }
+}
     
     private void LoadData(){
         tampil();
@@ -2454,4 +2420,13 @@ private void BtnGudangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             System.out.println("Notifikasi : "+e);
         }
     }
+private String escapeJson(String input) {
+    if (input == null) return "";
+    return input
+        .replace("\\", "\\\\")   // Escape backslash dulu
+        .replace("\"", "\\\"")   // Escape double quote
+        .replace("\n", "\\n")    // Escape newline
+        .replace("\r", "\\r")    // Escape carriage return
+        .replace("\t", "\\t");   // Escape tab
+}
 }

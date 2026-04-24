@@ -173,7 +173,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import kepegawaian.DlgCariDokter;
 import kepegawaian.DlgCariPetugas;
+import rekammedis.DlgSBARRanap;
+import rekammedis.DlgTBAKRanap;
 import rekammedis.RMDataSkriningGiziKehamilan;
+import rekammedis.ValidasiSBARRanap;
+import rekammedis.ValidasiTBAKRanap;
 
 /**
  *
@@ -181,14 +185,14 @@ import rekammedis.RMDataSkriningGiziKehamilan;
  */
 public final class DlgRawatInap extends javax.swing.JDialog {
     private final DefaultTableModel tabModeDr,tabModePr,tabModeDrPr,
-            tabModePemeriksaan,tabModeObstetri,tabModeGinekologi;
+            tabModePemeriksaan,tabModeObstetri,tabModeGinekologi,tabModePemeriksaanSbarRanap,tabModePemeriksaanTbakRanap;
     private sekuel Sequel=new sekuel();
     private validasi Valid=new validasi();
     private Jurnal jur=new Jurnal();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
     private Connection koneksi=koneksiDB.condb();
-    private PreparedStatement ps,ps2,ps3,ps4,ps5,ps6;
+    private PreparedStatement ps,ps2,ps3,ps4,ps5,ps6,ps7;
     private ResultSet rs;
     private int i=0,tinggi=0;
     private boolean sukses=false;  
@@ -687,6 +691,154 @@ public final class DlgRawatInap extends javax.swing.JDialog {
             }  
         }
         tbPemeriksaanGinekologi.setDefaultRenderer(Object.class, new WarnaTable());
+        
+        tabModePemeriksaanSbarRanap=new DefaultTableModel(null,new Object[]{
+            "P","No.Rawat","No.R.M.","Nama Pasien","Tgl.Rawat","Jam",
+            "Situation","Background","Assesment","Recommendation","NIP","Dokter/Paramedis","Profesi/Jabatan"}){
+             @Override public boolean isCellEditable(int rowIndex, int colIndex){
+                boolean a = false;
+                if (colIndex==0) {
+                    a=true;
+                }
+                return a;
+             }
+             Class[] types = new Class[] {
+                 java.lang.Boolean.class, java.lang.Object.class, java.lang.Object.class,java.lang.Object.class,
+                 java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, 
+                 java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, 
+                 java.lang.Object.class
+                 
+             };
+             @Override
+             public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+             }
+        };
+        // ✅ Untuk tbPemeriksaanSbar (13 kolom: index 0-12)
+        tbPemeriksaanSbarRanap.setModel(tabModePemeriksaanSbarRanap);
+        tbPemeriksaanSbarRanap.setPreferredScrollableViewportSize(new Dimension(500, 500));
+        tbPemeriksaanSbarRanap.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        // ✅ Loop harus sesuai jumlah kolom: 13 kolom = i < 13
+        for (int i = 0; i < 13; i++) {
+            TableColumn column = tbPemeriksaanSbarRanap.getColumnModel().getColumn(i);
+            switch (i) {
+                case 0:
+                    column.setPreferredWidth(20);
+                    break;      // P
+                case 1:
+                    column.setPreferredWidth(105);
+                    break;     // No.Rawat
+                case 2:
+                    column.setPreferredWidth(70);
+                    break;      // No.R.M.
+                case 3:
+                    column.setPreferredWidth(180);
+                    break;     // Nama Pasien
+                case 4:
+                    column.setPreferredWidth(100);
+                    break;     // Tgl.Rawat
+                case 5:
+                    column.setPreferredWidth(100);
+                    break;     // Jam
+                case 6:
+                    column.setPreferredWidth(190);
+                    break;     // Situation
+                case 7:
+                    column.setPreferredWidth(190);
+                    break;     // Background
+                case 8:
+                    column.setPreferredWidth(190);
+                    break;     // Assesment
+                case 9:
+                    column.setPreferredWidth(180);
+                    break;     // Recommendation
+                case 10:
+                    column.setPreferredWidth(100);
+                    break;    // NIP
+                case 11:
+                    column.setPreferredWidth(100);
+                    break;    // Dokter/Paramedis
+                case 12:
+                    column.setPreferredWidth(120);
+                    break;    // Profesi/Jabatan
+            }
+        }
+        tbPemeriksaanSbarRanap.setDefaultRenderer(Object.class, new WarnaTable());
+        
+        tabModePemeriksaanTbakRanap=new DefaultTableModel(null,new Object[]{
+            "P","No.Rawat","No.R.M.","Nama Pasien","Tgl.Rawat","Jam",
+            "Situation","Background","Assesment","Recommendation","NIP","Dokter/Paramedis","Profesi/Jabatan"}){
+             @Override public boolean isCellEditable(int rowIndex, int colIndex){
+                boolean a = false;
+                if (colIndex==0) {
+                    a=true;
+                }
+                return a;
+             }
+             Class[] types = new Class[] {
+                 java.lang.Boolean.class, java.lang.Object.class, java.lang.Object.class,java.lang.Object.class,
+                 java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, 
+                 java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, 
+                 java.lang.Object.class
+                 
+             };
+             @Override
+             public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+             }
+        };
+        // ✅ Untuk tbPemeriksaanTbak (juga 13 kolom)
+        tbPemeriksaanTbakRanap.setModel(tabModePemeriksaanTbakRanap);
+        tbPemeriksaanTbakRanap.setPreferredScrollableViewportSize(new Dimension(500, 500));
+        tbPemeriksaanTbakRanap.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        for (int i = 0; i < 13; i++) {
+            TableColumn column = tbPemeriksaanTbakRanap.getColumnModel().getColumn(i);
+            switch (i) {
+                case 0:
+                    column.setPreferredWidth(20);
+                    break;
+                case 1:
+                    column.setPreferredWidth(105);
+                    break;
+                case 2:
+                    column.setPreferredWidth(70);
+                    break;
+                case 3:
+                    column.setPreferredWidth(180);
+                    break;
+                case 4:
+                    column.setPreferredWidth(100);
+                    break;
+                case 5:
+                    column.setPreferredWidth(100);
+                    break;
+                case 6:
+                    column.setPreferredWidth(190);
+                    break;
+                case 7:
+                    column.setPreferredWidth(190);
+                    break;
+                case 8:
+                    column.setPreferredWidth(190);
+                    break;
+                case 9:
+                     column.setPreferredWidth(190);
+                    break;
+                case 10:
+                    column.setPreferredWidth(100);
+                    break;
+                case 11:
+                    column.setPreferredWidth(100);
+                    break;
+                case 12:
+                    column.setPreferredWidth(120);
+                    break;
+            }
+        }
+        tbPemeriksaanTbakRanap.setDefaultRenderer(Object.class, new WarnaTable());
+        
 
         kdptg.setDocument(new batasInput((byte)20).getKata(kdptg));
         kdptg2.setDocument(new batasInput((byte)20).getKata(kdptg2));
@@ -868,6 +1020,7 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         jLabel58 = new widget.Label();
         cmbKesadaran = new widget.ComboBox();
         scrollPane8 = new widget.ScrollPane();
+        scrollPane5 = new widget.ScrollPane();
         TEvaluasi = new widget.TextArea();
         jLabel59 = new widget.Label();
         Btn5Soap = new widget.Button();
@@ -884,11 +1037,18 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         TNadi = new widget.TextBox();
         jLabel61 = new widget.Label();
         internalFrame6 = new widget.InternalFrame();
+        internalFrame11 = new widget.InternalFrame();
         Scroll4 = new widget.ScrollPane();
+        Scroll14 = new widget.ScrollPane();
         tbPemeriksaanObstetri = new widget.Table();
+        tbPemeriksaanSbarRanap = new widget.Table();
+        tbPemeriksaanTbakRanap = new widget.Table();
         PanelInput2 = new javax.swing.JPanel();
+        PanelInput4 = new javax.swing.JPanel();
         ChkInput1 = new widget.CekBox();
+        ChkInput4 = new widget.CekBox();
         panelGlass14 = new widget.panelisi();
+        panelGlass17 = new widget.panelisi();
         jLabel27 = new widget.Label();
         TTinggi_uteri = new widget.TextBox();
         jLabel30 = new widget.Label();
@@ -1067,6 +1227,70 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         BtnPenilaianTambahanBunuhDiri = new widget.Button();
         BtnPenilaianTambahanPerilakuKekerasan = new widget.Button();
         BtnPenilaianTambahanMelarikanDiri = new widget.Button();
+        TSituation = new widget.TextArea();
+        scrollPane9 = new widget.ScrollPane();
+        TBackground = new widget.TextArea();
+        jLabel88 = new widget.Label();
+        jLabel89 = new widget.Label();
+        scrollPane10 = new widget.ScrollPane();
+        TAssesment = new widget.TextArea();
+        jLabel90 = new widget.Label();
+        jLabel91 = new widget.Label();
+        scrollPane11 = new widget.ScrollPane();
+        TRecommendation = new widget.TextArea();
+        jLabel92 = new widget.Label();
+        KdPeg2 = new widget.TextBox();
+        TPegawai2 = new widget.TextBox();
+        BtnSeekPegawai1 = new widget.Button();
+        Jabatan1 = new widget.TextBox();
+        jLabel93 = new widget.Label();
+        TPegawai3 = new widget.TextBox();
+        KdPeg3 = new widget.TextBox();
+        jLabel70 = new widget.Label();
+        jLabel84 = new widget.Label();
+        internalFrame12 = new widget.InternalFrame();
+        Scroll15 = new widget.ScrollPane();
+        tbPemeriksaanSbarRanap = new widget.Table();
+        tbPemeriksaanTbakRanap = new widget.Table();
+        PanelInput5 = new javax.swing.JPanel();
+        ChkInput5 = new widget.CekBox();
+        panelGlass18 = new widget.panelisi();
+        scrollPane12 = new widget.ScrollPane();
+        TSituation1 = new widget.TextArea();
+        scrollPane13 = new widget.ScrollPane();
+        TBackground1 = new widget.TextArea();
+        jLabel94 = new widget.Label();
+        jLabel95 = new widget.Label();
+        scrollPane14 = new widget.ScrollPane();
+        TAssesment1 = new widget.TextArea();
+        jLabel96 = new widget.Label();
+        jLabel97 = new widget.Label();
+        scrollPane15 = new widget.ScrollPane();
+        TRecommendation1 = new widget.TextArea();
+        jLabel98 = new widget.Label();
+        KdPeg4 = new widget.TextBox();
+        TPegawai4 = new widget.TextBox();
+        BtnSeekPegawai2 = new widget.Button();
+        BtnSeekDokter4 = new widget.Button();
+        BtnSeekDokter5 = new widget.Button();
+        Jabatan2 = new widget.TextBox();
+        jLabel99 = new widget.Label();
+        TPegawai5 = new widget.TextBox();
+        KdPeg5 = new widget.TextBox();
+        jLabel85 = new widget.Label();
+        BtnVerifSbarRanap = new widget.Button();
+        BtnVerifTbakRanap = new widget.Button();
+        BtnValidasiSbarRanap = new widget.Button();
+        BtnValidasiTbakRanap = new widget.Button();
+        jLabel86 = new widget.Label();
+        jLabel104 = new widget.Label();
+        jLabel105 = new widget.Label();
+        jLabel106 = new widget.Label();
+        jLabel107 = new widget.Label();
+        jLabel108 = new widget.Label();
+        jLabel109 = new widget.Label();
+        jLabel110 = new widget.Label();
+        jLabel111 = new widget.Label();
 
         BagianRS.setEditable(false);
         BagianRS.setText("0");
@@ -2893,6 +3117,600 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         internalFrame7.add(PanelInput3, java.awt.BorderLayout.PAGE_START);
 
         TabRawat.addTab("Pemeriksaan Ginekologi", internalFrame7);
+        
+        internalFrame11.setBackground(new java.awt.Color(235, 255, 235));
+        internalFrame11.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        internalFrame11.setName("internalFrame11"); // NOI18N
+        internalFrame11.setLayout(new java.awt.BorderLayout(1, 1));
+
+        Scroll14.setName("Scroll14"); // NOI18N
+        Scroll14.setOpaque(true);
+
+        tbPemeriksaanSbarRanap.setAutoCreateRowSorter(true);
+        tbPemeriksaanSbarRanap.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
+        tbPemeriksaanSbarRanap.setName("tbPemeriksaanSbar"); // NOI18N
+        tbPemeriksaanSbarRanap.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tbPemeriksaanSbarRanapMouseClicked(evt);
+            }
+        });
+        tbPemeriksaanSbarRanap.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tbPemeriksaanSbarRanapKeyReleased(evt);
+            }
+        });
+        Scroll14.setViewportView(tbPemeriksaanSbarRanap);
+
+        internalFrame11.add(Scroll14, java.awt.BorderLayout.CENTER);
+
+        PanelInput4.setName("PanelInput4"); // NOI18N
+        PanelInput4.setOpaque(false);
+        PanelInput4.setPreferredSize(new java.awt.Dimension(192, 273));
+        PanelInput4.setLayout(new java.awt.BorderLayout(1, 1));
+
+        ChkInput4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/143.png"))); // NOI18N
+        ChkInput4.setMnemonic('I');
+        ChkInput4.setText(".: Input Data");
+        ChkInput4.setToolTipText("Alt+I");
+        ChkInput4.setBorderPainted(true);
+        ChkInput4.setBorderPaintedFlat(true);
+        ChkInput4.setFocusable(false);
+        ChkInput4.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ChkInput4.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ChkInput4.setName("ChkInput4"); // NOI18N
+        ChkInput4.setPreferredSize(new java.awt.Dimension(192, 20));
+        ChkInput4.setRolloverIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/143.png"))); // NOI18N
+        ChkInput4.setRolloverSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/145.png"))); // NOI18N
+        ChkInput4.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/145.png"))); // NOI18N
+        ChkInput4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ChkInput4ActionPerformed(evt);
+            }
+        });
+        PanelInput4.add(ChkInput4, java.awt.BorderLayout.PAGE_END);
+
+        panelGlass17.setName("panelGlass17"); // NOI18N
+        panelGlass17.setPreferredSize(new java.awt.Dimension(44, 134));
+        panelGlass17.setLayout(null);
+
+        scrollPane5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane5.setName("scrollPane5"); // NOI18N
+
+        TSituation.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TSituation.setColumns(20);
+        TSituation.setRows(5);
+        TSituation.setName("TSituation"); // NOI18N
+        TSituation.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TSituationKeyPressed(evt);
+            }
+
+            private void TSituationKeyPressed(KeyEvent evt) {
+            }
+        });
+        scrollPane5.setViewportView(TSituation);
+
+        panelGlass17.add(scrollPane5);
+        scrollPane5.setBounds(90, 80, 360, 60);
+
+        scrollPane9.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane9.setName("scrollPane9"); // NOI18N
+
+        TBackground.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TBackground.setColumns(20);
+        TBackground.setRows(5);
+        TBackground.setName("TBackground"); // NOI18N
+        TBackground.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TBackgroundKeyPressed(evt);
+            }
+
+            private void TBackgroundKeyPressed(KeyEvent evt) {
+            }
+        });
+        scrollPane9.setViewportView(TBackground);
+
+        panelGlass17.add(scrollPane9);
+        scrollPane9.setBounds(90, 150, 360, 60);
+
+        jLabel88.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel88.setText("[R]");
+        jLabel88.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel88.setName("jLabel88"); // NOI18N
+        panelGlass17.add(jLabel88);
+        jLabel88.setBounds(470, 150, 90, 30);
+
+        jLabel89.setText("Background :");
+        jLabel89.setName("jLabel89"); // NOI18N
+        panelGlass17.add(jLabel89);
+        jLabel89.setBounds(20, 180, 65, 23);
+
+        scrollPane10.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane10.setName("scrollPane10"); // NOI18N
+
+        TAssesment.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TAssesment.setColumns(20);
+        TAssesment.setRows(5);
+        TAssesment.setName("TAssesment"); // NOI18N
+        TAssesment.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TAssesmentKeyPressed(evt);
+            }
+
+            private void TAssesmentKeyPressed(KeyEvent evt) {
+            }
+        });
+        scrollPane10.setViewportView(TAssesment);
+
+        panelGlass17.add(scrollPane10);
+        scrollPane10.setBounds(570, 80, 360, 60);
+
+        jLabel90.setText("Asesmen :");
+        jLabel90.setName("jLabel90"); // NOI18N
+        panelGlass17.add(jLabel90);
+        jLabel90.setBounds(470, 110, 95, 23);
+
+        jLabel91.setText("Recommendation :");
+        jLabel91.setName("jLabel91"); // NOI18N
+        panelGlass17.add(jLabel91);
+        jLabel91.setBounds(470, 180, 95, 23);
+
+        scrollPane11.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane11.setName("scrollPane11"); // NOI18N
+
+        TRecommendation.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TRecommendation.setColumns(20);
+        TRecommendation.setRows(5);
+        TRecommendation.setName("TRecommendation"); // NOI18N
+        TRecommendation.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TRecommendationKeyPressed(evt);
+            }
+            private void TRecommendationKeyPressed(KeyEvent evt) {
+            }
+        });
+        scrollPane11.setViewportView(TRecommendation);
+
+        panelGlass17.add(scrollPane11);
+        scrollPane11.setBounds(570, 150, 360, 60);
+
+        jLabel92.setText("Dilakukan :");
+        jLabel92.setName("jLabel92"); // NOI18N
+        panelGlass17.add(jLabel92);
+        jLabel92.setBounds(20, 10, 65, 23);
+
+        KdPeg2.setHighlighter(null);
+        KdPeg2.setName("KdPeg2"); // NOI18N
+        KdPeg2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                KdPeg2ActionPerformed(evt);
+            }
+
+            private void KdPeg2ActionPerformed(ActionEvent evt) {
+            }
+        });
+        KdPeg2.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                KdPeg2KeyPressed(evt);
+            }
+
+            private void KdPeg2KeyPressed(KeyEvent evt) {
+            }
+        });
+        panelGlass17.add(KdPeg2);
+        KdPeg2.setBounds(90, 10, 115, 23);
+
+        TPegawai2.setEditable(false);
+        TPegawai2.setHighlighter(null);
+        TPegawai2.setName("TPegawai2"); // NOI18N
+        TPegawai2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                TPegawai2ActionPerformed(evt);
+            }
+
+            private void TPegawai2ActionPerformed(ActionEvent evt) {
+            }
+        });
+        panelGlass17.add(TPegawai2);
+        TPegawai2.setBounds(210, 10, 212, 23);
+
+        BtnSeekPegawai1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
+        BtnSeekPegawai1.setMnemonic('4');
+        BtnSeekPegawai1.setToolTipText("ALt+4");
+        BtnSeekPegawai1.setName("BtnSeekPegawai1"); // NOI18N
+        BtnSeekPegawai1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnSeekPegawai1ActionPerformed(evt);
+            }
+        });
+        panelGlass17.add(BtnSeekPegawai1);
+        BtnSeekPegawai1.setBounds(420, 10, 28, 23);
+
+        Jabatan1.setEditable(false);
+        Jabatan1.setHighlighter(null);
+        Jabatan1.setName("Jabatan1"); // NOI18N
+        panelGlass17.add(Jabatan1);
+        Jabatan1.setBounds(650, 10, 270, 23);
+
+        jLabel93.setText("Profesi / Jabatan / Departemen :");
+        jLabel93.setName("jLabel93"); // NOI18N
+        panelGlass17.add(jLabel93);
+        jLabel93.setBounds(460, 10, 185, 23);
+
+        TPegawai3.setEditable(false);
+        TPegawai3.setHighlighter(null);
+        TPegawai3.setName("TPegawai3"); // NOI18N
+        panelGlass17.add(TPegawai3);
+        TPegawai3.setBounds(210, 40, 212, 23);
+
+        KdPeg3.setHighlighter(null);
+        KdPeg3.setName("KdPeg3"); // NOI18N
+        KdPeg3.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                KdPeg3KeyPressed(evt);
+            }
+
+            private void KdPeg3KeyPressed(KeyEvent evt) {
+            }
+        });
+        panelGlass17.add(KdPeg3);
+        KdPeg3.setBounds(90, 40, 115, 23);
+
+        jLabel70.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel70.setText("DPJP :");
+        jLabel70.setName("jLabel70"); // NOI18N
+        panelGlass17.add(jLabel70);
+        jLabel70.setBounds(50, 40, 40, 23);
+
+        BtnVerifSbarRanap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/folder.png"))); // NOI18N
+        BtnVerifSbarRanap.setMnemonic('4');
+        BtnVerifSbarRanap.setToolTipText("ALt+4");
+        BtnVerifSbarRanap.setName("BtnVerifSbar"); // NOI18N
+        BtnVerifSbarRanap.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnVerifSbarRanapActionPerformed(evt);
+            }
+        });
+        panelGlass17.add(BtnVerifSbarRanap);
+        BtnVerifSbarRanap.setBounds(570, 50, 28, 23);
+
+        jLabel84.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        jLabel84.setText("Status Verifikasi SBAR");
+        jLabel84.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        jLabel84.setName("jLabel84"); // NOI18N
+        panelGlass17.add(jLabel84);
+        jLabel84.setBounds(610, 50, 200, 23);
+
+        BtnSeekDokter5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
+        BtnSeekDokter5.setMnemonic('4');
+        BtnSeekDokter5.setToolTipText("ALt+4");
+        BtnSeekDokter5.setName("BtnSeekDokter5"); // NOI18N
+        BtnSeekDokter5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnSeekDokter5ActionPerformed(evt);
+            }
+        });
+        panelGlass17.add(BtnSeekDokter5);
+        BtnSeekDokter5.setBounds(420, 40, 30, 20);
+
+        jLabel104.setText("Situation :");
+        jLabel104.setName("jLabel104"); // NOI18N
+        panelGlass17.add(jLabel104);
+        jLabel104.setBounds(20, 110, 65, 23);
+
+        jLabel105.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel105.setText("[S]");
+        jLabel105.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel105.setName("jLabel105"); // NOI18N
+        panelGlass17.add(jLabel105);
+        jLabel105.setBounds(20, 80, 70, 30);
+
+        jLabel106.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel106.setText("[B]");
+        jLabel106.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel106.setName("jLabel106"); // NOI18N
+        panelGlass17.add(jLabel106);
+        jLabel106.setBounds(10, 150, 80, 30);
+
+        jLabel107.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel107.setText("[A]");
+        jLabel107.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel107.setName("jLabel107"); // NOI18N
+        panelGlass17.add(jLabel107);
+        jLabel107.setBounds(500, 80, 70, 30);
+
+        PanelInput4.add(panelGlass17, java.awt.BorderLayout.CENTER);
+
+        internalFrame11.add(PanelInput4, java.awt.BorderLayout.PAGE_START);
+
+        TabRawat.addTab("SBAR", internalFrame11);
+
+        internalFrame12.setBackground(new java.awt.Color(235, 255, 235));
+        internalFrame12.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        internalFrame12.setName("internalFrame12"); // NOI18N
+        internalFrame12.setLayout(new java.awt.BorderLayout(1, 1));
+
+        Scroll15.setName("Scroll15"); // NOI18N
+        Scroll15.setOpaque(true);
+
+        tbPemeriksaanTbakRanap.setAutoCreateRowSorter(true);
+        tbPemeriksaanTbakRanap.setToolTipText("Silahkan klik untuk memilih data yang mau diedit ataupun dihapus");
+        tbPemeriksaanTbakRanap.setName("tbPemeriksaanTbak"); // NOI18N
+        tbPemeriksaanTbakRanap.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tbPemeriksaanTbakRanapMouseClicked(evt);
+            }
+        });
+        tbPemeriksaanTbakRanap.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tbPemeriksaanTbakRanapKeyReleased(evt);
+            }
+        });
+        Scroll15.setViewportView(tbPemeriksaanTbakRanap);
+
+        internalFrame12.add(Scroll15, java.awt.BorderLayout.CENTER);
+
+        PanelInput5.setName("PanelInput5"); // NOI18N
+        PanelInput5.setOpaque(false);
+        PanelInput5.setPreferredSize(new java.awt.Dimension(192, 273));
+        PanelInput5.setLayout(new java.awt.BorderLayout(1, 1));
+
+        ChkInput5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/143.png"))); // NOI18N
+        ChkInput5.setMnemonic('I');
+        ChkInput5.setText(".: Input Data");
+        ChkInput5.setToolTipText("Alt+I");
+        ChkInput5.setBorderPainted(true);
+        ChkInput5.setBorderPaintedFlat(true);
+        ChkInput5.setFocusable(false);
+        ChkInput5.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ChkInput5.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ChkInput5.setName("ChkInput5"); // NOI18N
+        ChkInput5.setPreferredSize(new java.awt.Dimension(192, 20));
+        ChkInput5.setRolloverIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/143.png"))); // NOI18N
+        ChkInput5.setRolloverSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/145.png"))); // NOI18N
+        ChkInput5.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/145.png"))); // NOI18N
+        ChkInput5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ChkInput5ActionPerformed(evt);
+            }
+        });
+        PanelInput5.add(ChkInput5, java.awt.BorderLayout.PAGE_END);
+
+        panelGlass18.setName("panelGlass18"); // NOI18N
+        panelGlass18.setPreferredSize(new java.awt.Dimension(44, 134));
+        panelGlass18.setLayout(null);
+
+        scrollPane12.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane12.setName("scrollPane12"); // NOI18N
+
+        TSituation1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TSituation1.setColumns(20);
+        TSituation1.setRows(5);
+        TSituation1.setName("TSituation1"); // NOI18N
+        TSituation1.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TSituation1KeyPressed(evt);
+            }
+        });
+        scrollPane12.setViewportView(TSituation1);
+
+        panelGlass18.add(scrollPane12);
+        scrollPane12.setBounds(90, 80, 360, 60);
+
+        scrollPane13.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane13.setName("scrollPane13"); // NOI18N
+
+        TBackground1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TBackground1.setColumns(20);
+        TBackground1.setRows(5);
+        TBackground1.setName("TBackground1"); // NOI18N
+        TBackground1.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TBackground1KeyPressed(evt);
+            }
+        });
+        scrollPane13.setViewportView(TBackground1);
+
+        panelGlass18.add(scrollPane13);
+        scrollPane13.setBounds(90, 150, 360, 60);
+
+        jLabel94.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel94.setText("[B]");
+        jLabel94.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel94.setName("jLabel94"); // NOI18N
+        panelGlass18.add(jLabel94);
+        jLabel94.setBounds(30, 160, 50, 23);
+
+        jLabel95.setText("Bagaimana :");
+        jLabel95.setName("jLabel95"); // NOI18N
+        panelGlass18.add(jLabel95);
+        jLabel95.setBounds(20, 180, 68, 23);
+
+        scrollPane14.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane14.setName("scrollPane14"); // NOI18N
+
+        TAssesment1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TAssesment1.setColumns(20);
+        TAssesment1.setRows(5);
+        TAssesment1.setName("TAssesment1"); // NOI18N
+        TAssesment1.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TAssesment1KeyPressed(evt);
+            }
+        });
+        scrollPane14.setViewportView(TAssesment1);
+
+        panelGlass18.add(scrollPane14);
+        scrollPane14.setBounds(530, 80, 360, 60);
+
+        jLabel96.setText("Alasan :");
+        jLabel96.setName("jLabel96"); // NOI18N
+        panelGlass18.add(jLabel96);
+        jLabel96.setBounds(440, 110, 88, 23);
+
+        jLabel97.setText("Kapan :");
+        jLabel97.setName("jLabel97"); // NOI18N
+        panelGlass18.add(jLabel97);
+        jLabel97.setBounds(440, 180, 88, 23);
+
+        scrollPane15.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        scrollPane15.setName("scrollPane15"); // NOI18N
+
+        TRecommendation1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        TRecommendation1.setColumns(20);
+        TRecommendation1.setRows(5);
+        TRecommendation1.setName("TRecommendation1"); // NOI18N
+        TRecommendation1.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                TRecommendation1KeyPressed(evt);
+            }
+        });
+        scrollPane15.setViewportView(TRecommendation1);
+
+        panelGlass18.add(scrollPane15);
+        scrollPane15.setBounds(530, 150, 360, 60);
+
+        jLabel98.setText("Dilakukan :");
+        jLabel98.setName("jLabel98"); // NOI18N
+        panelGlass18.add(jLabel98);
+        jLabel98.setBounds(20, 10, 68, 23);
+
+        KdPeg4.setHighlighter(null);
+        KdPeg4.setName("KdPeg4"); // NOI18N
+        KdPeg4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                KdPeg4ActionPerformed(evt);
+            }
+        });
+        KdPeg4.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                KdPeg4KeyPressed(evt);
+            }
+        });
+        panelGlass18.add(KdPeg4);
+        KdPeg4.setBounds(90, 10, 115, 23);
+
+        TPegawai4.setEditable(false);
+        TPegawai4.setHighlighter(null);
+        TPegawai4.setName("TPegawai4"); // NOI18N
+        TPegawai4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                TPegawai4ActionPerformed(evt);
+            }
+        });
+        panelGlass18.add(TPegawai4);
+        TPegawai4.setBounds(210, 10, 220, 23);
+
+        BtnSeekPegawai2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
+        BtnSeekPegawai2.setMnemonic('4');
+        BtnSeekPegawai2.setToolTipText("ALt+4");
+        BtnSeekPegawai2.setName("BtnSeekPegawai2"); // NOI18N
+        BtnSeekPegawai2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnSeekPegawai2ActionPerformed(evt);
+            }
+        });
+        panelGlass18.add(BtnSeekPegawai2);
+        BtnSeekPegawai2.setBounds(430, 10, 30, 23);
+
+        Jabatan2.setEditable(false);
+        Jabatan2.setHighlighter(null);
+        Jabatan2.setName("Jabatan2"); // NOI18N
+        panelGlass18.add(Jabatan2);
+        Jabatan2.setBounds(650, 10, 240, 23);
+
+        jLabel99.setText("Profesi / Jabatan / Departemen :");
+        jLabel99.setName("jLabel99"); // NOI18N
+        panelGlass18.add(jLabel99);
+        jLabel99.setBounds(460, 10, 188, 23);
+
+        TPegawai5.setEditable(false);
+        TPegawai5.setHighlighter(null);
+        TPegawai5.setName("TPegawai5"); // NOI18N
+        panelGlass18.add(TPegawai5);
+        TPegawai5.setBounds(210, 40, 220, 23);
+
+        KdPeg5.setHighlighter(null);
+        KdPeg5.setName("KdPeg5"); // NOI18N
+        KdPeg5.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                KdPeg5KeyPressed(evt);
+            }
+
+            private void KdPeg5KeyPressed(KeyEvent evt) {
+            }
+        });
+        panelGlass18.add(KdPeg5);
+        KdPeg5.setBounds(90, 40, 115, 23);
+
+        jLabel85.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel85.setText("DPJP :");
+        jLabel85.setName("jLabel85"); // NOI18N
+        panelGlass18.add(jLabel85);
+        jLabel85.setBounds(50, 40, 42, 23);
+
+        BtnVerifTbakRanap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/folder.png"))); // NOI18N
+        BtnVerifTbakRanap.setMnemonic('4');
+        BtnVerifTbakRanap.setToolTipText("ALt+4");
+        BtnVerifTbakRanap.setName("BtnVerifTbak"); // NOI18N
+        BtnVerifTbakRanap.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnVerifTbakRanapActionPerformed(evt);
+            }
+        });
+        panelGlass18.add(BtnVerifTbakRanap);
+        BtnVerifTbakRanap.setBounds(530, 40, 28, 23);
+
+        jLabel86.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        jLabel86.setText("Status Verifikasi TBAK");
+        jLabel86.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        jLabel86.setName("jLabel86"); // NOI18N
+        panelGlass18.add(jLabel86);
+        jLabel86.setBounds(570, 40, 200, 23);
+
+        BtnSeekDokter4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
+        BtnSeekDokter4.setMnemonic('4');
+        BtnSeekDokter4.setToolTipText("ALt+4");
+        BtnSeekDokter4.setName("BtnSeekDokter4"); // NOI18N
+        BtnSeekDokter4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnSeekDokter4ActionPerformed(evt);
+            }
+        });
+        panelGlass18.add(BtnSeekDokter4);
+        BtnSeekDokter4.setBounds(430, 36, 30, 30);
+
+        jLabel108.setText("Tulis :");
+        jLabel108.setName("jLabel108"); // NOI18N
+        panelGlass18.add(jLabel108);
+        jLabel108.setBounds(20, 110, 68, 23);
+
+        jLabel109.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel109.setText("[K]");
+        jLabel109.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel109.setName("jLabel109"); // NOI18N
+        panelGlass18.add(jLabel109);
+        jLabel109.setBounds(480, 160, 50, 23);
+
+        jLabel110.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel110.setText("[T]");
+        jLabel110.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel110.setName("jLabel110"); // NOI18N
+        panelGlass18.add(jLabel110);
+        jLabel110.setBounds(50, 90, 40, 23);
+
+        jLabel111.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel111.setText("[A]");
+        jLabel111.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel111.setName("jLabel111"); // NOI18N
+        panelGlass18.add(jLabel111);
+        jLabel111.setBounds(480, 90, 50, 23);
+
+        PanelInput5.add(panelGlass18, java.awt.BorderLayout.CENTER);
+
+        internalFrame12.add(PanelInput5, java.awt.BorderLayout.PAGE_START);
+
+        TabRawat.addTab("TBAK", internalFrame12);
 
         TabRawat.setSelectedIndex(3);
 
@@ -3227,6 +4045,38 @@ public final class DlgRawatInap extends javax.swing.JDialog {
         BtnSKDP.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 BtnSKDPActionPerformed(evt);
+            }
+        });
+        
+        BtnValidasiSbarRanap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/item.png"))); 
+        BtnValidasiSbarRanap.setText("Validasi SBAR");
+        BtnValidasiSbarRanap.setFocusPainted(false);
+        BtnValidasiSbarRanap.setFont(new java.awt.Font("Tahoma", 0, 12)); 
+        BtnValidasiSbarRanap.setGlassColor(new java.awt.Color(255, 255, 255));
+        BtnValidasiSbarRanap.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnValidasiSbarRanap.setMargin(new java.awt.Insets(1, 1, 1, 1));
+        BtnValidasiSbarRanap.setName("BtnValidasiSbarRanap"); 
+        BtnValidasiSbarRanap.setPreferredSize(new java.awt.Dimension(190, 23));
+        BtnValidasiSbarRanap.setRoundRect(false);
+        BtnValidasiSbarRanap.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnValidasiSbarRanapActionPerformed(evt);
+            }
+        });        
+        
+        BtnValidasiTbakRanap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/item.png"))); 
+        BtnValidasiTbakRanap.setText("Validasi TBAK");
+        BtnValidasiTbakRanap.setFocusPainted(false);
+        BtnValidasiTbakRanap.setFont(new java.awt.Font("Tahoma", 0, 12)); 
+        BtnValidasiTbakRanap.setGlassColor(new java.awt.Color(255, 255, 255));
+        BtnValidasiTbakRanap.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        BtnValidasiTbakRanap.setMargin(new java.awt.Insets(1, 1, 1, 1));
+        BtnValidasiTbakRanap.setName("BtnValidasiTbakRanap"); 
+        BtnValidasiTbakRanap.setPreferredSize(new java.awt.Dimension(190, 23));
+        BtnValidasiTbakRanap.setRoundRect(false);
+        BtnValidasiTbakRanap.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnValidasiTbakRanapActionPerformed(evt);
             }
         });
 
@@ -4881,6 +5731,55 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                         }
                     }
                 }   break;
+            case 6:
+                if(tabModePemeriksaanSbarRanap.getRowCount()==0){
+                    JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
+                    TNoRw.requestFocus();
+                }else{
+                    for(i=0;i<tbPemeriksaanSbarRanap.getRowCount();i++){
+                        if(tbPemeriksaanSbarRanap.getValueAt(i,0).toString().equals("true")){
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.queryu("delete from pemeriksaan_ranap_sbar where no_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,1).toString()+
+                                        "' and tgl_perawatan='"+tbPemeriksaanSbarRanap.getValueAt(i,4).toString()+
+                                        "' and jam_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,5).toString()+"' ");
+                            }else{
+                                if(akses.getkode().equals(tbPemeriksaanSbarRanap.getValueAt(i,10).toString())){
+                                    Sequel.queryu("delete from pemeriksaan_ranap_sbar where no_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,1).toString()+
+                                            "' and tgl_perawatan='"+tbPemeriksaanSbarRanap.getValueAt(i,4).toString()+
+                                            "' and jam_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,5).toString()+"' ");
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa dihapus oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }
+                    }
+                    tampilPemeriksaanSbarRanap();
+                }   break;
+                
+            case 7:
+                if(tabModePemeriksaanTbakRanap.getRowCount()==0){
+                    JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
+                    TNoRw.requestFocus();
+                }else{
+                    for(i=0;i<tabModePemeriksaanTbakRanap.getRowCount();i++){
+                        if(tabModePemeriksaanTbakRanap.getValueAt(i,0).toString().equals("true")){
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.queryu("delete from pemeriksaan_ranap_tbak where no_rawat='"+tabModePemeriksaanTbakRanap.getValueAt(i,1).toString()+
+                                        "' and tgl_perawatan='"+tabModePemeriksaanTbakRanap.getValueAt(i,4).toString()+
+                                        "' and jam_rawat='"+tabModePemeriksaanTbakRanap.getValueAt(i,5).toString()+"' ");
+                            }else{
+                                if(akses.getkode().equals(tabModePemeriksaanTbakRanap.getValueAt(i,10).toString())){
+                                    Sequel.queryu("delete from pemeriksaan_ranap_tbak where no_rawat='"+tabModePemeriksaanTbakRanap.getValueAt(i,1).toString()+
+                                            "' and tgl_perawatan='"+tabModePemeriksaanTbakRanap.getValueAt(i,4).toString()+
+                                            "' and jam_rawat='"+tabModePemeriksaanTbakRanap.getValueAt(i,5).toString()+"' ");
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa dihapus oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }
+                    }
+                    tampilPemeriksaanTbakRanap();
+                }   break;  
             default:
                 break;
         }
@@ -5107,6 +6006,55 @@ public final class DlgRawatInap extends javax.swing.JDialog {
                             tgl+"and pemeriksaan_ginekologi_ranap.inspekulo_gine like '%"+TCari.getText().trim()+"%' "+
                             "order by pemeriksaan_ginekologi_ranap.no_rawat desc",param);
                 }   break;
+            case 6:
+                if(tabModePemeriksaanSbarRanap.getRowCount()==0){
+                    JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
+                    TNoRw.requestFocus();
+                }else{
+                    for(i=0;i<tbPemeriksaanSbarRanap.getRowCount();i++){
+                        if(tbPemeriksaanSbarRanap.getValueAt(i,0).toString().equals("true")){
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.queryu("delete from pemeriksaan_ranap_sbar where no_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,1).toString()+
+                                        "' and tgl_perawatan='"+tbPemeriksaanSbarRanap.getValueAt(i,4).toString()+
+                                        "' and jam_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,5).toString()+"' ");
+                            }else{
+                                if(akses.getkode().equals(tbPemeriksaanSbarRanap.getValueAt(i,10).toString())){
+                                    Sequel.queryu("delete from pemeriksaan_ranap_sbar where no_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,1).toString()+
+                                            "' and tgl_perawatan='"+tbPemeriksaanSbarRanap.getValueAt(i,4).toString()+
+                                            "' and jam_rawat='"+tbPemeriksaanSbarRanap.getValueAt(i,5).toString()+"' ");
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa dihapus oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }
+                    }
+                    tampilPemeriksaanSbarRanap();
+                }   break;
+                
+                case 7:
+                if(tabModePemeriksaanTbakRanap.getRowCount()==0){
+                    JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
+                    TNoRw.requestFocus();
+                }else{
+                    for(i=0;i<tbPemeriksaanTbakRanap.getRowCount();i++){
+                        if(tbPemeriksaanTbakRanap.getValueAt(i,0).toString().equals("true")){
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.queryu("delete from pemeriksaan_ranap_tbak where no_rawat='"+tbPemeriksaanTbakRanap.getValueAt(i,1).toString()+
+                                        "' and tgl_perawatan='"+tbPemeriksaanTbakRanap.getValueAt(i,4).toString()+
+                                        "' and jam_rawat='"+tbPemeriksaanTbakRanap.getValueAt(i,5).toString()+"' ");
+                            }else{
+                                if(akses.getkode().equals(tbPemeriksaanTbakRanap.getValueAt(i,10).toString())){
+                                    Sequel.queryu("delete from pemeriksaan_ranap_tbak where no_rawat='"+tbPemeriksaanTbakRanap.getValueAt(i,1).toString()+
+                                            "' and tgl_perawatan='"+tbPemeriksaanTbakRanap.getValueAt(i,4).toString()+
+                                            "' and jam_rawat='"+tbPemeriksaanTbakRanap.getValueAt(i,5).toString()+"' ");
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa dihapus oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }
+                    }
+                    tampilPemeriksaanTbakRanap();
+                }   break;                
             default:
                 break;
         }
@@ -5676,6 +6624,79 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                             TCari.requestFocus();
                         }
                     }   break; 
+                case 6:
+                    if((!TSituation.getText().trim().equals(""))||(!TBackground.getText().trim().equals(""))||(!TAssesment.getText().trim().equals(""))||
+                            (!TRecommendation.getText().trim().equals(""))){
+                        if(tbPemeriksaanSbarRanap.getSelectedRow()>-1){
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.mengedit("pemeriksaan_ranap_sbar","no_rawat='"+tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),1)+
+                                    "' and tgl_perawatan='"+tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),4)+
+                                    "' and jam_rawat='"+tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),5)+"'",
+                                    "no_rawat='"+TNoRw.getText()+"',situation='"+TSituation.getText()+"',background='"+TBackground.getText()+"',"+
+                                    "assesment='"+TAssesment.getText()+"',recommendation='"+TRecommendation.getText()+"',"+
+                                    "tgl_perawatan='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',"+
+                                    "jam_rawat='"+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem()+"',"+
+                                    "nip='"+KdPeg2.getText()+"'");
+                                tampilPemeriksaanSbarRanap();
+                                BtnBatalActionPerformed(evt);
+                            }else{
+                                if(akses.getkode().equals(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),10).toString())){
+                                    Sequel.mengedit("pemeriksaan_ranap_sbar","no_rawat='"+tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),1)+
+                                        "' and tgl_perawatan='"+tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),4)+
+                                        "' and jam_rawat='"+tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),5)+"'",
+                                        "no_rawat='"+TNoRw.getText()+"',situation='"+TSituation.getText()+"',background='"+TBackground.getText()+"',"+
+                                        "assesment='"+TAssesment.getText()+"',recommendation='"+TRecommendation.getText()+"',"+
+                                        "tgl_perawatan='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',"+
+                                        "jam_rawat='"+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem()+"'");
+                                        
+                                    tampilPemeriksaanSbarRanap();
+                                    BtnBatalActionPerformed(evt);
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa diganti oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }else{
+                            JOptionPane.showMessageDialog(rootPane,"Silahkan pilih data yang mau diganti..!!");
+                            TCari.requestFocus();
+                        }
+                    }   break;
+                    
+                    case 7:
+                    if((!TSituation1.getText().trim().equals(""))||(!TBackground1.getText().trim().equals(""))||(!TAssesment1.getText().trim().equals(""))||
+                            (!TRecommendation1.getText().trim().equals(""))){
+                        if(tbPemeriksaanTbakRanap.getSelectedRow()>-1){
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.mengedit("pemeriksaan_ranap_tbak","no_rawat='"+tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),1)+
+                                    "' and tgl_perawatan='"+tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),4)+
+                                    "' and jam_rawat='"+tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),5)+"'",
+                                    "no_rawat='"+TNoRw.getText()+"',situation='"+TSituation1.getText()+"',background='"+TBackground1.getText()+"',"+
+                                    "assesment='"+TAssesment1.getText()+"',recommendation='"+TRecommendation1.getText()+"',"+
+                                    "tgl_perawatan='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',"+
+                                    "jam_rawat='"+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem()+"',"+
+                                    "nip='"+KdPeg4.getText()+"'");
+                                tampilPemeriksaanTbakRanap();
+                                BtnBatalActionPerformed(evt);
+                            }else{
+                                if(akses.getkode().equals(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),10).toString())){
+                                    Sequel.mengedit("pemeriksaan_ranap_tbak","no_rawat='"+tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),1)+
+                                        "' and tgl_perawatan='"+tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),4)+
+                                        "' and jam_rawat='"+tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),5)+"'",
+                                        "no_rawat='"+TNoRw.getText()+"',situation='"+TSituation1.getText()+"',background='"+TBackground1.getText()+"',"+
+                                        "assesment='"+TAssesment1.getText()+"',recommendation='"+TRecommendation1.getText()+"',"+
+                                        "tgl_perawatan='"+Valid.SetTgl(DTPTgl.getSelectedItem()+"")+"',"+
+                                        "jam_rawat='"+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem()+"'");
+                                        
+                                    tampilPemeriksaanTbakRanap();
+                                    BtnBatalActionPerformed(evt);
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa diganti oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }else{
+                            JOptionPane.showMessageDialog(rootPane,"Silahkan pilih data yang mau diganti..!!");
+                            TCari.requestFocus();
+                        }
+                    }   break;    
                 default:
                     break;                
             }
@@ -5756,6 +6777,32 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         dokter.setLocationRelativeTo(internalFrame1);
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeekDokterActionPerformed
+    
+    private void BtnSeekPegawai2ActionPerformed(java.awt.event.ActionEvent evt) {
+        DlgCariPegawai pegawai = new DlgCariPegawai(null, false);
+        akses.setform("DlgRawatInap");
+        pegawai.emptTeks();
+        pegawai.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
+        pegawai.setLocationRelativeTo(internalFrame1);
+
+        pegawai.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                if (pegawai.getTable().getSelectedRow() != -1) {
+                    try {
+                        KdPeg4.setText(pegawai.getTable().getValueAt(pegawai.getTable().getSelectedRow(), 0).toString());
+                        TPegawai4.setText(pegawai.getTable().getValueAt(pegawai.getTable().getSelectedRow(), 1).toString());
+                        Jabatan2.setText(pegawai.getTable().getValueAt(pegawai.getTable().getSelectedRow(), 3).toString());
+                        KdPeg4.requestFocus();
+                    } catch (Exception ex) {
+                        System.err.println("Error mapping data TBAK: " + ex.getMessage());
+                    }
+                }
+            }
+        });
+
+        pegawai.setVisible(true);
+    }
 
     private void TKdPrwKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdPrwKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
@@ -5893,6 +6940,125 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         dokter.setLocationRelativeTo(internalFrame1);
         dokter.setVisible(true);
     }//GEN-LAST:event_BtnSeekDokter2ActionPerformed
+    
+    private void BtnSeekDokter4ActionPerformed(java.awt.event.ActionEvent evt) {                                               
+        DlgCariDokter dokter=new DlgCariDokter(null,false);
+        dokter.addWindowListener(new WindowListener() {
+            @Override
+            public void windowOpened(WindowEvent e) {}
+            @Override
+            public void windowClosing(WindowEvent e) {}
+            @Override
+            public void windowClosed(WindowEvent e) {
+                if(dokter.getTable().getSelectedRow()!= -1){
+                    KdPeg5.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),0).toString());
+                    TPegawai5.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(),1).toString());
+                    KdPeg5.requestFocus();
+                } 
+            }
+            @Override
+            public void windowIconified(WindowEvent e) {}
+            @Override
+            public void windowDeiconified(WindowEvent e) {}
+            @Override
+            public void windowActivated(WindowEvent e) {}
+            @Override
+            public void windowDeactivated(WindowEvent e) {}
+        });
+        dokter.emptTeks();
+        dokter.isCek();
+        dokter.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+        dokter.setLocationRelativeTo(internalFrame1);
+        dokter.setVisible(true);
+    }        
+    
+    private void BtnSeekDokter5ActionPerformed(java.awt.event.ActionEvent evt) {
+        DlgCariDokter dokter = new DlgCariDokter(null, false);
+        dokter.emptTeks();
+        dokter.isCek();
+        dokter.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
+        dokter.setLocationRelativeTo(internalFrame1);
+
+        // ✅ Tambahkan WindowListener untuk menangani setelah dialog ditutup
+        dokter.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                if (dokter.getTable().getSelectedRow() != -1) {
+                    try {
+                        KdPeg3.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(), 0).toString());
+                        TPegawai3.setText(dokter.getTable().getValueAt(dokter.getTable().getSelectedRow(), 1).toString());
+                        KdPeg3.requestFocus();
+                    } catch (Exception ex) {
+                        System.err.println("Error mapping data SBAR: " + ex.getMessage());
+                    }
+                } else {
+                    System.out.println(">>> DEBUG: User menutup pegawai TANPA memilih baris");
+                }
+            }
+        });
+        dokter.setVisible(true); // Sekarang kode di windowClosed akan jalan setelah dialog dittup    
+
+    }
+    
+    private void BtnVerifTbakRanapActionPerformed(java.awt.event.ActionEvent evt) {                                              
+        if(TNoRw.getText().trim().equals("") ){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            DlgTBAKRanap tbak=new DlgTBAKRanap(null,false);
+            tbak.setNoRawat(TNoRw.getText(),TNoRw.getText());
+            tbak.setSize(internalFrame1.getWidth(),internalFrame1.getHeight());
+            tbak.setLocationRelativeTo(internalFrame1);
+            tbak.setVisible(true);
+            this.setCursor(Cursor.getDefaultCursor());
+        }
+        // TODO add your handling code here:
+    }               
+    
+    private void BtnVerifSbarRanapActionPerformed(java.awt.event.ActionEvent evt) {                                             
+        if(TNoRw.getText().trim().equals("") ){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            DlgSBARRanap sbar=new DlgSBARRanap(null,false);
+            sbar.setNoRawat(TNoRw.getText(),TNoRw.getText());
+            sbar.setSize(internalFrame1.getWidth(),internalFrame1.getHeight());
+            sbar.setLocationRelativeTo(internalFrame1);
+            sbar.setVisible(true);
+            this.setCursor(Cursor.getDefaultCursor());
+        }
+    }      
+    
+    private void BtnSeekPegawai1ActionPerformed(java.awt.event.ActionEvent evt) {
+        DlgCariPegawai pegawai = new DlgCariPegawai(null, false);
+        akses.setform("DlgRawatInap");
+        pegawai.emptTeks();
+        pegawai.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
+        pegawai.setLocationRelativeTo(internalFrame1);
+
+        // ✅ Tambahkan WindowListener untuk menangani setelah dialog ditutup
+        pegawai.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                if (pegawai.getTable().getSelectedRow() != -1) {
+                    try {
+                        KdPeg2.setText(pegawai.getTable().getValueAt(pegawai.getTable().getSelectedRow(), 0).toString());
+                        TPegawai2.setText(pegawai.getTable().getValueAt(pegawai.getTable().getSelectedRow(), 1).toString());
+                        Jabatan1.setText(pegawai.getTable().getValueAt(pegawai.getTable().getSelectedRow(), 3).toString());
+                        KdPeg2.requestFocus();
+                    } catch (Exception ex) {
+                        System.err.println("Error mapping data SBAR: " + ex.getMessage());
+                    }
+                } else {
+                    System.out.println(">>> DEBUG: User menutup pegawai TANPA memilih baris");
+                }
+            }
+        });
+
+        pegawai.setVisible(true); // Sekarang kode di windowClosed akan jalan setelah dialog ditutup
+    }
 
     private void TKdPrwDokterPetugasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdPrwDokterPetugasKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
@@ -6358,6 +7524,78 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             }
         }
     }//GEN-LAST:event_tbPemeriksaanGinekologiMouseClicked
+    
+     private void tbPemeriksaanSbarRanapMouseClicked(java.awt.event.MouseEvent evt) {                                               
+        if(tabModePemeriksaanSbarRanap.getRowCount()!=0){
+            try {
+                getDataPemeriksaanSbarRanap();
+            } catch (java.lang.NullPointerException e) {
+            }
+
+        }
+    }                                              
+
+    private void tbPemeriksaanSbarRanapKeyReleased(java.awt.event.KeyEvent evt) {                                              
+        if(tabModePemeriksaan.getRowCount()!=0){
+            if((evt.getKeyCode()==KeyEvent.VK_ENTER)||(evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)){
+                try {
+                    getDataPemeriksaanSbarRanap();
+                } catch (java.lang.NullPointerException e) {
+                }
+            }
+
+        }        // TODO add your handling code here:
+    }     
+    
+     private void tbPemeriksaanTbakRanapMouseClicked(java.awt.event.MouseEvent evt) {                                               
+        if(tabModePemeriksaanSbarRanap.getRowCount()!=0){
+            try {
+                getDataPemeriksaanTbakRanap();
+            } catch (java.lang.NullPointerException e) {
+            }
+
+        }
+    }                                              
+
+    private void tbPemeriksaanTbakRanapKeyReleased(java.awt.event.KeyEvent evt) {                                              
+        if(tabModePemeriksaan.getRowCount()!=0){
+            if((evt.getKeyCode()==KeyEvent.VK_ENTER)||(evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)){
+                try {
+                    getDataPemeriksaanTbakRanap();
+                } catch (java.lang.NullPointerException e) {
+                }
+            }
+
+        }        // TODO add your handling code here:
+    }   
+    
+    private void TSituation1KeyPressed(java.awt.event.KeyEvent evt) {                                       
+        // TODO add your handling code here:
+    }  
+    
+    private void TBackground1KeyPressed(java.awt.event.KeyEvent evt) {                                        
+        // TODO add your handling code here:
+    }  
+    
+    private void TAssesment1KeyPressed(java.awt.event.KeyEvent evt) {                                       
+        // TODO add your handling code here:
+    } 
+    
+    private void TRecommendation1KeyPressed(java.awt.event.KeyEvent evt) {                                            
+        // TODO add your handling code here:
+    }              
+    
+     private void KdPeg4ActionPerformed(java.awt.event.ActionEvent evt) {                                       
+        // TODO add your handling code here:
+    }                                      
+
+    private void KdPeg4KeyPressed(java.awt.event.KeyEvent evt) {                                  
+        // TODO add your handling code here:
+    }                                 
+
+    private void TPegawai4ActionPerformed(java.awt.event.ActionEvent evt) {                                          
+        // TODO add your handling code here:
+    }         
 
     private void Scroll5KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Scroll5KeyPressed
         // TODO add your handling code here:
@@ -6367,6 +7605,14 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         isForm3();
     }//GEN-LAST:event_ChkInput2ActionPerformed
 
+    private void ChkInput4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkInput2ActionPerformed
+        isForm5();
+    }//GEN-LAST:event_ChkInput2ActionPerformed
+    
+    private void ChkInput5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkInput2ActionPerformed
+        isForm6();
+    }//GEN-LAST:event_ChkInput2ActionPerformed
+    
     private void TInspeksiVulvaKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TInspeksiVulvaKeyPressed
         Valid.pindah(evt,TInspeksi,TInspekuloGine);
     }//GEN-LAST:event_TInspeksiVulvaKeyPressed
@@ -6764,6 +8010,40 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             form.setVisible(true);
         }
     }//GEN-LAST:event_BtnSKDPActionPerformed
+    
+    private void BtnValidasiSbarRanapActionPerformed(java.awt.event.ActionEvent evt) {
+        if(TNoRw.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            ValidasiSBARRanap form=new ValidasiSBARRanap(null,false);
+            form.isCek();
+            form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            form.setLocationRelativeTo(internalFrame1);
+            form.setVisible(true);
+            form.emptTeks();
+            form.setNoRm(TNoRw.getText(),DTPCari2.getDate());
+            this.setCursor(Cursor.getDefaultCursor());
+        }
+    }
+    
+    private void BtnValidasiTbakRanapActionPerformed(java.awt.event.ActionEvent evt) {
+        if(TNoRw.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            TCari.requestFocus();
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            ValidasiTBAKRanap form=new ValidasiTBAKRanap(null,false);
+            form.isCek();
+            form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+            form.setLocationRelativeTo(internalFrame1);
+            form.setVisible(true);
+            form.emptTeks();
+            form.setNoRm(TNoRw.getText(),DTPCari2.getDate());
+            this.setCursor(Cursor.getDefaultCursor());
+        }
+    }
 
     private void BtnRujukKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnRujukKeluarActionPerformed
         if(TNoRw.getText().trim().equals("")){
@@ -8988,30 +10268,36 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.CekBox ChkInput;
     private widget.CekBox ChkInput1;
     private widget.CekBox ChkInput2;
+    private widget.CekBox ChkInput4;
+    private widget.CekBox ChkInput5;
     private widget.CekBox ChkJln;
     private widget.Tanggal DTPCari1;
     private widget.Tanggal DTPCari2;
     private widget.Tanggal DTPTgl;
     private widget.PanelBiasa FormInput;
     private widget.PanelBiasa FormMenu;
-    private widget.TextBox Jabatan;
+    private widget.TextBox Jabatan,Jabatan1,Jabatan2;
     private javax.swing.JTextField JmDokter;
     private javax.swing.JTextField JmPerawat;
     private javax.swing.JTextField KSO;
     private widget.TextBox KdDok;
     private widget.TextBox KdDok2;
-    private widget.TextBox KdPeg;
+    private widget.TextBox KdPeg,KdPeg2,KdPeg3,KdPeg4,KdPeg5;
     private widget.Label LCount;
     private javax.swing.JTextField Menejemen;
     private widget.PanelBiasa PanelAccor;
     private javax.swing.JPanel PanelInput1;
     private javax.swing.JPanel PanelInput2;
     private javax.swing.JPanel PanelInput3;
+    private javax.swing.JPanel PanelInput4;
+    private javax.swing.JPanel PanelInput5;
     private widget.ScrollPane Scroll;
     private widget.ScrollPane Scroll1;
     private widget.ScrollPane Scroll2;
     private widget.ScrollPane Scroll3;
     private widget.ScrollPane Scroll4;
+    private widget.ScrollPane Scroll14;
+    private widget.ScrollPane Scroll15;
     private widget.ScrollPane Scroll5;
     private widget.ScrollPane ScrollMenu;
     private widget.TextBox SpO2;
@@ -9048,7 +10334,7 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.TextBox TNoRM;
     private widget.TextBox TNoRw;
     private widget.TextBox TPasien;
-    private widget.TextBox TPegawai;
+    private widget.TextBox TPegawai,TPegawai2,TPegawai3,TPegawai4,TPegawai5;
     private widget.TextBox TPembukaan;
     private widget.TextArea TPemeriksaan;
     private widget.TextArea TPenilaian;
@@ -9071,6 +10357,14 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.TextBox TVulvaInspekulo;
     private javax.swing.JTabbedPane TabRawat;
     private widget.TextArea TindakLanjut;
+    private widget.TextArea TSituation;
+    private widget.TextArea TSituation1;
+    private widget.TextArea TBackground;   
+    private widget.TextArea TBackground1;
+    private widget.TextArea TAssesment;
+    private widget.TextArea TAssesment1;
+    private widget.TextArea TRecommendation;
+    private widget.TextArea TRecommendation1;
     private widget.Button btnPasien;
     private widget.Button btnTindakan;
     private widget.Button btnTindakan3;
@@ -9102,6 +10396,7 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.InternalFrame internalFrame5;
     private widget.InternalFrame internalFrame6;
     private widget.InternalFrame internalFrame7;
+    private widget.InternalFrame internalFrame11, internalFrame12;
     private widget.Label jLabel10;
     private widget.Label jLabel11;
     private widget.Label jLabel12;
@@ -9159,6 +10454,7 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Label jLabel64;
     private widget.Label jLabel67;
     private widget.Label jLabel7;
+    private widget.Label jLabel70;
     private widget.Label jLabel71;
     private widget.Label jLabel72;
     private widget.Label jLabel73;
@@ -9173,7 +10469,30 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.Label jLabel81;
     private widget.Label jLabel82;
     private widget.Label jLabel83;
+    private widget.Label jLabel84;
+    private widget.Label jLabel85;
+    private widget.Label jLabel86;
     private widget.Label jLabel9;
+    private widget.Label jLabel88;
+    private widget.Label jLabel89;
+    private widget.Label jLabel90;
+    private widget.Label jLabel91;
+    private widget.Label jLabel92;
+    private widget.Label jLabel93;
+    private widget.Label jLabel94;
+    private widget.Label jLabel95;
+    private widget.Label jLabel96;
+    private widget.Label jLabel97;
+    private widget.Label jLabel98;
+    private widget.Label jLabel99;
+    private widget.Label jLabel104;
+    private widget.Label jLabel105;
+    private widget.Label jLabel106;
+    private widget.Label jLabel107;
+    private widget.Label jLabel108;
+    private widget.Label jLabel109;
+    private widget.Label jLabel110;
+    private widget.Label jLabel111;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JSeparator jSeparator5;
     private widget.TextBox kdptg;
@@ -9184,16 +10503,28 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
     private widget.panelisi panelGlass13;
     private widget.panelisi panelGlass14;
     private widget.panelisi panelGlass15;
+    private widget.panelisi panelGlass17;
+    private widget.panelisi panelGlass18;
     private widget.panelisi panelGlass7;
     private widget.panelisi panelGlass8;
     private widget.ScrollPane scrollPane1;
     private widget.ScrollPane scrollPane2;
     private widget.ScrollPane scrollPane3;
     private widget.ScrollPane scrollPane4;
+    private widget.ScrollPane scrollPane5;
     private widget.ScrollPane scrollPane7;
     private widget.ScrollPane scrollPane8;
+    private widget.ScrollPane scrollPane9;
+    private widget.ScrollPane scrollPane10;
+    private widget.ScrollPane scrollPane11;
+    private widget.ScrollPane scrollPane12;
+    private widget.ScrollPane scrollPane13;
+    private widget.ScrollPane scrollPane14;
+    private widget.ScrollPane scrollPane15;
     private widget.Table tbPemeriksaan;
     private widget.Table tbPemeriksaanGinekologi;
+    private widget.Table tbPemeriksaanSbarRanap;
+    private widget.Table tbPemeriksaanTbakRanap;
     private widget.Table tbPemeriksaanObstetri;
     private widget.Table tbRawatDr;
     private widget.Table tbRawatDrPr;
@@ -9205,7 +10536,7 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                           BtnCatatanObservasiVentilator,BtnCatatanAnastesiSedasi,BtnChecklistPemberianFibrinolitik,BtnPenilaianPsikologKlinis,BtnAwalMedisNeonatus,BtnPenilaianDerajatDehidrasi,BtnHasilPemeriksaanECHO,BtnPenilaianBayiBaruLahir,BtnLaporanTindakan,
                           BtnPelaksanaanInformasiEdukasi,BtnCatatanObservasiHemodialisa,BtnCatatanCairanHemodialisa,BtnCatatanPengkajianPaskaOperasi,BtnCatatanObservasiBayi,BtnChecklistKesiapanAnestesi,BtnHasilPemeriksaanSlitLamp,BtnHasilPemeriksaanOCT,
                           BtnChecklistKriteriaMasukNICU,BtnChecklistKriteriaKeluarNICU,BtnAwalMedisPsikiatri,BtnChecklistKriteriaMasukPICU,BtnChecklistKriteriaKeluarPICU,BtnHasilPemeriksaanTreadmill,BtnHasilPemeriksaanECHOPediatrik,BtnAwalMedisJantung,
-                          BtnSkriningGiziKehamilan;
+                          BtnSkriningGiziKehamilan,BtnSeekPegawai1,BtnSeekPegawai2,BtnSeekDokter4,BtnSeekDokter5,BtnVerifSbarRanap,BtnVerifTbakRanap,BtnValidasiSbarRanap,BtnValidasiTbakRanap;
     
     private void tampilDr() {
         Valid.tabelKosong(tabModeDr);
@@ -9556,6 +10887,10 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         isForm();
         ChkInput1.setSelected(true);
         isForm2(); 
+        ChkInput4.setSelected(true);
+        isForm5(); 
+        ChkInput5.setSelected(true);
+        isForm6(); 
         TabRawatMouseClicked(null);
     }
     
@@ -10357,6 +11692,34 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         }
     }
     
+    private void isForm5(){
+        if(ChkInput4.isSelected()==true){
+            ChkInput4.setVisible(false);
+            PanelInput4.setPreferredSize(new Dimension(WIDTH,250));
+            panelGlass17.setVisible(true);      
+            ChkInput4.setVisible(true);
+        }else if(ChkInput4.isSelected()==false){           
+            ChkInput4.setVisible(false);            
+            PanelInput4.setPreferredSize(new Dimension(WIDTH,20));
+            panelGlass17.setVisible(false);      
+            ChkInput4.setVisible(true);
+        }
+    }
+    
+    private void isForm6(){
+        if(ChkInput5.isSelected()==true){
+            ChkInput5.setVisible(false);
+            PanelInput5.setPreferredSize(new Dimension(WIDTH,250));
+            panelGlass18.setVisible(true);      
+            ChkInput5.setVisible(true);
+        }else if(ChkInput5.isSelected()==false){           
+            ChkInput5.setVisible(false);            
+            PanelInput5.setPreferredSize(new Dimension(WIDTH,20));
+            panelGlass18.setVisible(false);      
+            ChkInput5.setVisible(true);
+        }
+    }
+    
     private void tampilPemeriksaanGinekologi() {
         Valid.tabelKosong(tabModeGinekologi);
         try{
@@ -10411,6 +11774,112 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         LCount.setText(""+tabModeGinekologi.getRowCount());
     }
     
+    private void tampilPemeriksaanSbarRanap() {
+        Valid.tabelKosong(tabModePemeriksaanSbarRanap);
+        try{  
+            ps7=koneksi.prepareStatement("select pemeriksaan_ranap_sbar.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,"+
+                "pemeriksaan_ranap_sbar.tgl_perawatan,pemeriksaan_ranap_sbar.jam_rawat,pemeriksaan_ranap_sbar.situation,pemeriksaan_ranap_sbar.background, " +
+                "pemeriksaan_ranap_sbar.assesment,pemeriksaan_ranap_sbar.recommendation,pemeriksaan_ranap_sbar.nip,pegawai.nama,pegawai.jbtn " +
+                "from pasien inner join reg_periksa on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                "inner join pemeriksaan_ranap_sbar on pemeriksaan_ranap_sbar.no_rawat=reg_periksa.no_rawat "+
+                "inner join pegawai on pemeriksaan_ranap_sbar.nip=pegawai.nik where "+
+                "pemeriksaan_ranap_sbar.tgl_perawatan between ? and ? and reg_periksa.no_rkm_medis like ? "+
+                (TCari.getText().trim().equals("")?"":"and (pemeriksaan_ranap_sbar.no_rawat like ? or reg_periksa.no_rkm_medis like ? or pasien.nm_pasien like ? or "+
+                "pemeriksaan_ranap_sbar.situation like ? or pemeriksaan_ranap_sbar.background like ? or pemeriksaan_ranap_sbar.assesment like ? or "+
+                "pemeriksaan_ranap_sbar.recommendation like ?)")+
+                "order by pemeriksaan_ranap_sbar.no_rawat,pemeriksaan_ranap_sbar.tgl_perawatan,pemeriksaan_ranap_sbar.jam_rawat desc"); 
+            try{
+                ps7.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
+                ps7.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
+                ps7.setString(3,"%"+TCariPasien.getText()+"%");
+                if(!TCari.getText().trim().equals("")){
+                    ps7.setString(4,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(5,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(6,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(7,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(8,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(9,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(10,"%"+TCari.getText().trim()+"%");
+                }
+                    
+                rs=ps7.executeQuery();
+                while(rs.next()){
+                    tabModePemeriksaanSbarRanap.addRow(new Object[]{
+                        false,rs.getString(1),rs.getString(2),rs.getString(3),
+                        rs.getString(4),rs.getString(5),rs.getString(6),rs.getString(7),
+                        rs.getString(8),rs.getString(9),rs.getString(10),rs.getString(11),
+                        rs.getString(12)
+                    });
+                }
+            } catch (Exception e) {
+                System.out.println("Notifikasi : "+e);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps4!=null){
+                    ps4.close();
+                }
+            }                  
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
+        }
+        LCount.setText(""+tabModePemeriksaanSbarRanap.getRowCount());
+    }
+    
+    private void tampilPemeriksaanTbakRanap() {
+        Valid.tabelKosong(tabModePemeriksaanTbakRanap);
+        try{  
+            ps7=koneksi.prepareStatement("select pemeriksaan_ranap_tbak.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,"+
+                "pemeriksaan_ranap_tbak.tgl_perawatan,pemeriksaan_ranap_tbak.jam_rawat,pemeriksaan_ranap_tbak.situation,pemeriksaan_ranap_tbak.background, " +
+                "pemeriksaan_ranap_tbak.assesment,pemeriksaan_ranap_tbak.recommendation,pemeriksaan_ranap_tbak.nip,pegawai.nama,pegawai.jbtn " +
+                "from pasien inner join reg_periksa on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                "inner join pemeriksaan_ranap_tbak on pemeriksaan_ranap_tbak.no_rawat=reg_periksa.no_rawat "+
+                "inner join pegawai on pemeriksaan_ranap_tbak.nip=pegawai.nik where "+
+                "pemeriksaan_ranap_tbak.tgl_perawatan between ? and ? and reg_periksa.no_rkm_medis like ? "+
+                (TCari.getText().trim().equals("")?"":"and (pemeriksaan_ranap_tbak.no_rawat like ? or reg_periksa.no_rkm_medis like ? or pasien.nm_pasien like ? or "+
+                "pemeriksaan_ranap_tbak.situation like ? or pemeriksaan_ranap_tbak.background like ? or pemeriksaan_ranap_tbak.assesment like ? or "+
+                "pemeriksaan_ranap_tbak.recommendation like ?)")+
+                "order by pemeriksaan_ranap_tbak.no_rawat,pemeriksaan_ranap_tbak.tgl_perawatan,pemeriksaan_ranap_tbak.jam_rawat desc"); 
+            try{
+                ps7.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
+                ps7.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
+                ps7.setString(3,"%"+TCariPasien.getText()+"%");
+                if(!TCari.getText().trim().equals("")){
+                    ps7.setString(4,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(5,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(6,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(7,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(8,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(9,"%"+TCari.getText().trim()+"%");
+                    ps7.setString(10,"%"+TCari.getText().trim()+"%");
+                }
+                    
+                rs=ps7.executeQuery();
+                while(rs.next()){
+                    tabModePemeriksaanTbakRanap.addRow(new Object[]{
+                        false,rs.getString(1),rs.getString(2),rs.getString(3),
+                        rs.getString(4),rs.getString(5),rs.getString(6),rs.getString(7),
+                        rs.getString(8),rs.getString(9),rs.getString(10),rs.getString(11),
+                        rs.getString(12)
+                    });
+                }
+            } catch (Exception e) {
+                System.out.println("Notifikasi : "+e);
+            } finally{
+                if(rs!=null){
+                    rs.close();
+                }
+                if(ps4!=null){
+                    ps4.close();
+                }
+            }                  
+        }catch(Exception e){
+            System.out.println("Notifikasi : "+e);
+        }
+        LCount.setText(""+tabModePemeriksaanTbakRanap.getRowCount());
+    }
+    
     private void getDataPemeriksaanGinekologi() {
          if(tbPemeriksaanGinekologi.getSelectedRow()!= -1) {
             TNoRw.setText(tbPemeriksaanGinekologi.getValueAt(tbPemeriksaanGinekologi.getSelectedRow(),1).toString());
@@ -10437,6 +11906,38 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
             TAdnexaKanan.setText(tbPemeriksaanGinekologi.getValueAt(tbPemeriksaanGinekologi.getSelectedRow(),20).toString());
             TAdnexaKiri.setText(tbPemeriksaanGinekologi.getValueAt(tbPemeriksaanGinekologi.getSelectedRow(),21).toString());
             TCavumDouglas.setText(tbPemeriksaanGinekologi.getValueAt(tbPemeriksaanGinekologi.getSelectedRow(),22).toString());
+        }
+    }
+    
+    private void getDataPemeriksaanSbarRanap() {
+        if(tbPemeriksaanSbarRanap.getSelectedRow()!= -1){
+            TNoRw.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),1).toString());
+            TNoRM.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),2).toString());
+            TPasien.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),3).toString());             
+            TSituation.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),6).toString()); 
+            TBackground.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),7).toString()); 
+            TAssesment.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),8).toString()); 
+            TRecommendation.setText(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),9).toString()); 
+            cmbJam.setSelectedItem(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),5).toString().substring(0,2));
+            cmbMnt.setSelectedItem(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),5).toString().substring(3,5));
+            cmbDtk.setSelectedItem(tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),5).toString().substring(6,8));
+            Valid.SetTgl(DTPTgl,tbPemeriksaanSbarRanap.getValueAt(tbPemeriksaanSbarRanap.getSelectedRow(),4).toString());
+        }
+    }
+    
+    private void getDataPemeriksaanTbakRanap() {
+        if(tbPemeriksaanTbakRanap.getSelectedRow()!= -1){
+            TNoRw.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),1).toString());
+            TNoRM.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),2).toString());
+            TPasien.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),3).toString());             
+            TSituation1.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),6).toString()); 
+            TBackground1.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),7).toString()); 
+            TAssesment1.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),8).toString()); 
+            TRecommendation1.setText(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),9).toString()); 
+            cmbJam.setSelectedItem(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),5).toString().substring(0,2));
+            cmbMnt.setSelectedItem(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),5).toString().substring(3,5));
+            cmbDtk.setSelectedItem(tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),5).toString().substring(6,8));
+            Valid.SetTgl(DTPTgl,tbPemeriksaanTbakRanap.getValueAt(tbPemeriksaanTbakRanap.getSelectedRow(),4).toString());
         }
     }
     
@@ -11048,6 +12549,8 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         FormMenu.add(BtnRujukKeluar);
         FormMenu.add(BtnDiagnosa);
         FormMenu.add(BtnResume);
+        FormMenu.add(BtnValidasiSbarRanap);
+        FormMenu.add(BtnValidasiTbakRanap);
         FormMenu.add(BtnAwalKeperawatanUmum);
         FormMenu.add(BtnAwalKeperawatanKandungan);
         FormMenu.add(BtnAwalKeperawatanNeonatus);
@@ -11545,9 +13048,80 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
                             LCount.setText(""+tabModeGinekologi.getRowCount());
                     }
                 } break;
+            case 6:
+                if((!TSituation.getText().trim().equals(""))||(!TBackground.getText().trim().equals(""))||(!TAssesment.getText().trim().equals(""))||
+                            (!TRecommendation.getText().trim().equals(""))){
+                        if(KdPeg2.getText().trim().equals("")||TPegawai2.getText().trim().equals("")){
+                            Valid.textKosong(KdPeg2,"Dokter/Paramedis masih kosong...!!");
+                        }else{
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.menyimpan("pemeriksaan_ranap_sbar","?,?,?,?,?,?,?,?","Data",8,new String[]{
+                                    TNoRw.getText(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem(),                      
+                                    TSituation.getText(),TBackground.getText(),TAssesment.getText(),TRecommendation.getText(),KdPeg2.getText()
+                                });
+                                tampilPemeriksaanSbarRanap();
+                                clearFormSbar();
+                            }else{
+                                if(akses.getkode().equals(KdPeg2.getText())){
+                                    Sequel.menyimpan("pemeriksaan_ranap_sbar","?,?,?,?,?,?,?,?","Data",8,new String[]{
+                                        TNoRw.getText(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem(),                      
+                                        TSituation.getText(),TBackground.getText(),TAssesment.getText(),TRecommendation.getText(),KdPeg2.getText() 
+                                    });
+                                    tampilPemeriksaanSbarRanap();
+                                    clearFormSbar();
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa disimpan oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }
+                    }   break;
+                    
+            case 7:
+                if((!TSituation1.getText().trim().equals(""))||(!TBackground1.getText().trim().equals(""))||(!TAssesment1.getText().trim().equals(""))||
+                            (!TRecommendation1.getText().trim().equals(""))){
+                        if(KdPeg4.getText().trim().equals("")||TPegawai4.getText().trim().equals("")){
+                            Valid.textKosong(KdPeg4,"Dokter/Paramedis masih kosong...!!");
+                        }else{
+                            if(akses.getkode().equals("Admin Utama")){
+                                Sequel.menyimpan("pemeriksaan_ranap_tbak","?,?,?,?,?,?,?,?","Data",8,new String[]{
+                                    TNoRw.getText(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem(),                      
+                                    TSituation1.getText(),TBackground1.getText(),TAssesment1.getText(),TRecommendation1.getText(),KdPeg4.getText()
+                                });
+                                tampilPemeriksaanTbakRanap();
+                                clearFormTbak();
+                            }else{
+                                if(akses.getkode().equals(KdPeg4.getText())){
+                                    Sequel.menyimpan("pemeriksaan_ranap_tbak","?,?,?,?,?,?,?,?","Data",8,new String[]{
+                                        TNoRw.getText(),Valid.SetTgl(DTPTgl.getSelectedItem()+""),cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem(),                      
+                                        TSituation1.getText(),TBackground1.getText(),TAssesment1.getText(),TRecommendation1.getText(),KdPeg4.getText() 
+                                    });
+                                    tampilPemeriksaanTbakRanap(); 
+                                    clearFormTbak();
+                                }else{
+                                    JOptionPane.showMessageDialog(null,"Hanya bisa disimpan oleh dokter/petugas yang bersangkutan..!!");
+                                }
+                            }
+                        }
+                    }   break;
             default:
                 break;
         }
+    }
+    
+    private void clearFormSbar() {
+        TSituation.setText("");
+        TBackground.setText("");
+        TAssesment.setText("");
+        TRecommendation.setText("");
+        TSituation.requestFocus();
+    }
+
+    private void clearFormTbak() {
+        TSituation1.setText("");
+        TBackground1.setText("");
+        TAssesment1.setText("");
+        TRecommendation1.setText("");
+        TSituation1.requestFocus();
     }
 
     private void gantitindakandokter() {

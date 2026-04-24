@@ -3,15 +3,13 @@
  * and open the template in the editor.
  */
 
-/*
+ /*
  * DlgJnsPerawatanRalan.java
  *
  * Created on May 22, 2010, 11:58:21 PM
  */
-
 package bridging;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import fungsi.WarnaTable;
 import fungsi.akses;
 import fungsi.batasInput;
@@ -20,19 +18,22 @@ import fungsi.sekuel;
 import fungsi.validasi;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.HeadlessException;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.FileInputStream;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.Properties;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
@@ -42,6 +43,7 @@ import javax.swing.table.TableColumn;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestClientException;
 import simrskhanza.DlgCariBangsal;
 
 /**
@@ -49,113 +51,139 @@ import simrskhanza.DlgCariBangsal;
  * @author dosen
  */
 public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
+
     private final DefaultTableModel tabMode;
-    private sekuel Sequel=new sekuel();
-    private validasi Valid=new validasi();
-    private Connection koneksi=koneksiDB.condb();
+    private sekuel Sequel = new sekuel();
+    private validasi Valid = new validasi();
+    private Connection koneksi = koneksiDB.condb();
     private PreparedStatement ps;
-    private ResultSet rs;    
-    private int i=0;
+    private ResultSet rs;
+    private int i = 0;
     private final Properties prop = new Properties();
-    private String requestXML,URL="",respon="",idrs="";
-    private ApiKemenkesSirs api=new ApiKemenkesSirs();
+    private String URL = "", respon = "", idrs = "";
+    private ApiKemenkesSirs api = new ApiKemenkesSirs();
     private HttpHeaders headers;
     private HttpEntity requestEntity;
-    private ObjectMapper mapper= new ObjectMapper();
-    private JsonNode root;
-    private JsonNode nameNode;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
 
-    /** Creates new form DlgJnsPerawatanRalan
+    /**
+     * Creates new form DlgJnsPerawatanRalan
+     *
      * @param parent
-     * @param modal */
+     * @param modal
+     */
     public SiranapKetersediaanKamar(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
 
-        this.setLocation(8,1);
-        setSize(628,674);
+        this.setLocation(8, 1);
+        setSize(628, 674);
 
-        Object[] row={"P","Ruang SIRANAP","Kelas SIRANAP","Kode Ruang","Kamar/Ruang","Kelas","Kapasitas","Tersedia",
-                      "Menuggu","Tersedia Pria","Tersedia Wanita"};
-        tabMode=new DefaultTableModel(null,row){
-             @Override public boolean isCellEditable(int rowIndex, int colIndex){
+        Object[] row = {"P", "Ruang SIRANAP", "Kelas SIRANAP", "Kode Ruang", "Kamar/Ruang", "Kelas", "Kapasitas", "Tersedia",
+            "Menuggu", "Tersedia Pria", "Tersedia Wanita"};
+        tabMode = new DefaultTableModel(null, row) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int colIndex) {
                 boolean a = false;
-                if (colIndex==0) {
-                    a=true;
+                if (colIndex == 0) {
+                    a = true;
                 }
                 return a;
-             }
-             Class[] types = new Class[] {
-                java.lang.Boolean.class,java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,
-                java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,java.lang.Object.class,
-                java.lang.Object.class,java.lang.Object.class,java.lang.Object.class
-             };
-             @Override
-             public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-             }
+            }
+            Class[] types = new Class[]{
+                java.lang.Boolean.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class,
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class,
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
+            };
+
+            @Override
+            public Class getColumnClass(int columnIndex) {
+                return types[columnIndex];
+            }
         };
         tbJnsPerawatan.setModel(tabMode);
 
         //tbObat.setDefaultRenderer(Object.class, new WarnaTable(panelJudul.getBackground(),tbObat.getBackground()));
-        tbJnsPerawatan.setPreferredScrollableViewportSize(new Dimension(500,500));
+        tbJnsPerawatan.setPreferredScrollableViewportSize(new Dimension(500, 500));
         tbJnsPerawatan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
         for (i = 0; i < 11; i++) {
             TableColumn column = tbJnsPerawatan.getColumnModel().getColumn(i);
-            if(i==0){
+            if (i == 0) {
                 column.setPreferredWidth(20);
-            }else if(i==1){
+            } else if (i == 1) {
                 column.setPreferredWidth(155);
-            }else if(i==2){
+            } else if (i == 2) {
                 column.setPreferredWidth(145);
-            }else if(i==3){
+            } else if (i == 3) {
                 column.setPreferredWidth(90);
-            }else if(i==4){
+            } else if (i == 4) {
                 column.setPreferredWidth(170);
-            }else if(i==5){
+            } else if (i == 5) {
                 column.setPreferredWidth(90);
-            }else if(i==6){
+            } else if (i == 6) {
                 column.setPreferredWidth(65);
-            }else if(i==7){
+            } else if (i == 7) {
                 column.setPreferredWidth(65);
-            }else if(i==8){
+            } else if (i == 8) {
                 column.setPreferredWidth(120);
-            }else if(i==9){
+            } else if (i == 9) {
                 column.setPreferredWidth(80);
-            }else if(i==10){
+            } else if (i == 10) {
                 column.setPreferredWidth(90);
             }
         }
         tbJnsPerawatan.setDefaultRenderer(Object.class, new WarnaTable());
 
-        Tersedia.setDocument(new batasInput((byte)4).getOnlyAngka(Tersedia)); 
-        Kapasitas.setDocument(new batasInput((byte)4).getOnlyAngka(Kapasitas)); 
-        TersediaMenunggu.setDocument(new batasInput((byte)4).getOnlyAngka(TersediaMenunggu)); 
-        TersediaPria.setDocument(new batasInput((byte)4).getOnlyAngka(TersediaPria)); 
-        TersediaWanita.setDocument(new batasInput((byte)4).getOnlyAngka(TersediaWanita)); 
-        KdKamar.setDocument(new batasInput((byte)5).getKata(KdKamar)); 
-        TCari.setDocument(new batasInput((byte)100).getKata(TCari));  
-          
+        Tersedia.setDocument(new batasInput((byte) 4).getOnlyAngka(Tersedia));
+        Kapasitas.setDocument(new batasInput((byte) 4).getOnlyAngka(Kapasitas));
+        TersediaMenunggu.setDocument(new batasInput((byte) 4).getOnlyAngka(TersediaMenunggu));
+        TersediaPria.setDocument(new batasInput((byte) 4).getOnlyAngka(TersediaPria));
+        TersediaWanita.setDocument(new batasInput((byte) 4).getOnlyAngka(TersediaWanita));
+        KdKamar.setDocument(new batasInput((byte) 5).getKata(KdKamar));
+        TCari.setDocument(new batasInput((byte) 100).getKata(TCari));
+
+        if (koneksiDB.CARICEPAT().equals("aktif")) {
+            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    if (TCari.getText().length() > 2) {
+                        runBackground(() ->tampil());
+                    }
+                }
+
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    if (TCari.getText().length() > 2) {
+                        runBackground(() ->tampil());
+                    }
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    if (TCari.getText().length() > 2) {
+                        runBackground(() ->tampil());
+                    }
+                }
+            });
+        }
         ChkInput.setSelected(false);
-        isForm(); 
-        
+        isForm();
         try {
             prop.loadFromXML(new FileInputStream("setting/database.xml"));
             URL = prop.getProperty("URLAPISIRS");
-            idrs=koneksiDB.IDSIRS();
+            idrs = koneksiDB.IDSIRS();
         } catch (Exception e) {
-            System.out.println("E : "+e);
+            System.out.println("E : " + e);
         }
-    
+
     }
 
-    /** This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -634,233 +662,370 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void KapasitasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KapasitasKeyPressed
-        Valid.pindah(evt,Kelas,Tersedia);
+        Valid.pindah(evt, Kelas, Tersedia);
 }//GEN-LAST:event_KapasitasKeyPressed
 
     private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
-        if(KdKamar.getText().trim().equals("")||NmKamar.getText().trim().equals("")){
-            Valid.textKosong(KdKamar,"Kode Kamar/Ruang");
-        }else if(Kapasitas.getText().trim().equals("")){
-            Valid.textKosong(Kapasitas,"Kapasitas");
-        }else if(Tersedia.getText().trim().equals("")){
-            Valid.textKosong(Tersedia,"Tersedia");
-        }else if(TersediaMenunggu.getText().trim().equals("")){
-            Valid.textKosong(TersediaMenunggu,"Menunggu");
-        }else if(TersediaPria.getText().trim().equals("")){
-            Valid.textKosong(TersediaPria,"Tersedia Pria");
-        }else if(TersediaWanita.getText().trim().equals("")){
-            Valid.textKosong(TersediaWanita,"Tersedia Wanita");
-        }else{
-            try {
-                headers = new HttpHeaders();
-                headers.add("X-rs-id",idrs); 
-                headers.add("X-pass",api.getHmac()); 
-                headers.add("Content-Type","application/xml; charset=ISO-8859-1");
-                requestXML ="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"+
-                "<xml>\n"+    
-                    "<data>\n"+
-                        "<kode_ruang>"+KelasSiranap.getSelectedItem().toString().substring(0,4)+"</kode_ruang>\n"+
-                        "<tipe_pasien>"+RuangSiranap.getSelectedItem().toString().substring(0,4)+"</tipe_pasien>\n"+
-                        "<total_TT>"+Kapasitas.getText()+"</total_TT>\n"+
-                        "<terpakai_male>"+Integer.toString(Integer.parseInt(Tersedia.getText())-Integer.parseInt(TersediaPria.getText()))+"</terpakai_male>\n"+
-                        "<terpakai_female>"+Integer.toString(Integer.parseInt(Tersedia.getText())-Integer.parseInt(TersediaWanita.getText()))+"</terpakai_female>\n"+
-                        "<kosong_male>"+TersediaPria.getText()+"</kosong_male>\n"+
-                        "<kosong_female>"+TersediaWanita.getText()+"</kosong_female>\n"+
-                        "<waiting>"+TersediaMenunggu.getText()+"</waiting>\n"+
-                        "<tgl_update>"+Tanggal.getSelectedItem()+"</tgl_update>\n"+
-                    "</data>\n"+
-                "</xml>";              
-                System.out.println(requestXML);
-                requestEntity = new HttpEntity(requestXML,headers);
-                requestXML=api.getRest().exchange(URL+"/ranap", HttpMethod.POST, requestEntity, String.class).getBody();
-                System.out.println(requestXML);
-                root = mapper.readTree(requestXML);
-                respon=root.path("deskripsi").asText();
-                if(root.path("deskripsi").asText().toLowerCase().contains("berhasil")){
-                    if(Sequel.menyimpantf("siranap_ketersediaan_kamar","?,?,?,?,?,?,?,?,?","Data",9,new String[]{
-                            RuangSiranap.getSelectedItem().toString(),KelasSiranap.getSelectedItem().toString(),KdKamar.getText(),
-                            Kelas.getSelectedItem().toString(),Kapasitas.getText(),Tersedia.getText(),TersediaPria.getText(), 
-                            TersediaWanita.getText(),TersediaMenunggu.getText()
-                        })==true){
-                            emptTeks();
-                            runBackground(() ->tampil());
-                    }  
-                }else{
-                    JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
-                }
-            }catch (Exception ex) {
-                System.out.println("Notifikasi Bridging : "+ex);
-                if(ex.toString().contains("UnknownHostException")){
-                    JOptionPane.showMessageDialog(null,"Koneksi ke server SIRANAP terputus...!");
-                }else if(ex.toString().contains("502")){
-                    JOptionPane.showMessageDialog(null,"Connection timed out. Hayati lelah bang...!");
-                }else{
-                    JOptionPane.showMessageDialog(null,respon);
-                }
+        if (KdKamar.getText().trim().equals("") || NmKamar.getText().trim().equals("")) {
+            Valid.textKosong(KdKamar, "Kode Kamar/Ruang");
+            return;
+        }
+        if (Kapasitas.getText().trim().equals("")
+                || Tersedia.getText().trim().equals("")
+                || TersediaMenunggu.getText().trim().equals("")
+                || TersediaPria.getText().trim().equals("")
+                || TersediaWanita.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(null, "Semua Field Numerik Wajib Diisi!");
+            return;
+        }
+
+        try {
+
+            // === 1. SIMPAN KE DATABASE LOKAL DULU ===
+            boolean savedLocal = Sequel.menyimpantf(
+                    "siranap_ketersediaan_kamar",
+                    "?,?,?,?,?,?,?,?,?,?",
+                    "Data",
+                    10,
+                    new String[]{
+                        RuangSiranap.getSelectedItem().toString(),
+                        KelasSiranap.getSelectedItem().toString(),
+                        KdKamar.getText(),
+                        Kelas.getSelectedItem().toString(),
+                        Kapasitas.getText(),
+                        Tersedia.getText(),
+                        TersediaPria.getText(),
+                        TersediaWanita.getText(),
+                        TersediaMenunggu.getText(),
+                        "" // id_t_tt diset kosong dulu
+                    }
+            );
+
+            if (!savedLocal) {
+                JOptionPane.showMessageDialog(null, "Gagal Menyimpan ke Database RS.");
+                return;
             }
+
+            // === 2. MEMPERSIAPKAN HEADER & JSON UNTUK SIRANAP ===
+            headers = new HttpHeaders();
+            headers.add("X-rs-id", idrs);
+            headers.add("X-Timestamp", String.valueOf(System.currentTimeMillis() / 1000));
+            headers.add("X-pass", koneksiDB.PASSSIRS());
+            headers.add("Content-Type", "application/json");
+
+            String jsonBody = "{"
+                    + "\"id_tt\":\"" + KelasSiranap.getSelectedItem().toString().substring(0, 4) + "\","
+                    + "\"ruang\":\"" + NmKamar.getText().replace("\"", "\\\"") + "\","
+                    + "\"jumlah_ruang\":\"1\","
+                    + "\"jumlah\":\"" + Kapasitas.getText() + "\","
+                    + "\"terpakai\":\"" + (Integer.parseInt(Kapasitas.getText()) - Integer.parseInt(Tersedia.getText())) + "\","
+                    + "\"antrian\":\"" + TersediaMenunggu.getText() + "\","
+                    + "\"prepare\":\"0\","
+                    + "\"prepare_plan\":\"0\","
+                    + "\"covid\":0,"
+                    + "\"terpakai_suspek\":\"0\","
+                    + "\"terpakai_konfirmasi\":\"0\","
+                    + "\"terpakai_dbd\":\"0\","
+                    + "\"terpakai_dbd_anak\":\"0\","
+                    + "\"jumlah_dbd\":\"0\""
+                    + "}";
+
+            requestEntity = new HttpEntity(jsonBody, headers);
+
+            // === 3. COBA KIRIM POST KE API ===
+            respon = api.getRest().exchange(
+                    URL + "/Fasyankes",
+                    HttpMethod.POST,
+                    requestEntity,
+                    String.class
+            ).getBody();
+
+            System.out.println("Response Post: " + respon);
+
+            // === 4. CEK APAKAH SUKSES ===
+            if (respon.toLowerCase().contains("berhasil")
+                    || respon.toLowerCase().contains("success")
+                    || respon.toLowerCase().contains("disimpan")
+                    || respon.contains("\"200\"")) {
+                // opsional ambil id_tt dari respon
+                String idTT = "";
+
+                if (respon.contains("id_tt")) {
+                    idTT = respon.replaceAll("[^0-9]", "");
+                }
+
+                // update id_t_tt di lokal
+                Sequel.queryu2(
+                        "UPDATE siranap_ketersediaan_kamar SET id_t_tt=? "
+                        + "WHERE kd_bangsal=? AND kode_ruang_siranap=? AND kelas_ruang_siranap=?",
+                        4,
+                        new String[]{
+                            idTT,
+                            KdKamar.getText(),
+                            RuangSiranap.getSelectedItem().toString(),
+                            KelasSiranap.getSelectedItem().toString()
+                        }
+                );
+
+                JOptionPane.showMessageDialog(null, "Sukses: Data Tersimpan di Database RS & Terkirim ke RS Online.");
+
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "Tersimpan di Database RS Tapi Gagal Kirim ke RS Online: " + respon
+                        + "\nData Akan Dikirim Ulang Jika Anda Klik Edit.");
+            }
+
+            runBackground(() ->tampil());
+            emptTeks();
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
         }
 }//GEN-LAST:event_BtnSimpanActionPerformed
 
     private void BtnSimpanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnSimpanKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             BtnSimpanActionPerformed(null);
-        }else{Valid.pindah(evt, TersediaWanita, BtnBatal);}
+        } else {
+            Valid.pindah(evt, TersediaWanita, BtnBatal);
+        }
 }//GEN-LAST:event_BtnSimpanKeyPressed
 
     private void BtnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBatalActionPerformed
         ChkInput.setSelected(true);
-        isForm(); 
+        isForm();
         emptTeks();
 }//GEN-LAST:event_BtnBatalActionPerformed
 
     private void BtnBatalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnBatalKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             emptTeks();
-        }else{Valid.pindah(evt, BtnSimpan, BtnHapus);}
+        } else {
+            Valid.pindah(evt, BtnSimpan, BtnHapus);
+        }
 }//GEN-LAST:event_BtnBatalKeyPressed
 
     private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
-        for(i=0;i<tbJnsPerawatan.getRowCount();i++){ 
-            if(tbJnsPerawatan.getValueAt(i,0).toString().equals("true")){
-                try {
-                    headers = new HttpHeaders();
-                    headers.add("X-rs-id",idrs); 
-                    headers.add("X-pass",api.getHmac()); 
-                    headers.add("Content-Type","application/xml; charset=ISO-8859-1");
-                    requestEntity = new HttpEntity(headers);
-                    System.out.println(URL+"/sisrute/hapusdata/"+idrs+"/"+tbJnsPerawatan.getValueAt(i,2).toString().substring(0,4)+"/"+tbJnsPerawatan.getValueAt(i,1).toString().substring(0,4));
-                    requestXML=api.getRest().exchange(URL+"/sisrute/hapusdata/"+idrs+"/"+tbJnsPerawatan.getValueAt(i,1).toString().substring(0,4)+"/"+tbJnsPerawatan.getValueAt(i,2).toString().substring(0,4), HttpMethod.POST, requestEntity, String.class).getBody();
-                    System.out.println(requestXML);
-                    root = mapper.readTree(requestXML);
-                    respon=root.path("deskripsi").asText();
-                    if(root.path("deskripsi").asText().toLowerCase().contains("berhasil")){
-                        Sequel.queryu2("delete from siranap_ketersediaan_kamar where kode_ruang_siranap=? and kelas_ruang_siranap=? and kd_bangsal=? and kelas=?",4,new String[]{
-                            tbJnsPerawatan.getValueAt(i,1).toString(),tbJnsPerawatan.getValueAt(i,2).toString(),tbJnsPerawatan.getValueAt(i,3).toString(),tbJnsPerawatan.getValueAt(i,5).toString()
-                        });
-                    }else{
-                        JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
+        for (i = 0; i < tbJnsPerawatan.getRowCount(); i++) {
+    if (tbJnsPerawatan.getValueAt(i, 0).toString().equals("true")) {
+        try {
+
+            // === 1. HAPUS DULU DARI DATABASE LOKAL ===
+            String kodeRuang = tbJnsPerawatan.getValueAt(i, 1).toString();
+            String kelasRuang = tbJnsPerawatan.getValueAt(i, 2).toString();
+            String kdBangsal = tbJnsPerawatan.getValueAt(i, 3).toString();
+            String kelas = tbJnsPerawatan.getValueAt(i, 5).toString();
+
+            Sequel.queryu2(
+                    "delete from siranap_ketersediaan_kamar where kode_ruang_siranap=? "
+                    + "and kelas_ruang_siranap=? and kd_bangsal=? and kelas=?",
+                    4,
+                    new String[]{
+                        kodeRuang,
+                        kelasRuang,
+                        kdBangsal,
+                        kelas
                     }
-                }catch (Exception ex) {
-                    System.out.println("Notifikasi Bridging : "+ex);
-                    if(ex.toString().contains("UnknownHostException")){
-                        JOptionPane.showMessageDialog(null,"Koneksi ke server SIRANAP terputus...!");
-                    }else if(ex.toString().contains("502")){
-                        JOptionPane.showMessageDialog(null,"Connection timed out. Hayati lelah bang...!");
-                    }else{
-                        JOptionPane.showMessageDialog(null,respon);
-                    }
+            );
+
+            // === 2. SETELAH TERHAPUS DARI LOKAL, CEK id_t_tt UNTUK HAPUS API ===
+            String idTT = getIdTTFromRow(i);
+
+            if (idTT != null && !idTT.trim().isEmpty()) {
+
+                headers = new HttpHeaders();
+                headers.add("X-rs-id", idrs);
+                headers.add("X-Timestamp", String.valueOf(System.currentTimeMillis() / 1000));
+                headers.add("X-pass", koneksiDB.PASSSIRS());
+                headers.add("Content-Type", "application/json");
+
+                String jsonBody = "{ \"id_t_tt\":\"" + idTT + "\" }";
+
+                requestEntity = new HttpEntity(jsonBody, headers);
+
+                respon = api.getRest().exchange(
+                        URL + "/Fasyankes",
+                        HttpMethod.DELETE,
+                        requestEntity,
+                        String.class
+                ).getBody();
+
+                System.out.println("Delete Response: " + respon);
+
+                // validasi respon API
+                if (respon.toLowerCase().contains("berhasil")
+                        || respon.toLowerCase().contains("success")
+                        || respon.toLowerCase().contains("disimpan")
+                        || respon.toLowerCase().contains("hapus")
+                        || respon.toLowerCase().contains("deleted")
+                        || respon.contains("\"200\"")) {
+
+                    // API sukses
+                    // tidak perlu apa-apa: data lokal sudah terhapus lebih dulu
+                } else {
+                    JOptionPane.showMessageDialog(null,
+                        "Data Sudah Terhapus Dari Database RS Tapi Gagal Hapus di RS Online:\n" + respon);
                 }
+
+            } else {
+                // belum pernah dikirim ke API, jadi tidak kirim DELETE
+                // cukup hapus dari lokal saja (sudah dilakukan)
             }
-        }  
-        BtnCariActionPerformed(evt);
-        emptTeks();
+
+        } catch (Exception ex) {
+            System.out.println("Notifikasi Bridging : " + ex);
+            if (ex.toString().contains("UnknownHostException")) {
+                JOptionPane.showMessageDialog(null, "Koneksi ke server RS Online terputus!");
+            } else if (ex.toString().contains("502")) {
+                JOptionPane.showMessageDialog(null, "Connection timed out. Server sedang sibuk!");
+            } else {
+                JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+            }
+        }
+    }
+}
+
+// refresh tampilan
+BtnCariActionPerformed(evt);
+emptTeks();
+
 }//GEN-LAST:event_BtnHapusActionPerformed
 
     private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             BtnHapusActionPerformed(null);
-        }else{
+        } else {
             Valid.pindah(evt, BtnBatal, BtnEdit);
         }
 }//GEN-LAST:event_BtnHapusKeyPressed
 
     private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEditActionPerformed
-        if(KdKamar.getText().trim().equals("")||NmKamar.getText().trim().equals("")){
-            Valid.textKosong(KdKamar,"Kode Kamar/Ruang");
-        }else if(Kapasitas.getText().trim().equals("")){
-            Valid.textKosong(Kapasitas,"Kapasitas");
-        }else if(Tersedia.getText().trim().equals("")){
-            Valid.textKosong(Tersedia,"Tersedia");
-        }else if(TersediaMenunggu.getText().trim().equals("")){
-            Valid.textKosong(TersediaMenunggu,"Tersedia Pria & Wanita");
-        }else if(TersediaPria.getText().trim().equals("")){
-            Valid.textKosong(TersediaPria,"Tersedia Pria");
-        }else if(TersediaWanita.getText().trim().equals("")){
-            Valid.textKosong(TersediaWanita,"Tersedia Wanita");
-        }else{
-            try {
-                headers = new HttpHeaders();
-                headers.add("X-rs-id",idrs); 
-                headers.add("X-pass",api.getHmac()); 
-                headers.add("Content-Type","application/xml; charset=ISO-8859-1");
-                requestEntity = new HttpEntity(headers);
-                requestXML=api.getRest().exchange(URL+"/sisrute/hapusdata/"+idrs+"/"+tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),2).toString().substring(0,4)+"/"+tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),1).toString().substring(0,4), HttpMethod.POST, requestEntity, String.class).getBody();
-                System.out.println(requestXML);
-                root = mapper.readTree(requestXML);
-                respon=root.path("deskripsi").asText();
-                if(root.path("response").asText().equals("1")){
-                    Sequel.queryu2("delete from siranap_ketersediaan_kamar where kode_ruang_siranap=? and kelas_ruang_siranap=? and kd_bangsal=? and kelas=?",4,new String[]{
-                        tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),1).toString(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),2).toString(),
-                        tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),3).toString(),tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),5).toString()
-                    });
-                }else{
-                    JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
+       if (KdKamar.getText().trim().equals("") || NmKamar.getText().trim().equals("")) {
+        Valid.textKosong(KdKamar, "Kode Kamar/Ruang");
+        return;
+    }
+
+    if (Kapasitas.getText().trim().equals("") || 
+        Tersedia.getText().trim().equals("") || 
+        TersediaMenunggu.getText().trim().equals("") ||
+        TersediaPria.getText().trim().equals("") ||
+        TersediaWanita.getText().trim().equals("")) 
+    {
+        JOptionPane.showMessageDialog(null, "Semua Field Harus Diisi!");
+        return;
+    }
+
+    try {
+
+        // === 1. UPDATE LOKAL TERLEBIH DAHULU ===
+        boolean updatedLocal = Sequel.mengedittf(
+                "siranap_ketersediaan_kamar",
+                "kd_bangsal=?",
+                "kode_ruang_siranap=?, kelas_ruang_siranap=?, kelas=?, kapasitas=?, tersedia=?, tersediapria=?, tersediawanita=?, menunggu=?",
+                9,
+                new String[]{
+                    RuangSiranap.getSelectedItem().toString(),
+                    KelasSiranap.getSelectedItem().toString(),
+                    Kelas.getSelectedItem().toString(),
+                    Kapasitas.getText(),
+                    Tersedia.getText(),
+                    TersediaPria.getText(),
+                    TersediaWanita.getText(),
+                    TersediaMenunggu.getText(),
+                    KdKamar.getText()
                 }
-            }catch (Exception ex) {
-                System.out.println("Notifikasi Bridging : "+ex);
-                if(ex.toString().contains("UnknownHostException")){
-                    JOptionPane.showMessageDialog(null,"Koneksi ke server SIRANAP terputus...!");
-                }else if(ex.toString().contains("502")){
-                    JOptionPane.showMessageDialog(null,"Connection timed out. Hayati lelah bang...!");
-                }else{
-                    JOptionPane.showMessageDialog(null,respon);
-                }
-            }
-            
-            try {
-                headers = new HttpHeaders();
-                headers.add("X-rs-id",idrs); 
-                headers.add("X-pass",api.getHmac()); 
-                headers.add("Content-Type","application/xml; charset=ISO-8859-1");
-                requestXML ="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"+
-                "<xml>\n"+    
-                    "<data>\n"+
-                        "<kode_ruang>"+KelasSiranap.getSelectedItem().toString().substring(0,4)+"</kode_ruang>\n"+
-                        "<tipe_pasien>"+RuangSiranap.getSelectedItem().toString().substring(0,4)+"</tipe_pasien>\n"+
-                        "<total_TT>"+Kapasitas.getText()+"</total_TT>\n"+
-                        "<terpakai_male>"+Integer.toString(Integer.parseInt(Tersedia.getText())-Integer.parseInt(TersediaPria.getText()))+"</terpakai_male>\n"+
-                        "<terpakai_female>"+Integer.toString(Integer.parseInt(Tersedia.getText())-Integer.parseInt(TersediaWanita.getText()))+"</terpakai_female>\n"+
-                        "<kosong_male>"+TersediaPria.getText()+"</kosong_male>\n"+
-                        "<kosong_female>"+TersediaWanita.getText()+"</kosong_female>\n"+
-                        "<waiting>"+TersediaMenunggu.getText()+"</waiting>\n"+
-                        "<tgl_update>"+Tanggal.getSelectedItem()+".0</tgl_update>\n"+
-                    "</data>\n"+
-                "</xml>";              
-                System.out.println(requestXML);
-                requestEntity = new HttpEntity(requestXML,headers);
-                requestXML=api.getRest().exchange(URL+"/ranap", HttpMethod.POST, requestEntity, String.class).getBody();
-                System.out.println(requestXML);
-                root = mapper.readTree(requestXML);
-                respon=root.path("deskripsi").asText();
-                if(root.path("response").asText().equals("1")){
-                    if(Sequel.menyimpantf("siranap_ketersediaan_kamar","?,?,?,?,?,?,?,?,?","Data",9,new String[]{
-                            RuangSiranap.getSelectedItem().toString(),KelasSiranap.getSelectedItem().toString(),KdKamar.getText(),
-                            Kelas.getSelectedItem().toString(),Kapasitas.getText(),Tersedia.getText(),TersediaPria.getText(), 
-                            TersediaWanita.getText(),TersediaMenunggu.getText()
-                        })==true){
-                            emptTeks();
-                            runBackground(() ->tampil());
-                    }  
-                }else{
-                    JOptionPane.showMessageDialog(null,nameNode.path("deskripsi").asText());
-                }
-            }catch (Exception ex) {
-                System.out.println("Notifikasi Bridging : "+ex);
-                if(ex.toString().contains("UnknownHostException")){
-                    JOptionPane.showMessageDialog(null,"Koneksi ke server SIRANAP terputus...!");
-                }else if(ex.toString().contains("502")){
-                    JOptionPane.showMessageDialog(null,"Connection timed out. Hayati lelah bang...!");
-                }else{
-                    JOptionPane.showMessageDialog(null,respon);
-                }
-            }
+        );
+
+        if(!updatedLocal){
+            JOptionPane.showMessageDialog(null, "Gagal Mengupdate Database RS.");
+            return;
         }
+
+        // === 2. CEK APAKAH SUDAH PUNYA id_t_tt ===
+        String idTT = getIdTTFromDatabase();
+
+        if (idTT == null || idTT.trim().equals("")) {
+            JOptionPane.showMessageDialog(null, 
+                "Database RS Berhasil Diperbarui Tetapi Belum Pernah dikirim.\n"
+              + "Gunakan Tombol Simpan Untuk Mengirim Pertama Kali.");
+            runBackground(() ->tampil());
+            emptTeks();
+            return;
+        }
+
+        // === 3. SIAPKAN HEADER UNTUK PUT ===
+        headers = new HttpHeaders();
+        headers.add("X-rs-id", idrs);
+        headers.add("X-Timestamp", String.valueOf(System.currentTimeMillis() / 1000));
+        headers.add("X-pass", koneksiDB.PASSSIRS());
+        headers.add("Content-Type", "application/json");
+
+        // === 4. BANGUN JSON BODY UNTUK PUT ===
+        String jsonBody = "{"
+                + "\"id_t_tt\":\"" + idTT + "\","
+                + "\"ruang\":\"" + NmKamar.getText().replace("\"", "\\\"") + "\","
+                + "\"jumlah_ruang\":\"1\","
+                + "\"jumlah\":\"" + Kapasitas.getText() + "\","
+                + "\"terpakai\":\"" + (Integer.parseInt(Kapasitas.getText()) - Integer.parseInt(Tersedia.getText())) + "\","
+                + "\"antrian\":\"" + TersediaMenunggu.getText() + "\","
+                + "\"prepare\":\"0\","
+                + "\"prepare_plan\":\"0\","
+                + "\"covid\":0,"
+                + "\"terpakai_suspek\":\"0\","
+                + "\"terpakai_konfirmasi\":\"0\","
+                + "\"terpakai_dbd\":\"0\","
+                + "\"terpakai_dbd_anak\":\"0\","
+                + "\"jumlah_dbd\":\"0\""
+                + "}";
+
+        requestEntity = new HttpEntity(jsonBody, headers);
+
+        // === 5. KIRIM PUT KE SERVER ===
+        respon = api.getRest().exchange(
+                    URL + "/Fasyankes", 
+                    HttpMethod.PUT, 
+                    requestEntity, 
+                    String.class
+                ).getBody();
+
+        System.out.println("PUT Response: " + respon);
+
+        // === 6. CEK RESPON PUT ===
+        if (respon.toLowerCase().contains("berhasil")
+                || respon.toLowerCase().contains("success")
+                || respon.toLowerCase().contains("disimpan")
+                || respon.contains("\"200\"")) 
+        {
+            JOptionPane.showMessageDialog(null, 
+                "Data Berhasil Diupdate ke RS Online dan Database RS.");
+        } 
+        else 
+        {
+            JOptionPane.showMessageDialog(null, 
+                    "Update Database RS Sukses, Tapi Gagal sync ke RS Online:\n" + respon);
+        }
+
+        runBackground(() ->tampil());
+        emptTeks();
+
+    } catch (Exception ex) {
+
+        System.out.println("Notifikasi Edit : " + ex);
+
+        if (ex.toString().contains("UnknownHostException")) {
+            JOptionPane.showMessageDialog(null, "Koneksi ke RS Online terputus!");
+        } else if (ex.toString().contains("502")) {
+            JOptionPane.showMessageDialog(null, "Server Siranap sibuk / timeout.");
+        } else {
+            JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+        }
+    }
 }//GEN-LAST:event_BtnEditActionPerformed
 
     private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnEditKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             BtnEditActionPerformed(null);
-        }else{
+        } else {
             Valid.pindah(evt, BtnHapus, BtnPrint);
         }
 }//GEN-LAST:event_BtnEditKeyPressed
@@ -870,48 +1035,50 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
 }//GEN-LAST:event_BtnKeluarActionPerformed
 
     private void BtnKeluarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnKeluarKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             dispose();
-        }else{Valid.pindah(evt,BtnEdit,TCari);}
+        } else {
+            Valid.pindah(evt, BtnEdit, TCari);
+        }
 }//GEN-LAST:event_BtnKeluarKeyPressed
 
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        if(! TCari.getText().trim().equals("")){
+        if (!TCari.getText().trim().equals("")) {
             BtnCariActionPerformed(evt);
         }
-        if(tabMode.getRowCount()==0){
-            JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
+        if (tabMode.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(null, "Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             BtnBatal.requestFocus();
-        }else if(tabMode.getRowCount()!=0){            
-                Map<String, Object> param = new HashMap<>();    
-                param.put("namars",akses.getnamars());
-                param.put("alamatrs",akses.getalamatrs());
-                param.put("kotars",akses.getkabupatenrs());
-                param.put("propinsirs",akses.getpropinsirs());
-                param.put("kontakrs",akses.getkontakrs());
-                param.put("emailrs",akses.getemailrs());   
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
-                param.put("parameter","%"+TCari.getText().trim()+"%");   
-                Valid.MyReport("rptKamarSiranap.jasper","report","::[ Data Ketersediaan Kamar Siranap ]::",param);            
+        } else if (tabMode.getRowCount() != 0) {
+            Map<String, Object> param = new HashMap<>();
+            param.put("namars", akses.getnamars());
+            param.put("alamatrs", akses.getalamatrs());
+            param.put("kotars", akses.getkabupatenrs());
+            param.put("propinsirs", akses.getpropinsirs());
+            param.put("kontakrs", akses.getkontakrs());
+            param.put("emailrs", akses.getemailrs());
+            param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
+            param.put("parameter", "%" + TCari.getText().trim() + "%");
+            Valid.MyReport("rptKamarSiranap.jasper", "report", "::[ Data Ketersediaan Kamar Siranap ]::", param);
         }
         this.setCursor(Cursor.getDefaultCursor());
 }//GEN-LAST:event_BtnPrintActionPerformed
 
     private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnPrintKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             BtnPrintActionPerformed(null);
-        }else{
+        } else {
             Valid.pindah(evt, BtnEdit, BtnKeluar);
         }
 }//GEN-LAST:event_BtnPrintKeyPressed
 
     private void TCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TCariKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_ENTER){
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             BtnCariActionPerformed(null);
-        }else if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
+        } else if (evt.getKeyCode() == KeyEvent.VK_PAGE_DOWN) {
             BtnCari.requestFocus();
-        }else if(evt.getKeyCode()==KeyEvent.VK_PAGE_UP){
+        } else if (evt.getKeyCode() == KeyEvent.VK_PAGE_UP) {
             BtnKeluar.requestFocus();
         }
 }//GEN-LAST:event_TCariKeyPressed
@@ -921,9 +1088,9 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
 }//GEN-LAST:event_BtnCariActionPerformed
 
     private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnCariKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             BtnCariActionPerformed(null);
-        }else{
+        } else {
             Valid.pindah(evt, TCari, BtnAll);
         }
 }//GEN-LAST:event_BtnCariKeyPressed
@@ -934,16 +1101,16 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
 }//GEN-LAST:event_BtnAllActionPerformed
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_SPACE){
+        if (evt.getKeyCode() == KeyEvent.VK_SPACE) {
             runBackground(() ->tampil());
             TCari.setText("");
-        }else{
+        } else {
 
         }
 }//GEN-LAST:event_BtnAllKeyPressed
 
     private void tbJnsPerawatanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbJnsPerawatanMouseClicked
-        if(tabMode.getRowCount()!=0){
+        if (tabMode.getRowCount() != 0) {
             try {
                 getData();
             } catch (java.lang.NullPointerException e) {
@@ -952,19 +1119,19 @@ public final class SiranapKetersediaanKamar extends javax.swing.JDialog {
 }//GEN-LAST:event_tbJnsPerawatanMouseClicked
 
 private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkInputActionPerformed
-  isForm();                
+    isForm();
 }//GEN-LAST:event_ChkInputActionPerformed
 
 private void KdKamarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KdKamarKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_UP){
-            btnKamarActionPerformed(null);
-        }else{
-            Valid.pindah(evt,KelasSiranap,Kelas);
-        }
+    if (evt.getKeyCode() == KeyEvent.VK_UP) {
+        btnKamarActionPerformed(null);
+    } else {
+        Valid.pindah(evt, KelasSiranap, Kelas);
+    }
 }//GEN-LAST:event_KdKamarKeyPressed
 
 private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKamarActionPerformed
-        DlgCariBangsal bangsal=new DlgCariBangsal(null,false);
+    DlgCariBangsal bangsal=new DlgCariBangsal(null,false);
         bangsal.addWindowListener(new WindowListener() {
             @Override
             public void windowOpened(WindowEvent e) {}
@@ -988,63 +1155,41 @@ private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             @Override
             public void windowDeactivated(WindowEvent e) {}
         });  
-        bangsal.emptTeks();
-        bangsal.isCek();
-        bangsal.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-        bangsal.setLocationRelativeTo(internalFrame1);
-        bangsal.setVisible(true);
+    bangsal.emptTeks();
+    bangsal.isCek();
+    bangsal.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
+    bangsal.setLocationRelativeTo(internalFrame1);
+    bangsal.setVisible(true);
 }//GEN-LAST:event_btnKamarActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         runBackground(() ->tampil());
         emptTeks();
-        if(koneksiDB.CARICEPAT().equals("aktif")){
-            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-                @Override
-                public void insertUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        runBackground(() ->tampil());
-                    }
-                }
-                @Override
-                public void removeUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        runBackground(() ->tampil());
-                    }
-                }
-                @Override
-                public void changedUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        runBackground(() ->tampil());
-                    }
-                }
-            });
-        }
     }//GEN-LAST:event_formWindowOpened
 
     private void KelasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KelasKeyPressed
-        if(evt.getKeyCode()==KeyEvent.VK_ENTER){
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
             isCariKetersediaan();
-            Kapasitas.requestFocus();            
-        }else if(evt.getKeyCode()==KeyEvent.VK_PAGE_UP){
+            Kapasitas.requestFocus();
+        } else if (evt.getKeyCode() == KeyEvent.VK_PAGE_UP) {
             KdKamar.requestFocus();
         }
     }//GEN-LAST:event_KelasKeyPressed
 
     private void TersediaKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TersediaKeyPressed
-        Valid.pindah(evt,Kapasitas,TersediaMenunggu);
+        Valid.pindah(evt, Kapasitas, TersediaMenunggu);
     }//GEN-LAST:event_TersediaKeyPressed
 
     private void TersediaMenungguKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TersediaMenungguKeyPressed
-        Valid.pindah(evt,Tersedia,TersediaPria);
+        Valid.pindah(evt, Tersedia, TersediaPria);
     }//GEN-LAST:event_TersediaMenungguKeyPressed
 
     private void TersediaPriaKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TersediaPriaKeyPressed
-        Valid.pindah(evt,TersediaMenunggu,TersediaWanita);
+        Valid.pindah(evt, TersediaMenunggu, TersediaWanita);
     }//GEN-LAST:event_TersediaPriaKeyPressed
 
     private void TersediaWanitaKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TersediaWanitaKeyPressed
-        Valid.pindah(evt,TersediaPria,BtnSimpan);
+        Valid.pindah(evt, TersediaPria, BtnSimpan);
     }//GEN-LAST:event_TersediaWanitaKeyPressed
 
     private void KelasItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_KelasItemStateChanged
@@ -1052,8 +1197,8 @@ private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
     }//GEN-LAST:event_KelasItemStateChanged
 
     private void tbJnsPerawatanKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tbJnsPerawatanKeyReleased
-        if(tabMode.getRowCount()!=0){
-            if((evt.getKeyCode()==KeyEvent.VK_ENTER)||(evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)){
+        if (tabMode.getRowCount() != 0) {
+            if ((evt.getKeyCode() == KeyEvent.VK_ENTER) || (evt.getKeyCode() == KeyEvent.VK_UP) || (evt.getKeyCode() == KeyEvent.VK_DOWN)) {
                 try {
                     getData();
                 } catch (java.lang.NullPointerException e) {
@@ -1063,16 +1208,16 @@ private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
     }//GEN-LAST:event_tbJnsPerawatanKeyReleased
 
     private void RuangSiranapKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_RuangSiranapKeyPressed
-         Valid.pindah(evt,TCari,KelasSiranap);
+        Valid.pindah(evt, TCari, KelasSiranap);
     }//GEN-LAST:event_RuangSiranapKeyPressed
 
     private void KelasSiranapKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KelasSiranapKeyPressed
-         Valid.pindah(evt,RuangSiranap,KdKamar);
+        Valid.pindah(evt, RuangSiranap, KdKamar);
     }//GEN-LAST:event_KelasSiranapKeyPressed
 
     /**
-    * @param args the command line arguments
-    */
+     * @param args the command line arguments
+     */
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> {
             SiranapKetersediaanKamar dialog = new SiranapKetersediaanKamar(new javax.swing.JFrame(), true);
@@ -1133,47 +1278,64 @@ private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
 
     private void tampil() {
         Valid.tabelKosong(tabMode);
-        try{
-           ps=koneksi.prepareStatement(
-                   "select siranap_ketersediaan_kamar.kode_ruang_siranap,siranap_ketersediaan_kamar.kelas_ruang_siranap,"+
-                   "siranap_ketersediaan_kamar.kd_bangsal,bangsal.nm_bangsal,siranap_ketersediaan_kamar.kelas,"+
-                   "siranap_ketersediaan_kamar.kapasitas,siranap_ketersediaan_kamar.tersedia,siranap_ketersediaan_kamar.tersediapria,"+
-                   "siranap_ketersediaan_kamar.tersediawanita,siranap_ketersediaan_kamar.menunggu "+
-                   "from siranap_ketersediaan_kamar inner join bangsal on siranap_ketersediaan_kamar.kd_bangsal=bangsal.kd_bangsal where "+
-                   "siranap_ketersediaan_kamar.kode_ruang_siranap like ? or "+
-                   "siranap_ketersediaan_kamar.kelas_ruang_siranap like ? or "+
-                   "siranap_ketersediaan_kamar.kd_bangsal like ? or "+
-                   "bangsal.nm_bangsal like ? or "+
-                   "siranap_ketersediaan_kamar.kelas like ? order by siranap_ketersediaan_kamar.kode_ruang_siranap");
+        try {
+            ps = koneksi.prepareStatement(
+                    "select siranap_ketersediaan_kamar.kode_ruang_siranap,"
+                    + "siranap_ketersediaan_kamar.kelas_ruang_siranap,"
+                    + "siranap_ketersediaan_kamar.kd_bangsal,bangsal.nm_bangsal,"
+                    + "siranap_ketersediaan_kamar.kelas,"
+                    + "siranap_ketersediaan_kamar.kapasitas,"
+                    + "siranap_ketersediaan_kamar.tersedia,"
+                    + "siranap_ketersediaan_kamar.tersediapria,"
+                    + "siranap_ketersediaan_kamar.tersediawanita,"
+                    + "siranap_ketersediaan_kamar.menunggu,"
+                    + "siranap_ketersediaan_kamar.id_t_tt "
+                    + // ← TAMBAHKAN INI
+                    "from siranap_ketersediaan_kamar inner join bangsal "
+                    + "on siranap_ketersediaan_kamar.kd_bangsal=bangsal.kd_bangsal where "
+                    + "siranap_ketersediaan_kamar.kode_ruang_siranap like ? or "
+                    + "siranap_ketersediaan_kamar.kelas_ruang_siranap like ? or "
+                    + "siranap_ketersediaan_kamar.kd_bangsal like ? or "
+                    + "bangsal.nm_bangsal like ? or "
+                    + "siranap_ketersediaan_kamar.kelas like ? "
+                    + "order by siranap_ketersediaan_kamar.kode_ruang_siranap");
             try {
-                ps.setString(1,"%"+TCari.getText()+"%");
-                ps.setString(2,"%"+TCari.getText()+"%");
-                ps.setString(3,"%"+TCari.getText()+"%");
-                ps.setString(4,"%"+TCari.getText()+"%");
-                ps.setString(5,"%"+TCari.getText()+"%");
-                rs=ps.executeQuery();
-                while(rs.next()){
+                ps.setString(1, "%" + TCari.getText() + "%");
+                ps.setString(2, "%" + TCari.getText() + "%");
+                ps.setString(3, "%" + TCari.getText() + "%");
+                ps.setString(4, "%" + TCari.getText() + "%");
+                ps.setString(5, "%" + TCari.getText() + "%");
+                rs = ps.executeQuery();
+                while (rs.next()) {
                     tabMode.addRow(new Object[]{
-                        false,rs.getString("kode_ruang_siranap"),rs.getString("kelas_ruang_siranap"),rs.getString("kd_bangsal"),
-                        rs.getString("nm_bangsal"),rs.getString("kelas"),rs.getString("kapasitas"),
-                        rs.getString("tersedia"),rs.getString("menunggu"),
-                        rs.getString("tersediapria"),rs.getString("tersediawanita"),
+                        false,
+                        rs.getString("kode_ruang_siranap"),
+                        rs.getString("kelas_ruang_siranap"),
+                        rs.getString("kd_bangsal"),
+                        rs.getString("nm_bangsal"),
+                        rs.getString("kelas"),
+                        rs.getString("kapasitas"),
+                        rs.getString("tersedia"),
+                        rs.getString("menunggu"),
+                        rs.getString("tersediapria"),
+                        rs.getString("tersediawanita")
+                    // id_t_tt tidak perlu ditampilkan di tabel, hanya untuk internal
                     });
                 }
             } catch (Exception e) {
-                System.out.println("Notif Ketersediaan : "+e);
-            } finally{
-                if(rs!=null){
+                System.out.println("Notif Ketersediaan : " + e);
+            } finally {
+                if (rs != null) {
                     rs.close();
                 }
-                if(ps!=null){
+                if (ps != null) {
                     ps.close();
                 }
             }
-        }catch(Exception e){
-            System.out.println("Notifikasi : "+e);
+        } catch (Exception e) {
+            System.out.println("Notifikasi : " + e);
         }
-        LCount.setText(""+tabMode.getRowCount());
+        LCount.setText("" + tabMode.getRowCount());
     }
 
     public void emptTeks() {
@@ -1187,55 +1349,112 @@ private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
         RuangSiranap.requestFocus();
     }
 
-    private void getData() {
-       if(tbJnsPerawatan.getSelectedRow()!= -1){
-           KdKamar.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),3).toString());
-           NmKamar.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),4).toString());
-           Kelas.setSelectedItem(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),5).toString());
-           Kapasitas.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),6).toString());
-           Tersedia.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),7).toString());
-           TersediaMenunggu.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),8).toString());
-           TersediaPria.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),9).toString());
-           TersediaWanita.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(),10).toString());
-       }
+    // Helper method untuk mendapatkan id_t_tt dari database lokal
+    private String getIdTTFromDatabase() {
+        // Implementasi untuk mengambil id_t_tt dari database lokal
+        // Anda perlu menyimpan id_t_tt saat pertama kali POST berhasil
+        String idTT = "";
+        try {
+            ps = koneksi.prepareStatement("select id_t_tt from siranap_ketersediaan_kamar where kd_bangsal=? and kode_ruang_siranap=? and kelas_ruang_siranap=?");
+            try {
+                ps.setString(1, KdKamar.getText());
+                ps.setString(2, RuangSiranap.getSelectedItem().toString());
+                ps.setString(3, KelasSiranap.getSelectedItem().toString());
+                rs = ps.executeQuery();
+                if (rs.next()) {
+                    idTT = rs.getString("id_t_tt");
+                }
+            } catch (Exception e) {
+                System.out.println("Error getIdTTFromDatabase: " + e);
+            } finally {
+                if (rs != null) {
+                    rs.close();
+                }
+                if (ps != null) {
+                    ps.close();
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error getIdTTFromDatabase: " + e);
+        }
+        return idTT;
     }
 
-    
-   
-    private void isForm(){
-        if(ChkInput.isSelected()==true){
+    private String getIdTTFromRow(int row) {
+        // Implementasi untuk mengambil id_t_tt dari row tertentu
+        String idTT = "";
+        try {
+            ps = koneksi.prepareStatement("select id_t_tt from siranap_ketersediaan_kamar where kd_bangsal=? and kode_ruang_siranap=? and kelas_ruang_siranap=?");
+            try {
+                ps.setString(1, tbJnsPerawatan.getValueAt(row, 3).toString());
+                ps.setString(2, tbJnsPerawatan.getValueAt(row, 1).toString());
+                ps.setString(3, tbJnsPerawatan.getValueAt(row, 2).toString());
+                rs = ps.executeQuery();
+                if (rs.next()) {
+                    idTT = rs.getString("id_t_tt");
+                }
+            } catch (Exception e) {
+                System.out.println("Error getIdTTFromRow: " + e);
+            } finally {
+                if (rs != null) {
+                    rs.close();
+                }
+                if (ps != null) {
+                    ps.close();
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error getIdTTFromRow: " + e);
+        }
+        return idTT;
+    }
+
+    private void getData() {
+        if (tbJnsPerawatan.getSelectedRow() != -1) {
+            KdKamar.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 3).toString());
+            NmKamar.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 4).toString());
+            Kelas.setSelectedItem(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 5).toString());
+            Kapasitas.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 6).toString());
+            Tersedia.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 7).toString());
+            TersediaMenunggu.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 8).toString());
+            TersediaPria.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 9).toString());
+            TersediaWanita.setText(tbJnsPerawatan.getValueAt(tbJnsPerawatan.getSelectedRow(), 10).toString());
+        }
+    }
+
+    private void isForm() {
+        if (ChkInput.isSelected() == true) {
             ChkInput.setVisible(false);
-            PanelInput.setPreferredSize(new Dimension(WIDTH,130));
-            FormInput.setVisible(true);      
+            PanelInput.setPreferredSize(new Dimension(WIDTH, 130));
+            FormInput.setVisible(true);
             ChkInput.setVisible(true);
-        }else if(ChkInput.isSelected()==false){           
-            ChkInput.setVisible(false);            
-            PanelInput.setPreferredSize(new Dimension(WIDTH,20));
-            FormInput.setVisible(false);      
+        } else if (ChkInput.isSelected() == false) {
+            ChkInput.setVisible(false);
+            PanelInput.setPreferredSize(new Dimension(WIDTH, 20));
+            FormInput.setVisible(false);
             ChkInput.setVisible(true);
         }
     }
-    
-    public void isCek(){
+
+    public void isCek() {
         BtnSimpan.setEnabled(akses.getsiranap_ketersediaan_kamar());
         BtnHapus.setEnabled(akses.getsiranap_ketersediaan_kamar());
         BtnEdit.setEnabled(akses.getsiranap_ketersediaan_kamar());
         BtnPrint.setEnabled(akses.getsiranap_ketersediaan_kamar());
     }
-    
-    public JTable getTable(){
+
+    public JTable getTable() {
         return tbJnsPerawatan;
-    }    
+    }
 
     private void isCariKetersediaan() {
-        if(!KdKamar.getText().equals("")){
-            Kapasitas.setText(Sequel.cariIsi("select count(kd_kamar) from kamar where statusdata='1' and kelas='"+Kelas.getSelectedItem()+"' and kd_bangsal=?",KdKamar.getText()));
-            Tersedia.setText(Sequel.cariIsi("select count(kd_kamar) from kamar where statusdata='1' and kelas='"+Kelas.getSelectedItem()+"' and status='KOSONG' and kd_bangsal=?",KdKamar.getText()));
-            TersediaMenunggu.setText(Sequel.cariIsi("select count(kd_kamar) from kamar where statusdata='1' and kelas='"+Kelas.getSelectedItem()+"' and status='DIBERSIHKAN' and kd_bangsal=?",KdKamar.getText()));
+        if (!KdKamar.getText().equals("")) {
+            Kapasitas.setText(Sequel.cariIsi("select count(kd_kamar) from kamar where statusdata='1' and kelas='" + Kelas.getSelectedItem() + "' and kd_bangsal=?", KdKamar.getText()));
+            Tersedia.setText(Sequel.cariIsi("select count(kd_kamar) from kamar where statusdata='1' and kelas='" + Kelas.getSelectedItem() + "' and status='KOSONG' and kd_bangsal=?", KdKamar.getText()));
+            TersediaMenunggu.setText(Sequel.cariIsi("select count(kd_kamar) from kamar where statusdata='1' and kelas='" + Kelas.getSelectedItem() + "' and status='DIBERSIHKAN' and kd_bangsal=?", KdKamar.getText()));
         }
     }
-    
-    private void runBackground(Runnable task) {
+private void runBackground(Runnable task) {
         if (ceksukses) return;
         if (executor.isShutdown() || executor.isTerminated()) return;
         if (!isDisplayable()) return;
@@ -1260,7 +1479,7 @@ private void btnKamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             ceksukses = false;
         }
     }
-    
+
     @Override
     public void dispose() {
         executor.shutdownNow();

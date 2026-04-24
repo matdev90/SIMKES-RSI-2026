@@ -208,6 +208,7 @@ import javax.swing.WindowConstants;
 import kepegawaian.DlgCariDokter;
 import keuangan.DlgDeposit;
 import rekammedis.RMDataSkriningGiziKehamilan;
+import rekammedis.RMPartografWHO;
 import surat.SuratSerahTerimaBarangAnggotaTubuh;
 
 /**
@@ -522,6 +523,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         MnDokumentasiTindakanESWL = new javax.swing.JMenuItem();
         MnPenilaianUlangNyeri = new javax.swing.JMenuItem();
         MnCatatanPersalinan = new javax.swing.JMenuItem();
+        MnPartografWho = new javax.swing.JMenuItem();
         MnDiagnosa = new javax.swing.JMenuItem();
         MnGizi = new javax.swing.JMenu();
         ppSkriningNutrisiDewasa = new javax.swing.JMenuItem();
@@ -2151,6 +2153,21 @@ public class DlgKamarInap extends javax.swing.JDialog {
         MnCatatanPersalinan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 MnCatatanPersalinanActionPerformed(evt);
+            }
+        });
+        
+        MnPartografWho.setBackground(new java.awt.Color(255, 255, 254));
+        MnPartografWho.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnPartografWho.setForeground(new java.awt.Color(50, 50, 50));
+        MnPartografWho.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnPartografWho.setText("Partograf WHO");
+        MnPartografWho.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPartografWho.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPartografWho.setName("MnPartografWho"); // NOI18N
+        MnPartografWho.setPreferredSize(new java.awt.Dimension(200, 26));
+        MnPartografWho.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnPartografWhoActionPerformed(evt);
             }
         });
 
@@ -15764,6 +15781,31 @@ public class DlgKamarInap extends javax.swing.JDialog {
             }
         } 
     }//GEN-LAST:event_MnCatatanPersalinanActionPerformed
+    
+    private void MnPartografWhoActionPerformed(java.awt.event.ActionEvent evt) {
+        if(tabMode.getRowCount()==0){
+            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+            TCari.requestFocus();
+        }else{
+            if(tbKamIn.getSelectedRow()>-1){
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                RMPartografWHO form=new RMPartografWHO(null,false);
+                form.isCek();
+                form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                form.setLocationRelativeTo(internalFrame1);
+                form.setVisible(true);
+                form.emptTeks();
+                if(R1.isSelected()==true){
+                    form.setNoRm(norawat.getText(),new Date());
+                }else if(R2.isSelected()==true){
+                    form.setNoRm(norawat.getText(),DTPCari2.getDate());
+                }else if(R3.isSelected()==true){
+                    form.setNoRm(norawat.getText(),DTPCari4.getDate());
+                } 
+                this.setCursor(Cursor.getDefaultCursor());
+            }
+        } 
+    }
 
     private void MnSkorAldrettePascaAnestesiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnSkorAldrettePascaAnestesiActionPerformed
         if(tabMode.getRowCount()==0){
@@ -18837,6 +18879,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
     private javax.swing.JMenuItem MnCatatanObservasiRanapKebidanan;
     private javax.swing.JMenuItem MnCatatanObservasiRanapPostPartum;
     private javax.swing.JMenuItem MnCatatanPersalinan;
+    private javax.swing.JMenuItem MnPartografWho;
     private javax.swing.JMenuItem MnCekKepesertaan;
     private javax.swing.JMenuItem MnCekNIK;
     private javax.swing.JMenuItem MnCetakSuratSakit;
@@ -20534,6 +20577,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         MnObservasi.add(MnDokumentasiTindakanESWL);
         MnObservasi.add(MnPenilaianUlangNyeri);
         MnObservasi.add(MnCatatanPersalinan);
+        MnObservasi.add(MnPartografWho);
         MnObservasi.add(MnCatatanKeseimbanganCairan);
         MnObservasi.add(MnCatatanCairanHemodialisa);
         MnObservasi.add(MnChecklistPemberianFibrinolitik);
