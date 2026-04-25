@@ -18,18 +18,10 @@ public class WarnaTableRanap extends DefaultTableCellRenderer {
             component.setBackground(new Color(255,255,255));
             component.setForeground(new Color(50,50,50));
         }
-
-        // 2. Cek kolom 20 dengan penanganan null yang AMAN
         Object valKol20 = table.getValueAt(row, 20);
         if (valKol20 != null && "Sudah".equals(valKol20.toString())){
             component.setBackground(new Color(0,153,51));
             component.setForeground(new Color(255,230,230));        
-        }
-
-        // 3. PENTING: Kembalikan warna seleksi bawaan Swing jika baris sedang diklik
-        if (isSelected) {
-            component.setBackground(table.getSelectionBackground());
-            component.setForeground(table.getSelectionForeground());
         }
 
         return component;

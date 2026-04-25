@@ -39,6 +39,7 @@ import java.io.FileWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.concurrent.ExecutorService;
@@ -1941,6 +1942,36 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
         }
     }//GEN-LAST:event_formWindowOpened
 
+    
+    private String escapeJson(String input) {
+        if (input == null) {
+            return "";
+        }
+        return input.replace("\\", "\\\\") // Escape backslash DULU (urutan penting!)
+                .replace("\"", "\\\"") // Escape double quote
+                .replace("\t", "\\t") // Escape TAB (code 9) ← Penyebab error utama!
+                .replace("\b", "\\b") // Escape backspace
+                .replace("\f", "\\f") // Escape form feed
+                .replace("\n", "\\n") // Escape new line
+                .replace("\r", "\\r");       // Escape carriage return
+    }
+
+    private String getSafeString(ResultSet rs, String columnName) {
+        try {
+            String val = rs.getString(columnName);
+            return val != null ? val : "";
+        } catch (SQLException e) {
+            return "";  // Kolom tidak ada, return empty string
+        }
+    }
+
+    private double getSafeDouble(ResultSet rs, String columnName, double defaultValue) {
+        try {
+            return rs.getDouble(columnName);
+        } catch (SQLException e) {
+            return defaultValue;
+        }
+    }
     /**
     * @param args the command line arguments
     */
@@ -2049,7 +2080,31 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
                         psobat.setString(2,kdgudang.getText());
                         rsobat=psobat.executeQuery();
                         while(rsobat.next()){
-                            iyembuilder.append("{\"KodeBarang\":\"").append(rsobat.getString("kode_brng")).append("\",\"NamaBarang\":\"").append(rsobat.getString("nama_brng").replaceAll("\"","")).append("\",\"Satuan\":\"").append(rsobat.getString("kode_sat")).append("\",\"Kandungan\":\"").append(rsobat.getString("letak_barang")).append("\",\"HargaKaryawan\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaBeliLuar\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaKelas1\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaKelas2\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaKelas3\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaVIP\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaVVIP\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaUtama\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"Jenis\":\"").append(rsobat.getString("nama")).append("\",\"Kategori\":\"").append(rsobat.getString("kategori")).append("\",\"Golongan\":\"").append(rsobat.getString("golongan")).append("\",\"IndustriFarmasi\":\"").append(rsobat.getString("nama_industri")).append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok")).append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"").append(rsobat.getString("no_batch")).append("\",\"NoFaktur\":\"").append(rsobat.getString("no_faktur")).append("\",\"Kadaluarsa\":\"").append(rsobat.getString("tgl_kadaluarsa")).append("\"},");
+                            // Ganti iyembuilder.append(...) lama dengan ini:
+                            String jKode = escapeJson(rsobat.getString("kode_brng"));
+                            String jNama = escapeJson(rsobat.getString("nama_brng"));
+                            String jSat = escapeJson(rsobat.getString("kode_sat"));
+                            String jLetak = escapeJson(rsobat.getString("letak_barang"));
+                            String jJenis = escapeJson(rsobat.getString("nama"));
+                            String jKat = escapeJson(rsobat.getString("kategori"));
+                            String jGol = escapeJson(rsobat.getString("golongan"));
+                            String jInd = escapeJson(rsobat.getString("nama_industri"));
+                            String jBatch = escapeJson(rsobat.getString("no_batch"));
+                            String jFak = escapeJson(rsobat.getString("no_faktur"));
+                            String jKad = escapeJson(rsobat.getString("tgl_kadaluarsa"));
+                            double hrg = Valid.roundUp(rsobat.getDouble("harga"), 100);
+
+                            iyembuilder.append("{\"KodeBarang\":\"").append(jKode).append("\",\"NamaBarang\":\"").append(jNama)
+                                    .append("\",\"Satuan\":\"").append(jSat).append("\",\"Kandungan\":\"").append(jLetak)
+                                    .append("\",\"HargaKaryawan\":\"").append(hrg).append("\",\"HargaBeliLuar\":\"").append(hrg)
+                                    .append("\",\"HargaKelas1\":\"").append(hrg).append("\",\"HargaKelas2\":\"").append(hrg)
+                                    .append("\",\"HargaKelas3\":\"").append(hrg).append("\",\"HargaVIP\":\"").append(hrg)
+                                    .append("\",\"HargaVVIP\":\"").append(hrg).append("\",\"HargaUtama\":\"").append(hrg)
+                                    .append("\",\"Jenis\":\"").append(jJenis).append("\",\"Kategori\":\"").append(jKat)
+                                    .append("\",\"Golongan\":\"").append(jGol).append("\",\"IndustriFarmasi\":\"").append(jInd)
+                                    .append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok"))
+                                    .append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"").append(jBatch)
+                                    .append("\",\"NoFaktur\":\"").append(jFak).append("\",\"Kadaluarsa\":\"").append(jKad).append("\"},");
                         }
                     } catch (Exception e) {
                         System.out.println("Notifikasi : "+e);
@@ -2086,7 +2141,27 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
                         psobat.setString(2,kdgudang.getText());
                         rsobat=psobat.executeQuery();
                         while(rsobat.next()){
-                            iyembuilder.append("{\"KodeBarang\":\"").append(rsobat.getString("kode_brng")).append("\",\"NamaBarang\":\"").append(rsobat.getString("nama_brng").replaceAll("\"","")).append("\",\"Satuan\":\"").append(rsobat.getString("kode_sat")).append("\",\"Kandungan\":\"").append(rsobat.getString("letak_barang")).append("\",\"HargaKaryawan\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaBeliLuar\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaKelas1\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaKelas2\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaKelas3\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaVIP\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaVVIP\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"HargaUtama\":\"").append(Valid.roundUp(rsobat.getDouble("harga"),100)).append("\",\"Jenis\":\"").append(rsobat.getString("nama")).append("\",\"Kategori\":\"").append(rsobat.getString("kategori")).append("\",\"Golongan\":\"").append(rsobat.getString("golongan")).append("\",\"IndustriFarmasi\":\"").append(rsobat.getString("nama_industri")).append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok")).append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"\",\"NoFaktur\":\"\",\"Kadaluarsa\":\"\"},");         
+                            // Ganti iyembuilder.append(...) lama dengan ini:
+                            String jKode = escapeJson(rsobat.getString("kode_brng"));
+                            String jNama = escapeJson(rsobat.getString("nama_brng"));
+                            String jSat = escapeJson(rsobat.getString("kode_sat"));
+                            String jLetak = escapeJson(rsobat.getString("letak_barang"));
+                            String jJenis = escapeJson(rsobat.getString("nama"));
+                            String jKat = escapeJson(rsobat.getString("kategori"));
+                            String jGol = escapeJson(rsobat.getString("golongan"));
+                            String jInd = escapeJson(rsobat.getString("nama_industri"));
+                            double hrg = Valid.roundUp(rsobat.getDouble("harga"), 100);
+
+                            iyembuilder.append("{\"KodeBarang\":\"").append(jKode).append("\",\"NamaBarang\":\"").append(jNama)
+                                    .append("\",\"Satuan\":\"").append(jSat).append("\",\"Kandungan\":\"").append(jLetak)
+                                    .append("\",\"HargaKaryawan\":\"").append(hrg).append("\",\"HargaBeliLuar\":\"").append(hrg)
+                                    .append("\",\"HargaKelas1\":\"").append(hrg).append("\",\"HargaKelas2\":\"").append(hrg)
+                                    .append("\",\"HargaKelas3\":\"").append(hrg).append("\",\"HargaVIP\":\"").append(hrg)
+                                    .append("\",\"HargaVVIP\":\"").append(hrg).append("\",\"HargaUtama\":\"").append(hrg)
+                                    .append("\",\"Jenis\":\"").append(jJenis).append("\",\"Kategori\":\"").append(jKat)
+                                    .append("\",\"Golongan\":\"").append(jGol).append("\",\"IndustriFarmasi\":\"").append(jInd)
+                                    .append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok"))
+                                    .append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"\",\"NoFaktur\":\"\",\"Kadaluarsa\":\"\"},");
                         }
                     } catch (Exception e) {
                         System.out.println("Notifikasi : "+e);
@@ -2130,7 +2205,30 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
                         psobat.setString(1,kdgudang.getText());
                         rsobat=psobat.executeQuery();
                         while(rsobat.next()){
-                            iyembuilder.append("{\"KodeBarang\":\"").append(rsobat.getString("kode_brng")).append("\",\"NamaBarang\":\"").append(rsobat.getString("nama_brng").replaceAll("\"","")).append("\",\"Satuan\":\"").append(rsobat.getString("kode_sat")).append("\",\"Kandungan\":\"").append(rsobat.getString("letak_barang")).append("\",\"HargaKaryawan\":\"").append(Valid.roundUp(rsobat.getDouble("karyawan"),100)).append("\",\"HargaBeliLuar\":\"").append(Valid.roundUp(rsobat.getDouble("beliluar"),100)).append("\",\"HargaKelas1\":\"").append(Valid.roundUp(rsobat.getDouble("kelas1"),100)).append("\",\"HargaKelas2\":\"").append(Valid.roundUp(rsobat.getDouble("kelas2"),100)).append("\",\"HargaKelas3\":\"").append(Valid.roundUp(rsobat.getDouble("kelas3"),100)).append("\",\"HargaVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vip"),100)).append("\",\"HargaVVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vvip"),100)).append("\",\"HargaUtama\":\"").append(Valid.roundUp(rsobat.getDouble("utama"),100)).append("\",\"Jenis\":\"").append(rsobat.getString("nama")).append("\",\"Kategori\":\"").append(rsobat.getString("kategori")).append("\",\"Golongan\":\"").append(rsobat.getString("golongan")).append("\",\"IndustriFarmasi\":\"").append(rsobat.getString("nama_industri")).append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok")).append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"").append(rsobat.getString("no_batch")).append("\",\"NoFaktur\":\"").append(rsobat.getString("no_faktur")).append("\",\"Kadaluarsa\":\"").append(rsobat.getString("tgl_kadaluarsa")).append("\"},");
+                            // Ganti iyembuilder.append(...) lama dengan ini:
+                            String jKode = escapeJson(rsobat.getString("kode_brng"));
+                            String jNama = escapeJson(rsobat.getString("nama_brng"));
+                            String jSat = escapeJson(rsobat.getString("kode_sat"));
+                            String jLetak = escapeJson(rsobat.getString("letak_barang"));
+                            String jJenis = escapeJson(rsobat.getString("nama"));
+                            String jKat = escapeJson(rsobat.getString("kategori"));
+                            String jGol = escapeJson(rsobat.getString("golongan"));
+                            String jInd = escapeJson(rsobat.getString("nama_industri"));
+                            String jBatch = escapeJson(rsobat.getString("no_batch"));
+                            String jFak = escapeJson(rsobat.getString("no_faktur"));
+                            String jKad = escapeJson(rsobat.getString("tgl_kadaluarsa"));
+
+                            iyembuilder.append("{\"KodeBarang\":\"").append(jKode).append("\",\"NamaBarang\":\"").append(jNama)
+                                    .append("\",\"Satuan\":\"").append(jSat).append("\",\"Kandungan\":\"").append(jLetak)
+                                    .append("\",\"HargaKaryawan\":\"").append(Valid.roundUp(rsobat.getDouble("karyawan"), 100)).append("\",\"HargaBeliLuar\":\"").append(Valid.roundUp(rsobat.getDouble("beliluar"), 100))
+                                    .append("\",\"HargaKelas1\":\"").append(Valid.roundUp(rsobat.getDouble("kelas1"), 100)).append("\",\"HargaKelas2\":\"").append(Valid.roundUp(rsobat.getDouble("kelas2"), 100))
+                                    .append("\",\"HargaKelas3\":\"").append(Valid.roundUp(rsobat.getDouble("kelas3"), 100)).append("\",\"HargaVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vip"), 100))
+                                    .append("\",\"HargaVVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vvip"), 100)).append("\",\"HargaUtama\":\"").append(Valid.roundUp(rsobat.getDouble("utama"), 100))
+                                    .append("\",\"Jenis\":\"").append(jJenis).append("\",\"Kategori\":\"").append(jKat)
+                                    .append("\",\"Golongan\":\"").append(jGol).append("\",\"IndustriFarmasi\":\"").append(jInd)
+                                    .append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok"))
+                                    .append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"").append(jBatch)
+                                    .append("\",\"NoFaktur\":\"").append(jFak).append("\",\"Kadaluarsa\":\"").append(jKad).append("\"},");
                         }
                     } catch (Exception e) {
                         System.out.println("Notifikasi : "+e);
@@ -2168,7 +2266,26 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
                         psobat.setString(1,kdgudang.getText());
                         rsobat=psobat.executeQuery();
                         while(rsobat.next()){
-                            iyembuilder.append("{\"KodeBarang\":\"").append(rsobat.getString("kode_brng")).append("\",\"NamaBarang\":\"").append(rsobat.getString("nama_brng").replaceAll("\"","")).append("\",\"Satuan\":\"").append(rsobat.getString("kode_sat")).append("\",\"Kandungan\":\"").append(rsobat.getString("letak_barang")).append("\",\"HargaKaryawan\":\"").append(Valid.roundUp(rsobat.getDouble("karyawan"),100)).append("\",\"HargaBeliLuar\":\"").append(Valid.roundUp(rsobat.getDouble("beliluar"),100)).append("\",\"HargaKelas1\":\"").append(Valid.roundUp(rsobat.getDouble("kelas1"),100)).append("\",\"HargaKelas2\":\"").append(Valid.roundUp(rsobat.getDouble("kelas2"),100)).append("\",\"HargaKelas3\":\"").append(Valid.roundUp(rsobat.getDouble("kelas3"),100)).append("\",\"HargaVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vip"),100)).append("\",\"HargaVVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vvip"),100)).append("\",\"HargaUtama\":\"").append(Valid.roundUp(rsobat.getDouble("utama"),100)).append("\",\"Jenis\":\"").append(rsobat.getString("nama")).append("\",\"Kategori\":\"").append(rsobat.getString("kategori")).append("\",\"Golongan\":\"").append(rsobat.getString("golongan")).append("\",\"IndustriFarmasi\":\"").append(rsobat.getString("nama_industri")).append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok")).append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"\",\"NoFaktur\":\"\",\"Kadaluarsa\":\"\"},");
+                            // Ganti iyembuilder.append(...) lama dengan ini:
+                            String jKode = escapeJson(rsobat.getString("kode_brng"));
+                            String jNama = escapeJson(rsobat.getString("nama_brng"));
+                            String jSat = escapeJson(rsobat.getString("kode_sat"));
+                            String jLetak = escapeJson(rsobat.getString("letak_barang"));
+                            String jJenis = escapeJson(rsobat.getString("nama"));
+                            String jKat = escapeJson(rsobat.getString("kategori"));
+                            String jGol = escapeJson(rsobat.getString("golongan"));
+                            String jInd = escapeJson(rsobat.getString("nama_industri"));
+
+                            iyembuilder.append("{\"KodeBarang\":\"").append(jKode).append("\",\"NamaBarang\":\"").append(jNama)
+                                    .append("\",\"Satuan\":\"").append(jSat).append("\",\"Kandungan\":\"").append(jLetak)
+                                    .append("\",\"HargaKaryawan\":\"").append(Valid.roundUp(rsobat.getDouble("karyawan"), 100)).append("\",\"HargaBeliLuar\":\"").append(Valid.roundUp(rsobat.getDouble("beliluar"), 100))
+                                    .append("\",\"HargaKelas1\":\"").append(Valid.roundUp(rsobat.getDouble("kelas1"), 100)).append("\",\"HargaKelas2\":\"").append(Valid.roundUp(rsobat.getDouble("kelas2"), 100))
+                                    .append("\",\"HargaKelas3\":\"").append(Valid.roundUp(rsobat.getDouble("kelas3"), 100)).append("\",\"HargaVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vip"), 100))
+                                    .append("\",\"HargaVVIP\":\"").append(Valid.roundUp(rsobat.getDouble("vvip"), 100)).append("\",\"HargaUtama\":\"").append(Valid.roundUp(rsobat.getDouble("utama"), 100))
+                                    .append("\",\"Jenis\":\"").append(jJenis).append("\",\"Kategori\":\"").append(jKat)
+                                    .append("\",\"Golongan\":\"").append(jGol).append("\",\"IndustriFarmasi\":\"").append(jInd)
+                                    .append("\",\"HargaBeli\":\"").append(rsobat.getDouble("h_beli")).append("\",\"Stok\":\"").append(rsobat.getDouble("stok"))
+                                    .append("\",\"Kapasitas\":\"").append(rsobat.getDouble("kapasitas")).append("\",\"NoBatch\":\"\",\"NoFaktur\":\"\",\"Kadaluarsa\":\"\"},");
                         }
                     } catch (Exception e) {
                         System.out.println("Notifikasi : "+e);
@@ -2198,320 +2315,141 @@ private void ChkJlnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:
         }
     }
     
-    private void tampilcacheberiobat(){ 
-        try{
-            boolean[] pilih; 
-            double[] jumlah,harga,eb,ts,stok,beli;
-            String[] kodebarang,namabarang,kodesatuan,letakbarang,namajenis,industri,aturan,kategori,golongan,nobatch,nofaktur,kadaluarsa;
-            jml=0;
-            for(i=0;i<tbObat.getRowCount();i++){
-                if(Valid.SetAngka(tbObat.getValueAt(i,1).toString())>0){
-                    jml++;
-                }
+    private void tampilcacheberiobat() { 
+    try {
+        // 1. PRESERVE DATA: Simpan data yang sudah diisi user sebelum tabel dikosongkan
+        boolean[] pilih; 
+        double[] jumlah, harga, eb, ts, stok, beli;
+        String[] kodebarang, namabarang, kodesatuan, letakbarang, namajenis, industri, aturan, kategori, golongan, nobatch, nofaktur, kadaluarsa;
+        
+        jml = 0;
+        for (i = 0; i < tbObat.getRowCount(); i++) {
+            if (Valid.SetAngka(tbObat.getValueAt(i, 1).toString()) > 0) {
+                jml++;
             }
-
-            pilih=new boolean[jml]; 
-            jumlah=new double[jml];
-            eb=new double[jml];
-            ts=new double[jml];
-            stok=new double[jml];
-            harga=new double[jml];
-            kodebarang=new String[jml];
-            namabarang=new String[jml];
-            kodesatuan=new String[jml];
-            letakbarang=new String[jml];
-            namajenis=new String[jml];        
-            industri=new String[jml];  
-            beli=new double[jml];
-            aturan=new String[jml];
-            kategori=new String[jml];
-            golongan=new String[jml];
-            nobatch=new String[jml];
-            nofaktur=new String[jml];
-            kadaluarsa=new String[jml];
-
-            jml=0;        
-            for(i=0;i<tbObat.getRowCount();i++){
-                if(Valid.SetAngka(tbObat.getValueAt(i,1).toString())>0){
-                    pilih[jml]=Boolean.parseBoolean(tbObat.getValueAt(i,0).toString());                
-                    try {
-                        jumlah[jml]=Double.parseDouble(tbObat.getValueAt(i,1).toString());
-                    } catch (Exception e) {
-                        jumlah[jml]=0;
-                    }
-                    kodebarang[jml]=tbObat.getValueAt(i,2).toString();
-                    namabarang[jml]=tbObat.getValueAt(i,3).toString();
-                    kodesatuan[jml]=tbObat.getValueAt(i,4).toString();
-                    letakbarang[jml]=tbObat.getValueAt(i,5).toString();
-                    try {
-                        harga[jml]=Double.parseDouble(tbObat.getValueAt(i,6).toString());
-                    } catch (Exception e) {
-                        harga[jml]=0;
-                    }
-                    namajenis[jml]=tbObat.getValueAt(i,7).toString();
-                    try {
-                        eb[jml]=Double.parseDouble(tbObat.getValueAt(i,8).toString());
-                    } catch (Exception e) {
-                        eb[jml]=0;
-                    }                
-                    try {
-                        ts[jml]=Double.parseDouble(tbObat.getValueAt(i,9).toString());
-                    } catch (Exception e) {
-                        ts[jml]=0;
-                    }                
-                    try {
-                        stok[jml]=Double.parseDouble(tbObat.getValueAt(i,10).toString());
-                    } catch (Exception e) {
-                        stok[jml]=0;
-                    }
-                    industri[jml]=tbObat.getValueAt(i,11).toString();
-                    try {
-                        beli[jml]=Double.parseDouble(tbObat.getValueAt(i,12).toString());
-                    } catch (Exception e) {
-                        beli[jml]=0;
-                    }
-                    aturan[jml]=tbObat.getValueAt(i,13).toString();
-                    kategori[jml]=tbObat.getValueAt(i,14).toString();
-                    golongan[jml]=tbObat.getValueAt(i,15).toString();
-                    nobatch[jml]=tbObat.getValueAt(i,16).toString();
-                    nofaktur[jml]=tbObat.getValueAt(i,17).toString();
-                    try {
-                        kadaluarsa[jml]=tbObat.getValueAt(i,18).toString();
-                    } catch (Exception e) {
-                        kadaluarsa[jml]="0000-00-00";
-                    }
-                    jml++;
-                }
-            }
-
-            Valid.tabelKosong(tabMode);
-
-            for(i=0;i<jml;i++){
-                tabMode.addRow(new Object[] {pilih[i],jumlah[i],kodebarang[i],namabarang[i],
-                   kodesatuan[i],letakbarang[i],harga[i],namajenis[i],eb[i],ts[i],stok[i],industri[i],
-                   beli[i],aturan[i],kategori[i],golongan[i],nobatch[i],nofaktur[i],kadaluarsa[i]
-                });
-            }
-            
-            pilih=null;
-            jumlah=null;
-            eb=null;
-            ts=null;
-            stok=null;
-            harga=null;
-            kodebarang=null;
-            namabarang=null;
-            kodesatuan=null;
-            letakbarang=null;
-            namajenis=null;        
-            industri=null; 
-            beli=null;
-            aturan=null;
-            kategori=null;
-            golongan=null;
-            nobatch=null;
-            nofaktur=null;
-            kadaluarsa=null;
-            
-            myObj = new FileReader("./cache/beriobatranap.iyem");
-            root = mapper.readTree(myObj);
-            response = root.path("beriobatranap");
-            if(response.isArray()){
-                if(Jeniskelas.getSelectedItem().equals("Kelas 1")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaKelas1").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaKelas1").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("Kelas 2")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaKelas2").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaKelas2").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("Kelas 3")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaKelas3").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaKelas3").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("Utama/BPJS")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaUtama").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaUtama").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("VIP")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaVIP").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaVIP").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("VVIP")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaVVIP").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaVVIP").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("Beli Luar")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaBeliLuar").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaBeliLuar").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }else if(Jeniskelas.getSelectedItem().equals("Karyawan")){
-                    if(TCari.getText().trim().equals("")){
-                        for(JsonNode list:response){
-                            tabMode.addRow(new Object[] {
-                                false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                Double.parseDouble(list.path("HargaKaryawan").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                            });
-                        }
-                    }else{
-                        String cari=TCari.getText().toLowerCase();
-                        for(JsonNode list:response){
-                            if(list.path("KodeBarang").asText().toLowerCase().contains(cari)||list.path("NamaBarang").asText().toLowerCase().contains(cari)||list.path("Jenis").asText().toLowerCase().contains(cari)||list.path("Kandungan").asText().toLowerCase().contains(cari)||list.path("NoBatch").asText().toLowerCase().contains(cari)){
-                                tabMode.addRow(new Object[] {
-                                    false,"",list.path("KodeBarang").asText(),list.path("NamaBarang").asText(),list.path("Satuan").asText(),list.path("Kandungan").asText(),
-                                    Double.parseDouble(list.path("HargaKaryawan").asText()),list.path("Jenis").asText(),0,0,Double.parseDouble(list.path("Stok").asText()),
-                                    list.path("IndustriFarmasi").asText(),Double.parseDouble(list.path("HargaBeli").asText()),"",list.path("Kategori").asText(),
-                                    list.path("Golongan").asText(),list.path("NoBatch").asText(),list.path("NoFaktur").asText(),list.path("Kadaluarsa").asText()
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-            myObj.close();
-        }catch(Exception e){
-            System.out.println("Notifikasi : "+e);
-        } finally {
-            if (myObj != null) try { myObj.close(); } catch (Exception e) {}
-            response = null;
-            root = null;
         }
+
+        if (jml > 0) {
+            pilih = new boolean[jml]; jumlah = new double[jml]; eb = new double[jml]; ts = new double[jml]; 
+            stok = new double[jml]; harga = new double[jml]; beli = new double[jml];
+            kodebarang = new String[jml]; namabarang = new String[jml]; kodesatuan = new String[jml]; 
+            letakbarang = new String[jml]; namajenis = new String[jml]; industri = new String[jml]; 
+            aturan = new String[jml]; kategori = new String[jml]; golongan = new String[jml]; 
+            nobatch = new String[jml]; nofaktur = new String[jml]; kadaluarsa = new String[jml];
+
+            int idx = 0;        
+            for (i = 0; i < tbObat.getRowCount(); i++) {
+                if (Valid.SetAngka(tbObat.getValueAt(i, 1).toString()) > 0) {
+                    pilih[idx] = Boolean.parseBoolean(tbObat.getValueAt(i, 0).toString());                
+                    try { jumlah[idx] = Double.parseDouble(tbObat.getValueAt(i, 1).toString()); } catch (Exception e) { jumlah[idx] = 0; }
+                    kodebarang[idx] = tbObat.getValueAt(i, 2).toString();
+                    namabarang[idx] = tbObat.getValueAt(i, 3).toString();
+                    kodesatuan[idx] = tbObat.getValueAt(i, 4).toString();
+                    letakbarang[idx] = tbObat.getValueAt(i, 5).toString();
+                    try { harga[idx] = Double.parseDouble(tbObat.getValueAt(i, 6).toString()); } catch (Exception e) { harga[idx] = 0; }
+                    namajenis[idx] = tbObat.getValueAt(i, 7).toString();
+                    try { eb[idx] = Double.parseDouble(tbObat.getValueAt(i, 8).toString()); } catch (Exception e) { eb[idx] = 0; }                
+                    try { ts[idx] = Double.parseDouble(tbObat.getValueAt(i, 9).toString()); } catch (Exception e) { ts[idx] = 0; }                
+                    try { stok[idx] = Double.parseDouble(tbObat.getValueAt(i, 10).toString()); } catch (Exception e) { stok[idx] = 0; }
+                    industri[idx] = tbObat.getValueAt(i, 11).toString();
+                    try { beli[idx] = Double.parseDouble(tbObat.getValueAt(i, 12).toString()); } catch (Exception e) { beli[idx] = 0; }
+                    aturan[idx] = tbObat.getValueAt(i, 13).toString();
+                    kategori[idx] = tbObat.getValueAt(i, 14).toString();
+                    golongan[idx] = tbObat.getValueAt(i, 15).toString();
+                    nobatch[idx] = tbObat.getValueAt(i, 16).toString();
+                    nofaktur[idx] = tbObat.getValueAt(i, 17).toString();
+                    try { kadaluarsa[idx] = tbObat.getValueAt(i, 18).toString(); } catch (Exception e) { kadaluarsa[idx] = "0000-00-00"; }
+                    idx++;
+                }
+            }
+        } else {
+            // Inisialisasi array kosong agar tidak NullPointerException
+            pilih = new boolean[0]; jumlah = new double[0]; eb = new double[0]; ts = new double[0]; 
+            stok = new double[0]; harga = new double[0]; beli = new double[0];
+            kodebarang = new String[0]; namabarang = new String[0]; kodesatuan = new String[0]; 
+            letakbarang = new String[0]; namajenis = new String[0]; industri = new String[0]; 
+            aturan = new String[0]; kategori = new String[0]; golongan = new String[0]; 
+            nobatch = new String[0]; nofaktur = new String[0]; kadaluarsa = new String[0];
+        }
+
+        Valid.tabelKosong(tabMode);
+        for (i = 0; i < jml; i++) {
+            tabMode.addRow(new Object[] {pilih[i], jumlah[i], kodebarang[i], namabarang[i],
+               kodesatuan[i], letakbarang[i], harga[i], namajenis[i], eb[i], ts[i], stok[i], industri[i],
+               beli[i], aturan[i], kategori[i], golongan[i], nobatch[i], nofaktur[i], kadaluarsa[i]
+            });
+        }
+        
+        // 2. BACA CACHE JSON DENGAN AMAN
+        File jsonFile = new File("./cache/beriobatranap.iyem");
+        if (jsonFile.exists() && jsonFile.length() > 0) {
+            try (FileReader reader = new FileReader(jsonFile)) {
+                root = mapper.readTree(reader);
+                response = root.path("beriobatranap");
+                
+                if (response.isArray()) {
+                    String kelas = Jeniskelas.getSelectedItem().toString();
+                    String cari = TCari.getText().trim().toLowerCase();
+                    
+                    for (JsonNode list : response) {
+                        // Filter pencarian
+                        boolean tampilkan = true;
+                        if (!cari.isEmpty()) {
+                            tampilkan = list.path("KodeBarang").asText().toLowerCase().contains(cari) ||
+                                        list.path("NamaBarang").asText().toLowerCase().contains(cari) ||
+                                        list.path("Jenis").asText().toLowerCase().contains(cari) ||
+                                        list.path("Kandungan").asText().toLowerCase().contains(cari) ||
+                                        list.path("NoBatch").asText().toLowerCase().contains(cari);
+                        }
+                        
+                        if (tampilkan) {
+                            double hargaObat = 0;
+                            switch (kelas) {
+                                case "Kelas 1": hargaObat = list.path("HargaKelas1").asDouble(); break;
+                                case "Kelas 2": hargaObat = list.path("HargaKelas2").asDouble(); break;
+                                case "Kelas 3": hargaObat = list.path("HargaKelas3").asDouble(); break;
+                                case "Utama/BPJS": hargaObat = list.path("HargaUtama").asDouble(); break;
+                                case "VIP": hargaObat = list.path("HargaVIP").asDouble(); break;
+                                case "VVIP": hargaObat = list.path("HargaVVIP").asDouble(); break;
+                                case "Beli Luar": hargaObat = list.path("HargaBeliLuar").asDouble(); break;
+                                case "Karyawan": hargaObat = list.path("HargaKaryawan").asDouble(); break;
+                            }
+
+                            tabMode.addRow(new Object[] {
+                                false, "",
+                                list.path("KodeBarang").asText(),
+                                list.path("NamaBarang").asText(),
+                                list.path("Satuan").asText(),
+                                list.path("Kandungan").asText(),
+                                hargaObat,
+                                list.path("Jenis").asText(),
+                                0, 0,
+                                list.path("Stok").asDouble(),
+                                list.path("IndustriFarmasi").asText(),
+                                list.path("HargaBeli").asDouble(),
+                                "",
+                                list.path("Kategori").asText(),
+                                list.path("Golongan").asText(),
+                                list.path("NoBatch").asText(),
+                                list.path("NoFaktur").asText(),
+                                list.path("Kadaluarsa").asText()
+                            });
+                        }
+                    }
+                }
+            }
+        } else {
+            System.out.println("Info: File cache beriobatranap.iyem tidak ditemukan atau kosong. Akan dibuat ulang.");
+        }
+    } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        System.out.println("Warning: Format JSON rusak, parsing dilewati. Hapus cache & refresh.");
+    } catch (Exception e) {
+        System.out.println("Notifikasi tampilcacheberiobat: " + e.getMessage());
+    } finally {
+        response = null;
+        root = null;
     }
+}
 
     public void emptTeks() {
         TCari.requestFocus();
