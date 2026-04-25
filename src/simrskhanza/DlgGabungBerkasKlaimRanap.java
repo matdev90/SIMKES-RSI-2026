@@ -18,7 +18,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
@@ -38,7 +37,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
-import javafx.concurrent.Worker;
 import static javafx.concurrent.Worker.State.FAILED;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
@@ -54,6 +52,7 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
@@ -1335,145 +1334,95 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
     }//GEN-LAST:event_btnGabungKeyPressed
 
     private void btnGabungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGabungActionPerformed
-        // Validasi: pastikan ada baris yang dipilih
         if (tbRanap.getSelectedRow() == -1) {
-            JOptionPane.showMessageDialog(null,
-                    "Silahkan Pilih Data Yang Akan Anda Gabungkan...!!!",
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 10).toString() != null) {
-            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        JOptionPane.showMessageDialog(null, "Silahkan Pilih Data Yang Akan Anda Gabungkan...!!!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+    if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 10).toString() == null) {
+        JOptionPane.showMessageDialog(null, "Data SEP belum tersedia untuk pasien ini.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
 
-            if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 3) != null) {
-                kddokter = tbRanap.getValueAt(tbRanap.getSelectedRow(), 3).toString();
-            }
+    setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-            if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 4) != null) {
-                nmdokter = tbRanap.getValueAt(tbRanap.getSelectedRow(), 4).toString();
-            }
+    SwingWorker<Void, Void> worker = new SwingWorker<Void, Void>() {
+        private String errorMsg = null;
 
-            if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 10) != null) {
-                sep = tbRanap.getValueAt(tbRanap.getSelectedRow(), 10).toString();
-            } else {
-                sep = tbRanap.getValueAt(tbRanap.getSelectedRow(), 1).toString() + " " + tbRanap.getValueAt(tbRanap.getSelectedRow(), 2).toString();
-            }
+        @Override
+        protected Void doInBackground() throws Exception {
+            try {
+                // 🔹 FIX: Reset counter agar logika dokter ke-2 & ke-3 berjalan benar di setiap eksekusi
+                i = 0;
 
-            List<JasperPrint> jasperPrintList = new ArrayList<JasperPrint>();
-            Map<String, Object> param = new HashMap<>();
+                kddokter = (tbRanap.getValueAt(tbRanap.getSelectedRow(), 3) != null) ? tbRanap.getValueAt(tbRanap.getSelectedRow(), 3).toString() : "";
+                nmdokter = (tbRanap.getValueAt(tbRanap.getSelectedRow(), 4) != null) ? tbRanap.getValueAt(tbRanap.getSelectedRow(), 4).toString() : "";
+                sep = (tbRanap.getValueAt(tbRanap.getSelectedRow(), 10) != null) ? tbRanap.getValueAt(tbRanap.getSelectedRow(), 10).toString() : 
+                      tbRanap.getValueAt(tbRanap.getSelectedRow(), 1).toString() + " " + tbRanap.getValueAt(tbRanap.getSelectedRow(), 2).toString();
+                
+                tanggal = Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString());
+                
+                List<JasperPrint> jasperPrintList = new ArrayList<>();
+                Map<String, Object> param = new HashMap<>();
 
-            if (Sequel.cariInteger("select count(*) from resume_pasien_ranap where no_rawat=?", lblNoRawat.getText()) > 0) {
-                param.put("namars", akses.getnamars());
-                param.put("alamatrs", akses.getalamatrs());
-                param.put("kotars", akses.getkabupatenrs());
-                param.put("propinsirs", akses.getpropinsirs());
-                param.put("kontakrs", akses.getkontakrs());
-                param.put("emailrs", akses.getemailrs());
-                param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
-                param.put("norawat", lblNoRawat.getText());
-                finger = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", kddokter);
-                param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + nmdokter + "\nID " + (finger.equals("") ? kddokter : finger) + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
-                try {
-                    ps = koneksi.prepareStatement("select dpjp_ranap.kd_dokter,dokter.nm_dokter from dpjp_ranap inner join dokter on dpjp_ranap.kd_dokter=dokter.kd_dokter where dpjp_ranap.no_rawat=? and dpjp_ranap.kd_dokter<>?");
-                    try {
-                        ps.setString(1, lblNoRawat.getText());
-                        ps.setString(2, kddokter);
-                        rs = ps.executeQuery();
-                        while (rs.next()) {
-                            if (i == 2) {
-                                finger = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", rs.getString("kd_dokter"));
-                                param.put("finger2", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + rs.getString("nm_dokter") + "\nID " + (finger.equals("") ? rs.getString("kd_dokter") : finger) + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
-                                param.put("namadokter2", rs.getString("nm_dokter"));
-                            }
-                            if (i == 3) {
-                                finger = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", rs.getString("kd_dokter"));
-                                param.put("finger3", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + rs.getString("nm_dokter") + "\nID " + (finger.equals("") ? rs.getString("kd_dokter") : finger) + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
-                                param.put("namadokter3", rs.getString("nm_dokter"));
-                            }
-                            i++;
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Notif : " + e);
-                    } finally {
-                        if (rs != null) {
-                            rs.close();
-                        }
-                        if (ps != null) {
-                            ps.close();
-                        }
-                    }
-                } catch (Exception e) {
-                    System.out.println("Notif : " + e);
-                }
-                param.put("ruang", tbRanap.getValueAt(tbRanap.getSelectedRow(), 5).toString());
-                param.put("tanggalkeluar", Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
-                param.put("jamkeluar", tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString().substring(11, 19));
-                try {
-                    JasperPrint resume = JasperFillManager.fillReport("./report/rptLaporanResumeRanap.jasper", param, connect);
-                    jasperPrintList.add(resume);
-                } catch (JRException ex) {
-                    Logger.getLogger(DlgGabungBerkasKlaimRanap.class.getName()).log(Level.SEVERE, null, ex);
-                }
-            }
-            // end of cari resume
-
-            //cari spri
-            if (Sequel.cariInteger("select count(*) from bridging_surat_pri_bpjs where no_rawat=?", lblNoRawat.getText()) > 0) {
-                param.put("namars", akses.getnamars());
-                param.put("alamatrs", akses.getalamatrs());
-                param.put("kotars", akses.getkabupatenrs());
-                param.put("propinsirs", akses.getpropinsirs());
-                param.put("kontakrs", akses.getkontakrs());
-                param.put("logo", Sequel.cariGambar("select gambar.bpjs from gambar"));
-                param.put("parameter", lblNoRawat.getText());
-                param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + nmdokter + "\nID " + kddokter + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
-                try {
-                    ps = koneksi.prepareStatement("select bridging_surat_pri_bpjs.no_rawat,bridging_surat_pri_bpjs.no_kartu,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,"
-                            + "pasien.jk,bridging_surat_pri_bpjs.diagnosa,bridging_surat_pri_bpjs.tgl_surat,bridging_surat_pri_bpjs.no_surat,"
-                            + "bridging_surat_pri_bpjs.tgl_rencana,bridging_surat_pri_bpjs.kd_dokter_bpjs,bridging_surat_pri_bpjs.nm_dokter_bpjs,"
-                            + "bridging_surat_pri_bpjs.kd_poli_bpjs,bridging_surat_pri_bpjs.nm_poli_bpjs from reg_periksa inner join bridging_surat_pri_bpjs "
-                            + "on bridging_surat_pri_bpjs.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "
-                            + "where bridging_surat_pri_bpjs.no_rawat=?");
-                    try {
-                        ps.setString(1, lblNoRawat.getText());
-                        rs = ps.executeQuery();
-                        try {
-                            JRResultSetDataSource rsdt = new JRResultSetDataSource(rs);
-                            JasperPrint spri = JasperFillManager.fillReport("./report/rptBridgingSuratPRI2.jasper", param, rsdt);
-                            jasperPrintList.add(spri);
-                        } catch (JRException ex) {
-                            Logger.getLogger(DlgGabungBerkasKlaimRanap.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                    } catch (Exception e) {
-
-                    }
-                } catch (SQLException ex) {
-                    Logger.getLogger(DlgGabungBerkasKlaimRanap.class.getName()).log(Level.SEVERE, null, ex);
-                }
-            }
-            //end of cari spri
-
-            // cari sep
-            if (Sequel.cariInteger("select count(*) from bridging_sep where no_rawat=? and jnspelayanan='1'", lblNoRawat.getText()) > 0) {
-                if (!sep.equals("")) {
+                // ================== RESUME PASIEN ==================
+                if (Sequel.cariInteger("select count(*) from resume_pasien_ranap where no_rawat=?", lblNoRawat.getText()) > 0) {
                     param.put("namars", akses.getnamars());
                     param.put("alamatrs", akses.getalamatrs());
                     param.put("kotars", akses.getkabupatenrs());
                     param.put("propinsirs", akses.getpropinsirs());
                     param.put("kontakrs", akses.getkontakrs());
+                    param.put("emailrs", akses.getemailrs());
+                    param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
+                    param.put("norawat", lblNoRawat.getText());
+                    String finger = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", kddokter);
+                    param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + nmdokter + "\nID " + (finger.equals("") ? kddokter : finger) + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
+                    
+                    try (PreparedStatement psDokter = koneksi.prepareStatement("select dpjp_ranap.kd_dokter,dokter.nm_dokter from dpjp_ranap inner join dokter on dpjp_ranap.kd_dokter=dokter.kd_dokter where dpjp_ranap.no_rawat=? and dpjp_ranap.kd_dokter<>?")) {
+                        psDokter.setString(1, lblNoRawat.getText());
+                        psDokter.setString(2, kddokter);
+                        try (ResultSet rsDokter = psDokter.executeQuery()) {
+                            while (rsDokter.next()) {
+                                i++;
+                                String kd = rsDokter.getString("kd_dokter");
+                                String nm = rsDokter.getString("nm_dokter");
+                                String f = Sequel.cariIsi("select sha1(sidikjari.sidikjari) from sidikjari inner join pegawai on pegawai.id=sidikjari.id where pegawai.nik=?", kd);
+                                String fingerStr = "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + nm + "\nID " + (f.equals("") ? kd : f) + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString());
+                                if (i == 2) { param.put("finger2", fingerStr); param.put("namadokter2", nm); }
+                                else if (i == 3) { param.put("finger3", fingerStr); param.put("namadokter3", nm); }
+                            }
+                        }
+                    }
+                    param.put("ruang", tbRanap.getValueAt(tbRanap.getSelectedRow(), 5).toString());
+                    param.put("tanggalkeluar", Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
+                    param.put("jamkeluar", tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString().substring(11, 19));
+                    jasperPrintList.add(JasperFillManager.fillReport("./report/rptLaporanResumeRanap.jasper", param, connect));
+                }
+
+                // ================== SPRI ==================
+                if (Sequel.cariInteger("select count(*) from bridging_surat_pri_bpjs where no_rawat=?", lblNoRawat.getText()) > 0) {
+                    param.put("namars", akses.getnamars()); param.put("alamatrs", akses.getalamatrs()); param.put("kotars", akses.getkabupatenrs());
+                    param.put("propinsirs", akses.getpropinsirs()); param.put("kontakrs", akses.getkontakrs()); param.put("logo", Sequel.cariGambar("select gambar.bpjs from gambar"));
+                    param.put("parameter", lblNoRawat.getText());
+                    param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs() + "\nDitandatangani secara elektronik oleh " + nmdokter + "\nID " + kddokter + "\n" + Valid.SetTgl3(tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString()));
+                    try (PreparedStatement psSPRI = koneksi.prepareStatement("select bridging_surat_pri_bpjs.no_rawat,bridging_surat_pri_bpjs.no_kartu,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.tgl_lahir,pasien.jk,bridging_surat_pri_bpjs.diagnosa,bridging_surat_pri_bpjs.tgl_surat,bridging_surat_pri_bpjs.no_surat,bridging_surat_pri_bpjs.tgl_rencana,bridging_surat_pri_bpjs.kd_dokter_bpjs,bridging_surat_pri_bpjs.nm_dokter_bpjs,bridging_surat_pri_bpjs.kd_poli_bpjs,bridging_surat_pri_bpjs.nm_poli_bpjs from reg_periksa inner join bridging_surat_pri_bpjs on bridging_surat_pri_bpjs.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where bridging_surat_pri_bpjs.no_rawat=?")) {
+                        psSPRI.setString(1, lblNoRawat.getText());
+                        try (ResultSet rsSPRI = psSPRI.executeQuery()) {
+                            if (rsSPRI.next()) {
+                                jasperPrintList.add(JasperFillManager.fillReport("./report/rptBridgingSuratPRI2.jasper", param, new JRResultSetDataSource(rsSPRI)));
+                            }
+                        }
+                    }
+                }
+
+                // ================== SEP ==================
+                if (Sequel.cariInteger("select count(*) from bridging_sep where no_rawat=? and jnspelayanan='1'", lblNoRawat.getText()) > 0) {
+                    param.put("namars", akses.getnamars()); param.put("alamatrs", akses.getalamatrs()); param.put("kotars", akses.getkabupatenrs());
+                    param.put("propinsirs", akses.getpropinsirs()); param.put("kontakrs", akses.getkontakrs());
                     param.put("prb", Sequel.cariIsi("select bpjs_prb.prb from bpjs_prb where bpjs_prb.no_sep=?", sep));
                     param.put("logo", Sequel.cariGambar("select gambar.bpjs from gambar"));
                     param.put("parameter", sep);
-                    try {
-                        JasperPrint sep = JasperFillManager.fillReport("./report/rptBridgingSEP2.jasper", param, connect);
-                        jasperPrintList.add(sep);
-                    } catch (JRException ex) {
-                        Logger.getLogger(DlgGabungBerkasKlaimRanap.class.getName()).log(Level.SEVERE, null, ex);
-                    }
+                    jasperPrintList.add(JasperFillManager.fillReport("./report/rptBridgingSEP2.jasper", param, connect));
                 }
-            }
-            // end of cari sep
-
             // hasil periksa lab
             if (Sequel.cariInteger("select count(*) from periksa_lab where no_rawat=?", lblNoRawat.getText()) > 0) {
                 try {
@@ -1692,32 +1641,30 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                             }
 
                             try {
-                                ps5 = koneksi.prepareStatement("select hasil_radiologi.hasil from hasil_radiologi where hasil_radiologi.no_rawat=? and hasil_radiologi.tgl_periksa=? and hasil_radiologi.jam=?");
-                                try {
-                                    ps5.setString(1, rsrad.getString("no_rawat"));
-                                    ps5.setString(2, rsrad.getString("tgl_periksa"));
-                                    ps5.setString(3, rsrad.getString("jam"));
-                                    rs5 = ps5.executeQuery();
-                                    if (rs5.next()) {
-                                        HasilPeriksa.setText(rs5.getString("hasil"));
-                                    } else {
-                                        HasilPeriksa.setText("");
-                                    }
-                                } catch (Exception e) {
-                                    System.out.println("Notif ps5 : " + e);
-                                } finally {
-                                    if (rs5 != null) {
-                                        rs5.close();
-                                    }
-                                    if (ps5 != null) {
-                                        ps5.close();
-                                    }
-                                }
-                            } catch (Exception e) {
-                                System.out.println("Notif : " + e);
-                            }
+                    ps5 = koneksi.prepareStatement("select hasil_radiologi.hasil from hasil_radiologi where hasil_radiologi.no_rawat=? and hasil_radiologi.tgl_periksa=? and hasil_radiologi.jam=?");
+                    try {
+                        ps5.setString(1, rsrad.getString("no_rawat"));
+                        ps5.setString(2, rsrad.getString("tgl_periksa"));
+                        ps5.setString(3, rsrad.getString("jam"));
+                        rs5 = ps5.executeQuery();
+                        
+                        // ✅ Update UI di EDT, bukan di background thread
+                        final String hasilRadiologi = rs5.next() ? rs5.getString("hasil") : "";
+                        SwingUtilities.invokeLater(() -> HasilPeriksa.setText(hasilRadiologi));
+                        
+                    } catch (Exception e) {
+                        System.out.println("Notif ps5 : " + e);
+                    } finally {
+                        if (rs5 != null) rs5.close();
+                        if (ps5 != null) ps5.close();
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif : " + e);
+                }
 
-                            Sequel.cariIsi("select petugas.nama from periksa_radiologi inner join petugas on petugas.nip=periksa_radiologi.nip where periksa_radiologi.no_rawat=? ", Petugas, rsrad.getString("no_rawat"));
+                            // ✅ FIX: Update Petugas via SwingUtilities.invokeLater
+                            final String namaPetugas = Sequel.cariIsi("select petugas.nama from periksa_radiologi inner join petugas on petugas.nip=periksa_radiologi.nip where periksa_radiologi.no_rawat=? ", rsrad.getString("no_rawat"));
+                            SwingUtilities.invokeLater(() -> Petugas.setText(namaPetugas));
                             param.put("noperiksa", lblNoRawat.getText());
                             param.put("norm", lblNoRM.getText());
                             param.put("namapasien", Sequel.cariIsi("select pasien.nm_pasien from pasien where pasien.no_rkm_medis=? ", lblNoRM.getText()));
@@ -2217,7 +2164,6 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 // ================= END Cari Resep =================
 
-            
             // berkas digital
             if (Sequel.cariInteger("select count(*) from resume_pasien where no_rawat=?", lblNoRawat.getText()) > 0
                     || Sequel.cariInteger("select count(*) from bridging_surat_pri_bpjs where no_rawat=?", lblNoRawat.getText()) > 0
@@ -2234,29 +2180,42 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 //            if(!dir.exists()){
 //                dir.mkdirs();
 //            }
-                JRPdfExporter exporter = new JRPdfExporter();
-                exporter.setExporterInput(SimpleExporterInput.getInstance(jasperPrintList)); //Set as export input my list with JasperPrint s
-                exporter.setExporterOutput(new SimpleOutputStreamExporterOutput("resume-" + sep + ".pdf")); //or any other out streaam
-                SimplePdfExporterConfiguration configuration = new SimplePdfExporterConfiguration();
-                configuration.setCreatingBatchModeBookmarks(true); //add this so your bookmarks work, you may set other parameters
-                exporter.setConfiguration(configuration);
-                try {
+                if (!jasperPrintList.isEmpty()) {
+                    JRPdfExporter exporter = new JRPdfExporter();
+                    exporter.setExporterInput(SimpleExporterInput.getInstance(jasperPrintList));
+                    exporter.setExporterOutput(new SimpleOutputStreamExporterOutput("resume-" + sep + ".pdf"));
+                    SimplePdfExporterConfiguration configuration = new SimplePdfExporterConfiguration();
+                    configuration.setCreatingBatchModeBookmarks(true);
+                    exporter.setConfiguration(configuration);
                     exporter.exportReport();
-                } catch (JRException ex) {
-                    Logger.getLogger(DlgGabungBerkasKlaimRanap.class.getName()).log(Level.SEVERE, null, ex);
                 }
             }
             if (Sequel.cariInteger("select count(*) from berkas_digital_perawatan where no_rawat=?", lblNoRawat.getText()) > 0) {
-                GabungBerkas();
-            }
-//        getBilling();
-            Base64ToPDFInvoice(tbRanap.getValueAt(tbRanap.getSelectedRow(), 10).toString());
-            getGrouper();
+                    GabungBerkas();
+                }
+                Base64ToPDFInvoice(sep);
+                getGrouper();
+                combinepdf();
 
-            combinepdf();
-            this.setCursor(Cursor.getDefaultCursor());
-            JOptionPane.showMessageDialog(null, "Gabung Berkas Sukses");
+            } catch (Exception e) {
+                errorMsg = e.getMessage();
+                e.printStackTrace();
+            }
+            return null;
         }
+
+        @Override
+        protected void done() {
+            setCursor(Cursor.getDefaultCursor()); // 🔹 Kembalikan cursor pasti di EDT
+            if (errorMsg != null) {
+                JOptionPane.showMessageDialog(DlgGabungBerkasKlaimRanap.this, "Gagal menggabung berkas:\n" + errorMsg, "Error", JOptionPane.ERROR_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(DlgGabungBerkasKlaimRanap.this, "Gabung Berkas Sukses", "Informasi", JOptionPane.INFORMATION_MESSAGE);
+            }
+        }
+    };
+
+    worker.execute(); // 🔹 Jalankan di background thread
     }//GEN-LAST:event_btnGabungActionPerformed
 
     private void ChkInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkInputActionPerformed
@@ -2821,11 +2780,11 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                             ps5.setString(2, rsrad.getString("tgl_periksa"));
                             ps5.setString(3, rsrad.getString("jam"));
                             rs5 = ps5.executeQuery();
-                            if (rs5.next()) {
-                                HasilPeriksa.setText(rs5.getString("hasil"));
-                            } else {
-                                HasilPeriksa.setText("");
-                            }
+
+                            // ✅ BENAR: Ambil data dulu, lalu update UI via SwingUtilities.invokeLater
+                            final String hasilRadiologi = rs5.next() ? rs5.getString("hasil") : "";
+                            SwingUtilities.invokeLater(() -> HasilPeriksa.setText(hasilRadiologi));
+
                         } catch (Exception e) {
                             System.out.println("Notif ps5 : " + e);
                         } finally {
@@ -2840,7 +2799,9 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                         System.out.println("Notif : " + e);
                     }
 
-                    Sequel.cariIsi("select petugas.nama from periksa_radiologi inner join petugas on petugas.nip=periksa_radiologi.nip where periksa_radiologi.no_rawat=? ", Petugas, rsrad.getString("no_rawat"));
+                    // ✅ Ambil nama petugas, lalu update UI via EDT
+                    final String namaPetugas = Sequel.cariIsi("select petugas.nama from periksa_radiologi inner join petugas on petugas.nip=periksa_radiologi.nip where periksa_radiologi.no_rawat=? ", rsrad.getString("no_rawat"));
+                    SwingUtilities.invokeLater(() -> Petugas.setText(namaPetugas));
                     Map<String, Object> param = new HashMap<>();
                     param.put("noperiksa", lblNoRawat.getText());
                     param.put("norm", lblNoRM.getText());
@@ -3509,7 +3470,6 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 
             try {
                 engine.load(url);
-                // System.out.println(alamat);
             } catch (Exception exception) {
                 engine.load(url);
             }

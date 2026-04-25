@@ -1922,7 +1922,6 @@ public class frmUtama extends javax.swing.JFrame {
         panelGlass1.setBounds(-1, 25, 342, 76);
 
         BtnLogin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/lock.png"))); // NOI18N
-        BtnLogin.setMnemonic('Z');
         BtnLogin.setText("Log-in");
         BtnLogin.setToolTipText("Alt+Z");
         BtnLogin.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -1937,7 +1936,6 @@ public class frmUtama extends javax.swing.JFrame {
         BtnLogin.setBounds(12, 110, 105, 32);
 
         BtnCancel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
-        BtnCancel.setMnemonic('Y');
         BtnCancel.setText("Batal");
         BtnCancel.setToolTipText("Alt+Y");
         BtnCancel.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -2025,7 +2023,6 @@ public class frmUtama extends javax.swing.JFrame {
         panelisi2.add(TCari);
 
         ChkInput.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/143.png"))); // NOI18N
-        ChkInput.setMnemonic('I');
         ChkInput.setSelected(true);
         ChkInput.setToolTipText("Alt+I");
         ChkInput.setFocusable(false);
@@ -7170,7 +7167,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 2));
 
         BtnMenu.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/menu.png"))); // NOI18N
-        BtnMenu.setMnemonic('M');
         BtnMenu.setText("Menu");
         BtnMenu.setToolTipText("Alt+M");
         BtnMenu.setEnabled(false);
@@ -7198,7 +7194,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(jSeparator4);
 
         BtnToolReg.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/PatientFile.png"))); // NOI18N
-        BtnToolReg.setMnemonic('R');
         BtnToolReg.setText("Registrasi");
         BtnToolReg.setToolTipText("Alt+R");
         BtnToolReg.setEnabled(false);
@@ -7217,7 +7212,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(BtnToolReg);
 
         btnToolIGD.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Doctor.png"))); // NOI18N
-        btnToolIGD.setMnemonic('D');
         btnToolIGD.setText("IGD/UGD");
         btnToolIGD.setToolTipText("Alt+D");
         btnToolIGD.setEnabled(false);
@@ -7245,7 +7239,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(jSeparator5);
 
         btnToolLab.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/addressbook-search24.png"))); // NOI18N
-        btnToolLab.setMnemonic('O');
         btnToolLab.setText("Laborat");
         btnToolLab.setToolTipText("Alt+O");
         btnToolLab.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -7263,7 +7256,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(btnToolLab);
 
         btnToolRad.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Surgeon.png"))); // NOI18N
-        btnToolRad.setMnemonic('A');
         btnToolRad.setText("Radiologi");
         btnToolRad.setToolTipText("Alt+A");
         btnToolRad.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -7281,7 +7273,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(btnToolRad);
 
         BtnToolJualObat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/shopping-cart-insert24.png"))); // NOI18N
-        BtnToolJualObat.setMnemonic('j');
         BtnToolJualObat.setText("Farmasi");
         BtnToolJualObat.setToolTipText("Alt+J");
         BtnToolJualObat.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -7308,7 +7299,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(jSeparator9);
 
         BtnToolKamnap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/home24.png"))); // NOI18N
-        BtnToolKamnap.setMnemonic('K');
         BtnToolKamnap.setText("Rawat Inap");
         BtnToolKamnap.setToolTipText("Alt+K");
         BtnToolKamnap.setEnabled(false);
@@ -7327,7 +7317,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(BtnToolKamnap);
 
         BtnToolKasir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/addressbook-edit24.png"))); // NOI18N
-        BtnToolKasir.setMnemonic('S');
         BtnToolKasir.setText("Rawat Jalan");
         BtnToolKasir.setToolTipText("Alt+S");
         BtnToolKasir.setEnabled(false);
@@ -7355,7 +7344,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(jSeparator7);
 
         BtnLog.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/login2.png"))); // NOI18N
-        BtnLog.setMnemonic('L');
         BtnLog.setText("Log In");
         BtnLog.setToolTipText("Alt+L");
         BtnLog.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -7373,7 +7361,6 @@ public class frmUtama extends javax.swing.JFrame {
         internalFrame1.add(BtnLog);
 
         BtnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Delete.png"))); // NOI18N
-        BtnClose.setMnemonic('U');
         BtnClose.setText("Keluar");
         BtnClose.setToolTipText("Alt+U");
         BtnClose.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -7476,7 +7463,7 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel7.setForeground(new java.awt.Color(50, 50, 50));
         jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/file-edit-16x16.png"))); // NOI18N
-        jLabel7.setText("SIMKES UPDATE 24-04-2026");
+        jLabel7.setText("SIMKES UPDATE 26-04-2026");
         jLabel7.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         jLabel7.setIconTextGap(3);
         jLabel7.setName("jLabel7"); // NOI18N
@@ -7558,7 +7545,6 @@ public class frmUtama extends javax.swing.JFrame {
         jMenu1.setBorder(null);
         jMenu1.setForeground(new java.awt.Color(255, 255, 255));
         jMenu1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/85.png"))); // NOI18N
-        jMenu1.setMnemonic('A');
         jMenu1.setText("Program");
         jMenu1.setToolTipText("Alt+A");
         jMenu1.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
@@ -7622,7 +7608,6 @@ public class frmUtama extends javax.swing.JFrame {
         jMenu5.setBorder(null);
         jMenu5.setForeground(new java.awt.Color(255, 255, 255));
         jMenu5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/PatientMale.png"))); // NOI18N
-        jMenu5.setMnemonic('P');
         jMenu5.setText("Presensi Pegawai");
         jMenu5.setToolTipText("Alt+P");
         jMenu5.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
@@ -7722,7 +7707,6 @@ public class frmUtama extends javax.swing.JFrame {
         jMenu6.setBorder(null);
         jMenu6.setForeground(new java.awt.Color(255, 255, 255));
         jMenu6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Bar Chart.png"))); // NOI18N
-        jMenu6.setMnemonic('I');
         jMenu6.setText("Informasi");
         jMenu6.setToolTipText("Alt+I");
         jMenu6.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
@@ -8054,7 +8038,6 @@ public class frmUtama extends javax.swing.JFrame {
         jMenu7.setBorder(null);
         jMenu7.setForeground(new java.awt.Color(255, 255, 255));
         jMenu7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/My-Tickets24.png"))); // NOI18N
-        jMenu7.setMnemonic('N');
         jMenu7.setText("Anjungan & Antrian");
         jMenu7.setToolTipText("Alt+N");
         jMenu7.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
@@ -8316,7 +8299,6 @@ public class frmUtama extends javax.swing.JFrame {
         jMenu4.setBorder(null);
         jMenu4.setForeground(new java.awt.Color(255, 255, 255));
         jMenu4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/63.png"))); // NOI18N
-        jMenu4.setMnemonic('G');
         jMenu4.setText("Tentang Program");
         jMenu4.setToolTipText("Alt+G");
         jMenu4.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
