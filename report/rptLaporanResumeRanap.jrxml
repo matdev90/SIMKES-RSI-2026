@@ -6,7 +6,7 @@
 	<property name="ireport.y" value="0"/>
 	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
 	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="lokal"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="rsis"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
 	<property name="com.jaspersoft.studio.unit." value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
@@ -25,7 +25,6 @@
 	<parameter name="emailrs" class="java.lang.String"/>
 	<parameter name="logo" class="java.io.InputStream"/>
 	<parameter name="finger" class="java.lang.String"/>
-	<parameter name="ruang" class="java.lang.String"/>
 	<parameter name="norawat" class="java.lang.String"/>
 	<parameter name="tanggalkeluar" class="java.lang.String"/>
 	<parameter name="finger2" class="java.lang.String"/>
@@ -34,22 +33,77 @@
 	<parameter name="namadokter3" class="java.lang.String"/>
 	<parameter name="jamkeluar" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[select reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,resume_pasien_ranap.kd_dokter,dokter.nm_dokter,reg_periksa.kd_dokter as kodepengirim,pengirim.nm_dokter as pengirim,
-                    reg_periksa.tgl_registrasi,reg_periksa.jam_reg,resume_pasien_ranap.diagnosa_awal,resume_pasien_ranap.alasan,resume_pasien_ranap.keluhan_utama,resume_pasien_ranap.pemeriksaan_fisik,
-                    resume_pasien_ranap.jalannya_penyakit,resume_pasien_ranap.pemeriksaan_penunjang,resume_pasien_ranap.hasil_laborat,resume_pasien_ranap.tindakan_dan_operasi,resume_pasien_ranap.obat_di_rs,
-                    resume_pasien_ranap.diagnosa_utama,resume_pasien_ranap.kd_diagnosa_utama,resume_pasien_ranap.diagnosa_sekunder,resume_pasien_ranap.kd_diagnosa_sekunder,resume_pasien_ranap.diagnosa_sekunder2,
-                    resume_pasien_ranap.kd_diagnosa_sekunder2,resume_pasien_ranap.diagnosa_sekunder3,resume_pasien_ranap.kd_diagnosa_sekunder3,resume_pasien_ranap.diagnosa_sekunder4,
-                    resume_pasien_ranap.kd_diagnosa_sekunder4,resume_pasien_ranap.prosedur_utama,resume_pasien_ranap.kd_prosedur_utama,resume_pasien_ranap.prosedur_sekunder,resume_pasien_ranap.kd_prosedur_sekunder,
-                    resume_pasien_ranap.prosedur_sekunder2,resume_pasien_ranap.kd_prosedur_sekunder2,resume_pasien_ranap.prosedur_sekunder3,resume_pasien_ranap.kd_prosedur_sekunder3,resume_pasien_ranap.alergi,
-                    resume_pasien_ranap.diet,resume_pasien_ranap.lab_belum,resume_pasien_ranap.edukasi,resume_pasien_ranap.cara_keluar,resume_pasien_ranap.ket_keluar,resume_pasien_ranap.keadaan,
-                    resume_pasien_ranap.ket_keadaan,resume_pasien_ranap.dilanjutkan,resume_pasien_ranap.ket_dilanjutkan,resume_pasien_ranap.kontrol,resume_pasien_ranap.obat_pulang,reg_periksa.kd_pj,penjab.png_jawab,
-                    reg_periksa.umurdaftar,reg_periksa.sttsumur,pasien.pekerjaan,pasien.jk,pasien.tgl_lahir,concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) as alamat
-                   
-                    from resume_pasien_ranap inner join reg_periksa on resume_pasien_ranap.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis 
-                    inner join dokter on resume_pasien_ranap.kd_dokter=dokter.kd_dokter inner join dokter as pengirim on reg_periksa.kd_dokter=pengirim.kd_dokter 
-                    inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab 
-                    inner join penjab on penjab.kd_pj=reg_periksa.kd_pj
-where resume_pasien_ranap.no_rawat= $P{norawat}]]>
+		<![CDATA[SELECT DISTINCT
+            reg_periksa.no_rawat,
+            reg_periksa.no_rkm_medis,
+            pasien.nm_pasien,
+            resume_pasien_ranap.kd_dokter,
+            dokter.nm_dokter,
+            reg_periksa.kd_dokter AS kodepengirim,
+            pengirim.nm_dokter AS pengirim,
+            reg_periksa.tgl_registrasi,
+            reg_periksa.jam_reg,
+            resume_pasien_ranap.diagnosa_awal,
+            resume_pasien_ranap.alasan,
+            resume_pasien_ranap.keluhan_utama,
+            resume_pasien_ranap.pemeriksaan_fisik,
+            resume_pasien_ranap.jalannya_penyakit,
+            resume_pasien_ranap.pemeriksaan_penunjang,
+            resume_pasien_ranap.hasil_laborat,
+            resume_pasien_ranap.tindakan_dan_operasi,
+            resume_pasien_ranap.obat_di_rs,
+            resume_pasien_ranap.diagnosa_utama,
+            resume_pasien_ranap.kd_diagnosa_utama,
+            resume_pasien_ranap.diagnosa_sekunder,
+            resume_pasien_ranap.kd_diagnosa_sekunder,
+            resume_pasien_ranap.diagnosa_sekunder2,
+            resume_pasien_ranap.kd_diagnosa_sekunder2,
+            resume_pasien_ranap.diagnosa_sekunder3,
+            resume_pasien_ranap.kd_diagnosa_sekunder3,
+            resume_pasien_ranap.diagnosa_sekunder4,
+            resume_pasien_ranap.kd_diagnosa_sekunder4,
+            resume_pasien_ranap.prosedur_utama,
+            resume_pasien_ranap.kd_prosedur_utama,
+            resume_pasien_ranap.prosedur_sekunder,
+            resume_pasien_ranap.kd_prosedur_sekunder,
+            resume_pasien_ranap.prosedur_sekunder2,
+            resume_pasien_ranap.kd_prosedur_sekunder2,
+            resume_pasien_ranap.prosedur_sekunder3,
+            resume_pasien_ranap.kd_prosedur_sekunder3,
+            resume_pasien_ranap.alergi,
+            resume_pasien_ranap.diet,
+            resume_pasien_ranap.lab_belum,
+            resume_pasien_ranap.edukasi,
+            resume_pasien_ranap.cara_keluar,
+            resume_pasien_ranap.ket_keluar,
+            resume_pasien_ranap.keadaan,
+            resume_pasien_ranap.ket_keadaan,
+            resume_pasien_ranap.dilanjutkan,
+            resume_pasien_ranap.ket_dilanjutkan,
+            resume_pasien_ranap.kontrol,
+            resume_pasien_ranap.obat_pulang,
+            reg_periksa.kd_pj,
+            penjab.png_jawab,
+            reg_periksa.umurdaftar,
+            reg_periksa.sttsumur,
+            pasien.pekerjaan,
+            pasien.jk,
+            pasien.tgl_lahir,
+            CONCAT(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) AS alamat,
+            b.nm_bangsal AS nama_ruangan
+        FROM resume_pasien_ranap 
+        INNER JOIN reg_periksa ON resume_pasien_ranap.no_rawat = reg_periksa.no_rawat 
+        INNER JOIN pasien ON reg_periksa.no_rkm_medis = pasien.no_rkm_medis 
+        INNER JOIN dokter ON resume_pasien_ranap.kd_dokter = dokter.kd_dokter 
+        INNER JOIN dokter AS pengirim ON reg_periksa.kd_dokter = pengirim.kd_dokter 
+        INNER JOIN kelurahan ON pasien.kd_kel = kelurahan.kd_kel 
+        INNER JOIN kecamatan ON pasien.kd_kec = kecamatan.kd_kec 
+        INNER JOIN kabupaten ON pasien.kd_kab = kabupaten.kd_kab 
+        INNER JOIN penjab ON penjab.kd_pj = reg_periksa.kd_pj
+        LEFT JOIN kamar_inap ki ON reg_periksa.no_rawat = ki.no_rawat
+        LEFT JOIN kamar k ON ki.kd_kamar = k.kd_kamar
+        LEFT JOIN bangsal b ON k.kd_bangsal = b.kd_bangsal
+        WHERE resume_pasien_ranap.no_rawat = $P{norawat}]]>
 	</queryString>
 	<field name="no_rawat" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="no_rawat"/>
@@ -354,6 +408,7 @@ where resume_pasien_ranap.no_rawat= $P{norawat}]]>
 		<property name="com.jaspersoft.studio.field.name" value="alamat"/>
 		<property name="com.jaspersoft.studio.field.label" value="alamat"/>
 	</field>
+	<field name="nama_ruangan" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -529,7 +584,7 @@ where resume_pasien_ranap.no_rawat= $P{norawat}]]>
 					<font fontName="Tahoma" size="8" isBold="false" isItalic="false"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{ruang}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{nama_ruangan}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
 				<reportElement x="82" y="121" width="188" height="10" uuid="4c92438f-ef12-4fc7-b1d4-ed614616f408"/>

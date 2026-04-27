@@ -17392,6 +17392,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
                 CmbDetik.setEnabled(false);
             }
         }
+        tampil();
     }
     
     private void isNumber(){         

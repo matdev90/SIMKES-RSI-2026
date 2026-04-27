@@ -11,6 +11,7 @@
  */
 
 package simrskhanza;
+
 import bridging.BPJSCekDataIndukKecelakaan;
 import bridging.BPJSCekSuplesiJasaRaharja;
 import rekammedis.RMRiwayatPerawatan;
@@ -19827,6 +19828,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
                 }
             }
         } 
+        tampil();
    }
     
     private void updateHari(){

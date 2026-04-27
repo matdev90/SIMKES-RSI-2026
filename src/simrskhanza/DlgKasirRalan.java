@@ -11,6 +11,7 @@
  */
 
 package simrskhanza;
+
 import bridging.BPJSCekDataIndukKecelakaan;
 import bridging.BPJSCekSuplesiJasaRaharja;
 import rekammedis.RMRiwayatPerawatan;
@@ -16471,32 +16472,19 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
             namadokter="";
         }   
         
-        if(!namadokter.equals("")){
-            if(akses.getkode().equals("Admin Utama")){
-                CrPtg.setText("");
-                BtnSeek3.setEnabled(true);
-                CrPtg.setEditable(true);
-            }else{
+        if (akses.getkode().equals("Admin Utama")) {
+            CrPtg.setText("");
+            BtnSeek3.setEnabled(true);
+            CrPtg.setEditable(true);
+        } else {
+            if (!namadokter.equals("")) {
                 CrPtg.setText(namadokter);
-                BtnSeek3.setEnabled(akses.getakses_dokter_lain_rawat_jalan());
-                CrPtg.setEditable(akses.getakses_dokter_lain_rawat_jalan());
-            }                
-        }else{
-            if(akses.getakses_dokter_lain_rawat_jalan()==true){
+                BtnSeek3.setEnabled(true);
+                CrPtg.setEditable(true);
+            } else {
                 CrPtg.setText("");
                 BtnSeek3.setEnabled(true);
                 CrPtg.setEditable(true);
-            }else{
-                namadokter=Sequel.CariDokter(akses.getkode());
-                if(!namadokter.equals("")){
-                    CrPtg.setText(namadokter);
-                    BtnSeek3.setEnabled(false);
-                    CrPtg.setEditable(false);
-                }else{
-                    CrPtg.setText("");
-                    BtnSeek3.setEnabled(true);
-                    CrPtg.setEditable(true);
-                }
             }
         }
         
@@ -16514,7 +16502,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
             BtnSeek4.setEnabled(true);
             CrPoli.setEditable(true);
         }
-        
+        tampilkasir();        
     }
 
     private void otomatisRalan() {
