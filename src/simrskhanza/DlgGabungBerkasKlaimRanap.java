@@ -62,6 +62,7 @@ import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
+import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JRResultSetDataSource;
 import net.sf.jasperreports.engine.JasperFillManager;
@@ -1359,7 +1360,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 
         // Konfirmasi dari user
         int confirm = JOptionPane.showConfirmDialog(null,
-                "Proses ini akan memakan waktu mohon bersabar menunggu.\nLanjutkan?",
+                "Proses ini Akan Membutuhkan Waktu,Mohon Sabar Menunggu.\nLanjutkan?",
                 "Konfirmasi", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) {
             return;
@@ -1373,11 +1374,11 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
         JProgressBar progressBar = new JProgressBar(0, 100);
         progressBar.setIndeterminate(true);
         progressBar.setStringPainted(true);
-        progressBar.setString("Memproses data pasien...");
+        progressBar.setString("Memproses Data Pasien...");
 
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        panel.add(new JLabel("Mohon tunggu, sedang menggabungkan berkas..."), BorderLayout.NORTH);
+        panel.add(new JLabel("Mohon Menunggu, Sedang Menggabungkan Berkas..."), BorderLayout.NORTH);
         panel.add(progressBar, BorderLayout.CENTER);
 
         progressDialog.add(panel);
@@ -1601,29 +1602,69 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
     }
 
     private void generateSPRI(Map<String, Object> param, List<JasperPrint> jasperPrintList) throws Exception {
-    param.put("namars", akses.getnamars());
-    param.put("alamatrs", akses.getalamatrs());
-    param.put("kotars", akses.getkabupatenrs());
-    param.put("propinsirs", akses.getpropinsirs());
-    param.put("kontakrs", akses.getkontakrs());
-    param.put("logo", Sequel.cariGambar("select gambar.bpjs from gambar"));
-    param.put("parameter", lblNoRawat.getText());
-    param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs()
-            + "\nDitandatangani secara elektronik oleh " + nmdokter + "\nID " + kddokter + "\n" + tanggal);
+    try {
+        // Setup parameter report
+        param.put("namars", akses.getnamars());
+        param.put("alamatrs", akses.getalamatrs());
+        param.put("kotars", akses.getkabupatenrs());
+        param.put("propinsirs", akses.getpropinsirs());
+        param.put("kontakrs", akses.getkontakrs());
+        param.put("logo", Sequel.cariGambar("select gambar.bpjs from gambar"));
+        param.put("parameter", lblNoRawat.getText());
+        param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs()
+                + "\nDitandatangani secara elektronik oleh " + nmdokter + "\nID " + kddokter + "\n" + tanggal);
 
-    // 1. DECLARE PreparedStatement SAJA dulu
-    try (PreparedStatement psSPRI = koneksi.prepareStatement(
-            "select bridging_surat_pri_bpjs.no_rawat, bridging_surat_pri_bpjs.no_kartu, reg_periksa.no_rkm_medis, pasien.nm_pasien, pasien.tgl_lahir, pasien.jk, bridging_surat_pri_bpjs.diagnosa, bridging_surat_pri_bpjs.tgl_surat, bridging_surat_pri_bpjs.no_surat, bridging_surat_pri_bpjs.tgl_rencana, bridging_surat_pri_bpjs.kd_dokter_bpjs, bridging_surat_pri_bpjs.nm_dokter_bpjs, bridging_surat_pri_bpjs.kd_poli_bpjs, bridging_surat_pri_bpjs.nm_poli_bpjs from reg_periksa inner join bridging_surat_pri_bpjs on bridging_surat_pri_bpjs.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where bridging_surat_pri_bpjs.no_rawat=?")) {
+        String reportPath = "./report/rptBridgingSuratPRI2.jasper";
         
-        // 2. SET PARAMETER DULU
-        psSPRI.setString(1, lblNoRawat.getText());
-        
-        // 3. BARU EKSEKUSI & PROSES RESULTSET
-        try (ResultSet rsSPRI = psSPRI.executeQuery()) {
-            if (rsSPRI.next()) {
-                jasperPrintList.add(JasperFillManager.fillReport("./report/rptBridgingSuratPRI2.jasper", param, new JRResultSetDataSource(rsSPRI)));
+        // Cek apakah file.jasper ada
+        File reportFile = new File(reportPath);
+        if (!reportFile.exists()) {
+            System.err.println("File report tidak ditemukan: " + reportFile.getAbsolutePath());
+            return;
+        }
+
+        try (PreparedStatement psSPRI = koneksi.prepareStatement(
+                "select bridging_surat_pri_bpjs.no_rawat, bridging_surat_pri_bpjs.no_kartu, " +
+                "reg_periksa.no_rkm_medis, pasien.nm_pasien, pasien.tgl_lahir, pasien.jk, " +
+                "bridging_surat_pri_bpjs.diagnosa, bridging_surat_pri_bpjs.tgl_surat, " +
+                "bridging_surat_pri_bpjs.no_surat, bridging_surat_pri_bpjs.tgl_rencana, " +
+                "bridging_surat_pri_bpjs.kd_dokter_bpjs, bridging_surat_pri_bpjs.nm_dokter_bpjs, " +
+                "bridging_surat_pri_bpjs.kd_poli_bpjs, bridging_surat_pri_bpjs.nm_poli_bpjs " +
+                "from reg_periksa " +
+                "inner join bridging_surat_pri_bpjs on bridging_surat_pri_bpjs.no_rawat=reg_periksa.no_rawat " +
+                "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
+                "where bridging_surat_pri_bpjs.no_rawat=?")) {
+            
+            psSPRI.setString(1, lblNoRawat.getText());
+            
+            try (ResultSet rsSPRI = psSPRI.executeQuery()) {
+                // ✅ JANGAN panggil rsSPRI.next() di sini!
+                // Biarkan JRResultSetDataSource yang handle iterasi
+                JRDataSource dataSource = new JRResultSetDataSource(rsSPRI);
+                
+                JasperPrint jasperPrint = JasperFillManager.fillReport(
+                        reportPath, 
+                        param, 
+                        dataSource
+                );
+                
+                // Opsional: cek apakah data kosong
+                if (jasperPrint.getPages().isEmpty()) {
+                    System.out.println("Report ter-generate tapi tidak ada halaman (data kosong)");
+                }
+                
+                jasperPrintList.add(jasperPrint);
             }
         }
+        
+    } catch (JRException e) {
+        System.err.println("JasperReports Error: " + e.getMessage());
+        e.printStackTrace();
+        throw e;
+    } catch (SQLException e) {
+        System.err.println("Database Error: " + e.getMessage());
+        e.printStackTrace();
+        throw e;
     }
 }
 
@@ -2073,23 +2114,55 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 }
         
     private void generateAwalMedisIGD(Map<String, Object> param, List<JasperPrint> jasperPrintList) throws Exception {
-        param.put("namars", akses.getnamars());
-        param.put("alamatrs", akses.getalamatrs());
-        param.put("kotars", akses.getkabupatenrs());
-        param.put("propinsirs", akses.getpropinsirs());
-        param.put("kontakrs", akses.getkontakrs());
-        param.put("emailrs", akses.getemailrs());
-        param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
-        param.put("norawat", lblNoRawat.getText());
+    param.put("namars", akses.getnamars());
+    param.put("alamatrs", akses.getalamatrs());
+    param.put("kotars", akses.getkabupatenrs());
+    param.put("propinsirs", akses.getpropinsirs());
+    param.put("kontakrs", akses.getkontakrs());
+    param.put("emailrs", akses.getemailrs());
+    param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
+    param.put("norawat", lblNoRawat.getText());
 
-        try {
-            param.put("lokalis", getClass().getResource("/picture/semua.png").openStream());
-        } catch (Exception e) {
-            // Ignore
-        }
-
-        jasperPrintList.add(JasperFillManager.fillReport("./report/rptCetakPenilaianAwalMedisIGD.jasper", param, koneksi));
+    try {
+        param.put("lokalis", getClass().getResource("/picture/semua.png").openStream());
+    } catch (Exception e) {
+        // Ignore jika gambar tidak ditemukan
     }
+
+    // ✅ Query dengan WHERE parameterized
+    String query = "select reg_periksa.no_rawat,pasien.no_rkm_medis,pasien.nm_pasien," +
+                   "if(pasien.jk='L','Laki-Laki','Perempuan') as jk,pasien.tgl_lahir," +
+                   "penilaian_medis_igd.tanggal,penilaian_medis_igd.kd_dokter," +
+                   "COALESCE(penilaian_medis_igd.anamnesis,'') as anamnesis," +
+                   "COALESCE(penilaian_medis_igd.hubungan,'') as hubungan," +
+                   "penilaian_medis_igd.keluhan_utama,penilaian_medis_igd.rps," +
+                   "penilaian_medis_igd.rpk,penilaian_medis_igd.rpd,penilaian_medis_igd.rpo," +
+                   "penilaian_medis_igd.alergi,penilaian_medis_igd.keadaan," +
+                   "penilaian_medis_igd.gcs,penilaian_medis_igd.kesadaran," +
+                   "penilaian_medis_igd.td,penilaian_medis_igd.nadi,penilaian_medis_igd.rr," +
+                   "penilaian_medis_igd.suhu,penilaian_medis_igd.spo,penilaian_medis_igd.bb," +
+                   "penilaian_medis_igd.tb,penilaian_medis_igd.kepala,penilaian_medis_igd.mata," +
+                   "penilaian_medis_igd.gigi,penilaian_medis_igd.leher,penilaian_medis_igd.thoraks," +
+                   "penilaian_medis_igd.abdomen,penilaian_medis_igd.ekstremitas," +
+                   "penilaian_medis_igd.genital,penilaian_medis_igd.ket_fisik," +
+                   "penilaian_medis_igd.ket_lokalis,penilaian_medis_igd.ekg," +
+                   "penilaian_medis_igd.rad,penilaian_medis_igd.lab," +
+                   "penilaian_medis_igd.diagnosis,penilaian_medis_igd.tata,dokter.nm_dokter " +
+                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
+                   "inner join penilaian_medis_igd on reg_periksa.no_rawat=penilaian_medis_igd.no_rawat " +
+                   "inner join dokter on penilaian_medis_igd.kd_dokter=dokter.kd_dokter " +
+                   "where penilaian_medis_igd.no_rawat=?";
+
+    // ✅ Eksekusi query dengan filter, lalu bungkus ke JRResultSetDataSource
+    try (PreparedStatement ps = koneksi.prepareStatement(query)) {
+        ps.setString(1, lblNoRawat.getText());
+        jasperPrintList.add(JasperFillManager.fillReport(
+            "./report/rptCetakPenilaianAwalMedisIGD.jasper", 
+            param, 
+            new JRResultSetDataSource(ps.executeQuery())  // ✅ Data sudah difilter!
+        ));
+    }
+}
 
     private void generateKonsultasiMedik(Map<String, Object> param, List<JasperPrint> jasperPrintList) throws Exception {
         param.put("namars", akses.getnamars());
@@ -3764,92 +3837,104 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 }
 
     private void combinePDFOptimized() {
+    try {
         String safeSep = sanitizeFilename(sep);
+        if (safeSep.isEmpty()) {
+            throw new IllegalArgumentException("No SEP tidak valid!");
+        }
 
-        // Parsing tanggal format SIMRS Khanza: DD-MM-YYYY HH:mm:ss
+        // Parse tanggal: DD-MM-YYYY HH:mm:ss
         String tglKeluar = tbRanap.getValueAt(tbRanap.getSelectedRow(), 9).toString();
-        String tahun, monthName, tanggal;
+        String[] parts = tglKeluar.split(" ")[0].split("-");
+        
+        if (parts.length != 3) {
+            throw new IllegalArgumentException("Format tanggal tidak dikenali: " + tglKeluar);
+        }
+        
+        int tanggal = Integer.parseInt(parts[0]);
+        int monthValue = Integer.parseInt(parts[1]);
+        int tahun = Integer.parseInt(parts[2]);
+        
+        if (monthValue < 1 || monthValue > 12) {
+            throw new IllegalArgumentException("Bulan tidak valid: " + monthValue);
+        }
+        
+        // ✅ Get nama bulan dalam Bahasa Indonesia
+        String monthName = getNamaBulanIndonesia(monthValue);
+        
+        // ✅ Build path: BERKAS KLAIM/RANAP/TAHUN/NAMA_BULAN/TANGGAL
+        String baseDir = System.getProperty("user.dir", ".");
+        File folderTujuan = new File(baseDir, 
+            "BERKAS KLAIM/RANAP/" + String.format("%02d", tanggal) + "/" + monthName + "/" + tahun );
+        
+        if (!folderTujuan.exists() && !folderTujuan.mkdirs()) {
+            throw new IOException("Gagal Membuat Folder: " + folderTujuan.getAbsolutePath());
+        }
 
-        try {
-            if (tglKeluar.contains("-")) {
-                String[] parts = tglKeluar.split(" ")[0].split("-");
-                if (parts.length == 3) {
-                    tanggal = parts[0];
-                    int monthValue = Integer.parseInt(parts[1]);
-                    if (monthValue < 1 || monthValue > 12) {
-                        throw new IllegalArgumentException();
-                    }
-                    monthName = String.format("%02d", monthValue);
-                    tahun = parts[2];
+        // Prepare file sources
+        String grouping = Paths.get(baseDir, "grouping-" + safeSep + ".pdf").toString();
+        String resume = Paths.get(baseDir, "resume-" + safeSep + ".pdf").toString();
+        String berkas = Paths.get(baseDir, "berkas-" + safeSep + ".pdf").toString();
+        String billing = Paths.get(baseDir, "billing-" + safeSep + ".pdf").toString();
+
+        String mergedFilePath = Paths.get(folderTujuan.getAbsolutePath(), safeSep + ".pdf").toString();
+
+        // Merge PDF
+        PDFMergerUtility pdfMerger = new PDFMergerUtility();
+        boolean hasSource = false;
+        List<String> validSources = new ArrayList<>();
+
+        String[] sources = {grouping, resume, berkas, billing};
+        String[] labels = {"Grouping", "Resume", "Berkas Digital", "Billing"};
+
+        for (int i = 0; i < sources.length; i++) {
+            if (fileExists(sources[i])) {
+                File file = new File(sources[i]);
+                if (file.length() > 0) {
+                    pdfMerger.addSource(file);
+                    validSources.add(labels[i]);
+                    hasSource = true;
+                    System.out.println("✓ Ditambahkan: " + labels[i]);
                 } else {
-                    throw new IllegalArgumentException("Format tanggal tidak dikenali: " + tglKeluar);
+                    System.err.println("⚠️ File kosong, dilewati: " + labels[i]);
                 }
             } else {
-                throw new IllegalArgumentException("Format tanggal tidak dikenali: " + tglKeluar);
+                System.err.println("⚠️ File tidak ditemukan: " + labels[i]);
             }
-        } catch (Exception e) {
-            System.err.println("❌ Gagal parse tanggal: " + tglKeluar + " - " + e.getMessage());
-            throw new RuntimeException("Gagal memproses tanggal keluar pasien", e);
         }
 
-        try {
-            String baseDir = System.getProperty("user.dir");
-            String grouping = Paths.get(baseDir, "grouping-" + safeSep + ".pdf").toString();
-            String resume = Paths.get(baseDir, "resume-" + safeSep + ".pdf").toString();
-            String berkas = Paths.get(baseDir, "berkas-" + safeSep + ".pdf").toString();
-            String billing = Paths.get(baseDir, "billing-" + safeSep + ".pdf").toString();
-
-            File folderTujuan = new File(baseDir, "BERKAS KLAIM/RANAP/" + tanggal + "/" + monthName + "/" + tahun);
-            if (!folderTujuan.exists() && !folderTujuan.mkdirs()) {
-                throw new IOException("Gagal membuat folder: " + folderTujuan.getAbsolutePath());
-            }
-
-            String mergedFilePath = Paths.get(folderTujuan.getAbsolutePath(), safeSep + ".pdf").toString();
-
-            PDFMergerUtility pdfMerger = new PDFMergerUtility();
-            boolean hasSource = false;
-            List<String> validSources = new ArrayList<>();
-
-            String[] sources = {grouping, resume, berkas, billing};
-            String[] labels = {"Grouping", "Resume", "Berkas Digital", "Billing"};
-
-            for (int i = 0; i < sources.length; i++) {
-                if (fileExists(sources[i])) {
-                    File file = new File(sources[i]);
-                    if (file.length() > 0) {
-                        pdfMerger.addSource(file);
-                        validSources.add(labels[i]);
-                        hasSource = true;
-                        System.out.println("✓ Ditambahkan: " + labels[i]);
-                    } else {
-                        System.err.println("⚠️ File kosong, dilewati: " + labels[i]);
-                    }
-                } else {
-                    System.err.println("⚠️ File tidak ditemukan: " + labels[i]);
-                }
-            }
-
-            if (!hasSource) {
-                throw new IllegalStateException("Tidak ada file PDF valid yang bisa digabungkan!");
-            }
-
-            System.out.println("📦 Merging " + validSources.size() + " file: " + String.join(", ", validSources));
-
-            pdfMerger.setDestinationFileName(mergedFilePath);
-            pdfMerger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly());
-
-            System.out.println("✅ PDF berhasil digabung: " + mergedFilePath);
-
-            // Hapus file sementara
-            for (String src : sources) {
-                deleteFile(src);
-            }
-
-        } catch (IOException e) {
-            System.err.println("❌ Error merging PDF: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Gagal menggabungkan PDF: " + e.getMessage(), e);
+        if (!hasSource) {
+            throw new IllegalStateException("Tidak ada file PDF valid yang bisa digabungkan!");
         }
+
+        pdfMerger.setDestinationFileName(mergedFilePath);
+        pdfMerger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly());
+
+        System.out.println("✅ PDF Berhasil Digabung: " + mergedFilePath);
+
+        // Cleanup source files
+        for (String src : sources) {
+            deleteFile(src);
+        }
+
+    } catch (Exception e) {
+        System.err.println("❌ Error: " + e.getMessage());
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(null, 
+            "Gagal Membuat Berkas Klaim:\n" + e.getMessage(), 
+            "Error", JOptionPane.ERROR_MESSAGE);
     }
+}
 
+private String getNamaBulanIndonesia(int monthValue) {
+    String[] bulanIndonesia = {
+        "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    };
+    return (monthValue >= 1 && monthValue <= 12) ? bulanIndonesia[monthValue] : "Unknown";
+}
+private String sanitizeFilename(String filename) {
+    if (filename == null) return "";
+    return filename.replaceAll("[^a-zA-Z0-9._\\-]", "_").trim();
+}
 }

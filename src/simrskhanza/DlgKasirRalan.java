@@ -16494,32 +16494,23 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
             namadokter="";
         }   
         
-        if(!namadokter.equals("")){
-            if(akses.getkode().equals("Admin Utama")){
-                CrPtg.setText("");
-                BtnSeek3.setEnabled(true);
-                CrPtg.setEditable(true);
-            }else{
+        if (akses.getkode().equals("Admin Utama")) {
+            CrPtg.setText("");
+            BtnSeek3.setEnabled(true);
+            CrPtg.setEditable(true);
+        } else {
+            // Hanya mengikuti settingan DOKTERAKTIFKASIRRALAN, tidak auto-fill berdasarkan user login
+            if (!namadokter.equals("")) {
                 CrPtg.setText(namadokter);
-                BtnSeek3.setEnabled(akses.getakses_dokter_lain_rawat_jalan());
-                CrPtg.setEditable(akses.getakses_dokter_lain_rawat_jalan());
-            }                
-        }else{
-            if(akses.getakses_dokter_lain_rawat_jalan()==true){
+                // Catatan: Ubah true/false di bawah sesuai kebijakan RS
+                // true = dokter tetap bisa klik tombol cari & edit field
+                // false = field terkunci & hanya menampilkan nama dari settingan
+                BtnSeek3.setEnabled(true);
+                CrPtg.setEditable(true);
+            } else {
                 CrPtg.setText("");
                 BtnSeek3.setEnabled(true);
                 CrPtg.setEditable(true);
-            }else{
-                namadokter=Sequel.CariDokter(akses.getkode());
-                if(!namadokter.equals("")){
-                    CrPtg.setText(namadokter);
-                    BtnSeek3.setEnabled(false);
-                    CrPtg.setEditable(false);
-                }else{
-                    CrPtg.setText("");
-                    BtnSeek3.setEnabled(true);
-                    CrPtg.setEditable(true);
-                }
             }
         }
         
