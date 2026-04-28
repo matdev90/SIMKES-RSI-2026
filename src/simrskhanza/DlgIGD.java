@@ -12536,93 +12536,77 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     private javax.swing.JMenu MnRMSkrining,MnEdukasi,MnRMSkriningRisikoKanker,MnRMSkriningKesehatanGigiMulut,MnSuratPersetujuan,MnSkriningInstrumen,MnSkriningParu;
     
     private void tampil() {
-        if(ceksukses==false){
-            ceksukses=true;
-            Valid.tabelKosong(tabMode);  
-            new SwingWorker<Void, Object[]>() {
-                @Override
-                protected Void doInBackground() {
-                    try{  
-                        ps=koneksi.prepareStatement("select reg_periksa.no_reg,reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.jam_reg,"+
-                               "reg_periksa.kd_dokter,dokter.nm_dokter,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,poliklinik.nm_poli,"+
-                               "reg_periksa.p_jawab,reg_periksa.almt_pj,reg_periksa.hubunganpj,reg_periksa.biaya_reg,reg_periksa.stts_daftar,penjab.png_jawab,reg_periksa.stts,reg_periksa.kd_pj,reg_periksa.status_bayar,bs.no_sep "+
-                               "from reg_periksa inner join dokter inner join pasien inner join poliklinik inner join penjab "+
-                               "on reg_periksa.kd_dokter=dokter.kd_dokter and reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                               "and reg_periksa.kd_pj=penjab.kd_pj and reg_periksa.kd_poli=poliklinik.kd_poli "+
-                                "left join bridging_sep bs on bs.no_sep = ( " +
-                                "select max(no_sep) " +
-                                "from bridging_sep " +
-                                "where no_rawat = reg_periksa.no_rawat " +
-                                "and jnspelayanan = '2' " +
-                                ") " +                                
-                               "where poliklinik.kd_poli='IGDK' and reg_periksa.tgl_registrasi between ? and ? "+
-                               (TCari.getText().trim().equals("")?"":"and (reg_periksa.no_reg like ? or reg_periksa.no_rawat like ? or reg_periksa.tgl_registrasi like ? or "+
-                               "reg_periksa.kd_dokter like ? or dokter.nm_dokter like ? or reg_periksa.no_rkm_medis like ? or "+
-                               "reg_periksa.stts_daftar like ? or pasien.nm_pasien like ? or poliklinik.nm_poli like ? or "+
-                               "reg_periksa.p_jawab like ? or reg_periksa.almt_pj like ? or reg_periksa.hubunganpj like ? or "+
-                               "penjab.png_jawab like ?) ")+terbitsep+" order by reg_periksa.no_rawat "); 
-                        try {
-                            ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
-                            ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
-                            if(!TCari.getText().trim().equals("")){
-                                ps.setString(3,"%"+TCari.getText().trim()+"%");
-                                ps.setString(4,"%"+TCari.getText().trim()+"%");
-                                ps.setString(5,"%"+TCari.getText().trim()+"%");
-                                ps.setString(6,"%"+TCari.getText().trim()+"%");
-                                ps.setString(7,"%"+TCari.getText().trim()+"%");
-                                ps.setString(8,"%"+TCari.getText().trim()+"%");
-                                ps.setString(9,"%"+TCari.getText().trim()+"%");
-                                ps.setString(10,"%"+TCari.getText().trim()+"%");
-                                ps.setString(11,"%"+TCari.getText().trim()+"%");
-                                ps.setString(12,"%"+TCari.getText().trim()+"%");
-                                ps.setString(13,"%"+TCari.getText().trim()+"%");
-                                ps.setString(14,"%"+TCari.getText().trim()+"%");
-                                ps.setString(15,"%"+TCari.getText().trim()+"%");
-                            }
-                            rs=ps.executeQuery();
-                            i=0;
-                            while(rs.next()){
-                                i++;
-                                publish(new Object[]{
-                                    false,rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),
-                                    rs.getString(5),rs.getString(6),rs.getString(7),rs.getString(8),rs.getString(9),
-                                    rs.getString(10),rs.getString(11),rs.getString(12),rs.getString(13),rs.getString(14),
-                                    Valid.SetAngka(rs.getDouble(15)),rs.getString(16),rs.getString(17),rs.getString(18),
-                                    rs.getString("kd_pj"),rs.getString("status_bayar"),rs.getString("no_sep")
-                                });
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Notif : "+e);
-                        } finally{
-                            if(rs!=null){
-                                rs.close();
-                            }
-                            if(ps!=null){
-                                ps.close();
-                            }
-                        }                   
-                    }catch(Exception e){
-                        System.out.println("Notifikasi : "+e);
-                    } 
-                    return null;
-                }
-                
-                @Override
-                protected void process(List<Object[]> data) {
-                    for (Object[] row : data) {
-                        tabMode.addRow(row);
+    if(tabMode == null) return; // Guard NPE
+    if(ceksukses == false){
+        ceksukses = true;
+        Valid.tabelKosong(tabMode);
+        
+        new SwingWorker<Void, Object[]>() {
+            @Override
+            protected Void doInBackground() {
+                // ✅ Gunakan variabel LOKAL, bukan global
+                PreparedStatement psLocal = null;
+                ResultSet rsLocal = null;
+                try{  
+                    psLocal = koneksi.prepareStatement(
+                        "select reg_periksa.no_reg,reg_periksa.no_rawat,reg_periksa.tgl_registrasi,reg_periksa.jam_reg,"+
+                        "reg_periksa.kd_dokter,dokter.nm_dokter,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.jk,concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,poliklinik.nm_poli,"+
+                        "reg_periksa.p_jawab,reg_periksa.almt_pj,reg_periksa.hubunganpj,reg_periksa.biaya_reg,reg_periksa.stts_daftar,penjab.png_jawab,reg_periksa.stts,reg_periksa.kd_pj,reg_periksa.status_bayar,bs.no_sep "+
+                        "from reg_periksa inner join dokter inner join pasien inner join poliklinik inner join penjab "+
+                        "on reg_periksa.kd_dokter=dokter.kd_dokter and reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                        "and reg_periksa.kd_pj=penjab.kd_pj and reg_periksa.kd_poli=poliklinik.kd_poli "+
+                        "left join bridging_sep bs on bs.no_sep = (select max(no_sep) from bridging_sep where no_rawat = reg_periksa.no_rawat and jnspelayanan = '2') "+                                
+                        "where poliklinik.kd_poli='IGDK' and reg_periksa.tgl_registrasi between ? and ? "+
+                        (TCari.getText().trim().equals("")?"":"and (reg_periksa.no_reg like ? or reg_periksa.no_rawat like ? or reg_periksa.tgl_registrasi like ? or "+
+                        "reg_periksa.kd_dokter like ? or dokter.nm_dokter like ? or reg_periksa.no_rkm_medis like ? or "+
+                        "reg_periksa.stts_daftar like ? or pasien.nm_pasien like ? or poliklinik.nm_poli like ? or "+
+                        "reg_periksa.p_jawab like ? or reg_periksa.almt_pj like ? or reg_periksa.hubunganpj like ? or "+
+                        "penjab.png_jawab like ?) ")+terbitsep+" order by reg_periksa.no_rawat"
+                    ); 
+                    
+                    psLocal.setString(1, Valid.SetTgl(DTPCari1.getSelectedItem()+""));
+                    psLocal.setString(2, Valid.SetTgl(DTPCari2.getSelectedItem()+""));
+                    if(!TCari.getText().trim().equals("")){
+                        for(int x=3; x<=15; x++) psLocal.setString(x, "%"+TCari.getText().trim()+"%");
                     }
+                    
+                    rsLocal = psLocal.executeQuery();
+                    i = 0;
+                    while(rsLocal.next()){
+                        i++;
+                        publish(new Object[]{
+                            false, rsLocal.getString(1), rsLocal.getString(2), rsLocal.getString(3), rsLocal.getString(4),
+                            rsLocal.getString(5), rsLocal.getString(6), rsLocal.getString(7), rsLocal.getString(8), rsLocal.getString(9),
+                            rsLocal.getString(10), rsLocal.getString(11), rsLocal.getString(12), rsLocal.getString(13), rsLocal.getString(14),
+                            Valid.SetAngka(rsLocal.getDouble(15)), rsLocal.getString(16), rsLocal.getString(17), rsLocal.getString(18),
+                            rsLocal.getString(19), rsLocal.getString(20), rsLocal.getString(21)
+                        });
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif Query IGD : "+e);
+                } finally {
+                    // ✅ Tutup resource lokal dengan aman
+                    try { if(rsLocal != null) rsLocal.close(); } catch(Exception ex){}
+                    try { if(psLocal != null) psLocal.close(); } catch(Exception ex){}
+                }                   
+                return null;
+            }
+            
+            @Override
+            protected void process(List<Object[]> data) {
+                if(data != null) {
+                    for (Object[] row : data) tabMode.addRow(row);
                 }
+            }
 
-                @Override
-                protected void done() {
-                    LCount.setText(""+i);
-                    ceksukses = false;
-                }
-            }.execute(); 
-        }
+            @Override
+            protected void done() {
+                LCount.setText(""+i);
+                ceksukses = false;
+            }
+        }.execute(); 
     }
-
+}
     public void emptTeks() {
         TNoReg.setText("");
         TNoRw.setText("");

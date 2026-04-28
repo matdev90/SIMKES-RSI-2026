@@ -68,10 +68,10 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
-import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import kepegawaian.DlgCariDokter;
@@ -7743,45 +7743,47 @@ private void MnBelumActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
         }
 }//GEN-LAST:event_MnBelumActionPerformed
 
-private void MnDataRalanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnDataRalanActionPerformed
-        if(tabModekasir.getRowCount()==0){
-            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
-            TCari.requestFocus();
-        }else{
-            if(tbKasirRalan.getSelectedRow()!= -1){
-                if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",TNoRw.getText())>0){
-                    JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
-                }else {
-                    if (formrawatjalan == null || !formrawatjalan.isDisplayable()) {
-                        formrawatjalan=new DlgRawatJalan(null,false);
-                        formrawatjalan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-                        formrawatjalan.addWindowListener(new WindowAdapter() {
-                            @Override
-                            public void windowClosed(WindowEvent e) {
-                                formrawatjalan=null;
-                            }
-                        });
-
-                        formrawatjalan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                        formrawatjalan.setLocationRelativeTo(internalFrame1);
-                    }
-                    if (formrawatjalan == null) return;
-                    if (!formrawatjalan.isVisible()) {
-                        formrawatjalan.emptTeks();
-                        formrawatjalan.SetPoli(tbKasirRalan.getValueAt(tbKasirRalan.getSelectedRow(),18).toString());
-                        formrawatjalan.SetPj(tbKasirRalan.getValueAt(tbKasirRalan.getSelectedRow(),17).toString());
-                        formrawatjalan.setNoRm(TNoRw.getText(),DTPCari1.getDate(),DTPCari2.getDate()); 
-                        formrawatjalan.isCek(); 
-                    }  
-                    if (formrawatjalan.isVisible()) {
-                        formrawatjalan.toFront();
-                        return;
-                    }    
-                    formrawatjalan.setVisible(true);
-                } 
-            }                               
-        }
-}//GEN-LAST:event_MnDataRalanActionPerformed
+private void MnDataRalanActionPerformed(java.awt.event.ActionEvent evt) {
+    if(tabModekasir.getRowCount()==0){
+        JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+        TCari.requestFocus();
+    } else if(tbKasirRalan.getSelectedRow() != -1){
+        if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",TNoRw.getText())>0){
+            JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
+        } else {
+            if (formrawatjalan == null || !formrawatjalan.isDisplayable()) {
+                // ✅ UBAH false → true (modal)
+                formrawatjalan = new DlgRawatJalan(null, true); 
+                formrawatjalan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                // ❌ HAPUS WindowAdapter yang set null
+                formrawatjalan.setSize(internalFrame1.getWidth()-20, internalFrame1.getHeight()-20);
+                formrawatjalan.setLocationRelativeTo(internalFrame1);
+            }
+            if (formrawatjalan == null) return;
+            
+            if (!formrawatjalan.isVisible()) {
+                formrawatjalan.emptTeks();
+                formrawatjalan.SetPoli(tbKasirRalan.getValueAt(tbKasirRalan.getSelectedRow(),18).toString());
+                formrawatjalan.SetPj(tbKasirRalan.getValueAt(tbKasirRalan.getSelectedRow(),17).toString());
+                formrawatjalan.setNoRm(TNoRw.getText(), DTPCari1.getDate(), DTPCari2.getDate()); 
+                formrawatjalan.isCek(); 
+            }  
+            if (formrawatjalan.isVisible()) {
+                formrawatjalan.toFront();
+                return;
+            }    
+            
+            // ⏸️ BLOCKING: Eksekusi lanjut hanya setelah form ditutup
+            formrawatjalan.setVisible(true); 
+            
+            // ✅ CEK FLAG SETELAH FORM DITUTUP
+            if(formrawatjalan.isStatusUpdated()){
+                ceksukses = false;
+                tampilkasir();
+            }
+        } 
+    }                               
+}
 
 private void TotalObatKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TotalObatKeyPressed
         Valid.pindah(evt,BtnCloseIn,BtnSimpan);
@@ -9306,50 +9308,53 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         }
     }//GEN-LAST:event_MnDataPemberianObat1ActionPerformed
 
-    private void MnDataRalan1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnDataRalan1ActionPerformed
-        if(tabModekasir2.getRowCount()==0){
-            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
-            TCari.requestFocus();
-        }else{
-            if(tbKasirRalan2.getSelectedRow()!= -1){
-                if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),10).toString())>0){
-                    JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
-                }else{      
-                    if (formrawatjalan == null || !formrawatjalan.isDisplayable()) {
-                        formrawatjalan=new DlgRawatJalan(null,false);
-                        formrawatjalan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-                        formrawatjalan.addWindowListener(new WindowAdapter() {
-                            @Override
-                            public void windowClosed(WindowEvent e) {
-                                formrawatjalan=null;
-                            }
-                        });
-
-                        formrawatjalan.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                        formrawatjalan.setLocationRelativeTo(internalFrame1);
-                    }
-                    if (formrawatjalan == null) return;
-                    if (!formrawatjalan.isVisible()) {
-                        formrawatjalan.emptTeks();
-                        formrawatjalan.SetPoli(tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),13).toString());
-                        formrawatjalan.SetPj(tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),14).toString());
-                        formrawatjalan.setNoRm(
-                            tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),10).toString(),
-                            DTPCari1.getDate(),DTPCari2.getDate(),
-                            tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),0).toString(),
-                            tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),1).toString()
-                        ); 
-                        formrawatjalan.isCek();  
-                    }  
-                    if (formrawatjalan.isVisible()) {
-                        formrawatjalan.toFront();
-                        return;
-                    }    
-                    formrawatjalan.setVisible(true);
-                } 
-            }                               
-        }
-    }//GEN-LAST:event_MnDataRalan1ActionPerformed
+    private void MnDataRalan1ActionPerformed(java.awt.event.ActionEvent evt) {
+    if(tabModekasir2.getRowCount()==0){
+        JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+        TCari.requestFocus();
+    } else if(tbKasirRalan2.getSelectedRow() != -1){
+        if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),10).toString())>0){
+            JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
+        } else {      
+            if (formrawatjalan == null || !formrawatjalan.isDisplayable()) {
+                // ✅ WAJIB true (modal) agar kode di bawahnya menunggu form ditutup
+                formrawatjalan = new DlgRawatJalan(null, true); 
+                formrawatjalan.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+                // ❌ HAPUS WindowAdapter lama yang set null
+                formrawatjalan.setSize(internalFrame1.getWidth()-20, internalFrame1.getHeight()-20);
+                formrawatjalan.setLocationRelativeTo(internalFrame1);
+            }
+            if (formrawatjalan == null) return;
+            
+            if (!formrawatjalan.isVisible()) {
+                formrawatjalan.emptTeks();
+                formrawatjalan.SetPoli(tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),13).toString());
+                formrawatjalan.SetPj(tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),14).toString());
+                formrawatjalan.setNoRm(
+                    tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),10).toString(),
+                    DTPCari1.getDate(), DTPCari2.getDate(),
+                    tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),0).toString(),
+                    tbKasirRalan2.getValueAt(tbKasirRalan2.getSelectedRow(),1).toString()
+                ); 
+                formrawatjalan.isCek();  
+            }  
+            if (formrawatjalan.isVisible()) {
+                formrawatjalan.toFront();
+                return;
+            }    
+            
+            // ⏸️ BLOCKING: Eksekusi lanjut hanya setelah DlgRawatJalan ditutup
+            formrawatjalan.setVisible(true); 
+            
+            // ✅ CEK FLAG SETELAH FORM DITUTUP
+            if(formrawatjalan.isStatusUpdated()){
+                ceksukses = false;      // Paksa query jalan ulang
+                tampilkasir();          // Refresh data + apply warna
+            }
+            formrawatjalan = null; // Bersihkan instance setelah selesai
+        } 
+    }                               
+}
 
     private void MnHapusRujukanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnHapusRujukanActionPerformed
         if(tabModekasir2.getRowCount()==0){
@@ -16077,7 +16082,24 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
 
                 @Override
                 protected void done() {
-                    LCount.setText(""+i);
+                    LCount.setText("" + i);
+
+                    // ✅ Apply renderer LANGSUNG (done() sudah di EDT)
+                    try {
+                        if (koneksiDB.AKTIFKANWARNARALAN().equals("yes")) {
+                            tbKasirRalan.setDefaultRenderer(Object.class, new WarnaTableKasirRalan());
+                        } else {
+                            tbKasirRalan.setDefaultRenderer(Object.class, new WarnaTable());
+                        }
+                    } catch (Exception ex) {
+                        tbKasirRalan.setDefaultRenderer(Object.class, new WarnaTableKasirRalan());
+                    }
+
+                    // ✅ Force repaint & revalidate
+                    tbKasirRalan.repaint();
+                    tbKasirRalan.revalidate();
+
+                    // ✅ Reset flag di akhir
                     ceksukses = false;
                 }
             }.execute(); 
@@ -16472,19 +16494,32 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
             namadokter="";
         }   
         
-        if (akses.getkode().equals("Admin Utama")) {
-            CrPtg.setText("");
-            BtnSeek3.setEnabled(true);
-            CrPtg.setEditable(true);
-        } else {
-            if (!namadokter.equals("")) {
-                CrPtg.setText(namadokter);
-                BtnSeek3.setEnabled(true);
-                CrPtg.setEditable(true);
-            } else {
+        if(!namadokter.equals("")){
+            if(akses.getkode().equals("Admin Utama")){
                 CrPtg.setText("");
                 BtnSeek3.setEnabled(true);
                 CrPtg.setEditable(true);
+            }else{
+                CrPtg.setText(namadokter);
+                BtnSeek3.setEnabled(akses.getakses_dokter_lain_rawat_jalan());
+                CrPtg.setEditable(akses.getakses_dokter_lain_rawat_jalan());
+            }                
+        }else{
+            if(akses.getakses_dokter_lain_rawat_jalan()==true){
+                CrPtg.setText("");
+                BtnSeek3.setEnabled(true);
+                CrPtg.setEditable(true);
+            }else{
+                namadokter=Sequel.CariDokter(akses.getkode());
+                if(!namadokter.equals("")){
+                    CrPtg.setText(namadokter);
+                    BtnSeek3.setEnabled(false);
+                    CrPtg.setEditable(false);
+                }else{
+                    CrPtg.setText("");
+                    BtnSeek3.setEnabled(true);
+                    CrPtg.setEditable(true);
+                }
             }
         }
         
@@ -16502,8 +16537,8 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
             BtnSeek4.setEnabled(true);
             CrPoli.setEditable(true);
         }
-        tampilkasir();        
-    }
+        tampilkasir();
+}
 
     private void otomatisRalan() {
         if(Sequel.cariRegistrasi(TNoRw.getText())==0){
