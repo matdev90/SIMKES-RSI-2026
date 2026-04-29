@@ -28,15 +28,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.Month;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
 import static javafx.concurrent.Worker.State.FAILED;
@@ -74,12 +70,10 @@ import net.sf.jasperreports.export.SimplePdfExporterConfiguration;
 import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
-import static org.apache.poi.xdgf.util.Util.sanitizeFilename;
 
 /**
  *
@@ -110,6 +104,28 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
     public DlgGabungBerkasKlaimRanap(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        // ========================
+        // TAMBAHKAN KODE INI
+        // ========================
+        javax.swing.JPopupMenu popupMenuRanap = new javax.swing.JPopupMenu();
+        javax.swing.JMenuItem menuItemSetPJP = new javax.swing.JMenuItem("Set DPJP Pasien");
+        popupMenuRanap.add(menuItemSetPJP);
+        
+        menuItemSetPJP.addActionListener(e -> menuSetPJPActionPerformed(e));
+        
+        tbRanap.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                if (javax.swing.SwingUtilities.isRightMouseButton(evt)) {
+                    int row = tbRanap.rowAtPoint(evt.getPoint());
+                    if (row >= 0 && row < tbRanap.getRowCount()) {
+                        tbRanap.setRowSelectionInterval(row, row);
+                        popupMenuRanap.show(evt.getComponent(), evt.getX(), evt.getY());
+                    }
+                }
+            }
+        });
 
         this.setLocation(8, 1);
         setSize(885, 674);
@@ -1346,16 +1362,26 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
         if (tbRanap.getSelectedRow() == -1) {
             JOptionPane.showMessageDialog(null,
                     "Silahkan Pilih Data Yang Akan Anda Gabungkan...!!!",
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+                    "Peringatan!!!", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 10) == null
                 || tbRanap.getValueAt(tbRanap.getSelectedRow(), 10).toString().isEmpty()) {
             JOptionPane.showMessageDialog(null,
-                    "Data SEP belum tersedia untuk pasien ini.",
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+                    "Data SEP Belum Tersedia!!!",
+                    "Peringatan!!!", JOptionPane.WARNING_MESSAGE);
             return;
+        }
+        
+        // ✅ VALIDASI TAMBAHAN: Cek Nama Dokter (Kolom index 4)
+        Object dokterObj = tbRanap.getValueAt(tbRanap.getSelectedRow(), 4);
+        if (dokterObj == null || dokterObj.toString().trim().isEmpty() || "null".equalsIgnoreCase(dokterObj.toString())) {
+            JOptionPane.showMessageDialog(null,
+                    "Dokter Penanggung Jawab Tidak Ditemukan!\n\n"
+                    + "Silahkan Hubungi Petugas Rawat Inap Untuk Set DPJP Pasien.",
+                    "Peringatan!!!", JOptionPane.WARNING_MESSAGE);
+            return; // Hentikan proses
         }
 
         // Konfirmasi dari user
@@ -1397,7 +1423,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                     i = 0;
 
                     // 🔹 AMBIL DATA PASIEN
-                    publish("Mengambil data pasien...");
+                    publish("Mengambil Data Pasien...");
                     kddokter = (tbRanap.getValueAt(tbRanap.getSelectedRow(), 3) != null)
                             ? tbRanap.getValueAt(tbRanap.getSelectedRow(), 3).toString() : "";
                     nmdokter = (tbRanap.getValueAt(tbRanap.getSelectedRow(), 4) != null)
@@ -1412,100 +1438,100 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                     Map<String, Object> param = new HashMap<>();
                     
                     // ================== Grouper ke E-Klaim ==================
-                    publish("Mengunduh grouper...");
+                    publish("Mengunduh Grouper...");
                     getGrouperOptimized();
                     successMessages.add("✓ Grouper");
 
                     // ================== RESUME PASIEN ==================
-                    publish("Memproses resume pasien...");
+                    publish("Generate Resume Medis...");
                     if (Sequel.cariInteger("select count(*) from resume_pasien_ranap where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateResumePasien(param, jasperPrintList);
                         successMessages.add("✓ Resume Pasien");
                     }
 
                     // ================== SPRI ==================
-                    publish("Memproses SPRI...");
+                    publish("Generate SPRI...");
                     if (Sequel.cariInteger("select count(*) from bridging_surat_pri_bpjs where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateSPRI(param, jasperPrintList);
                         successMessages.add("✓ SPRI");
                     }
 
                     // ================== SEP ==================
-                    publish("Memproses SEP...");
+                    publish("Generate SEP...");
                     if (Sequel.cariInteger("select count(*) from bridging_sep where no_rawat=? and jnspelayanan='1'", lblNoRawat.getText()) > 0) {
                         generateSEP(param, jasperPrintList);
                         successMessages.add("✓ SEP");
                     }
 
                     // ================== LAB ==================
-                    publish("Memproses hasil laboratorium...");
+                    publish("Generate Hasil Laboratorium...");
                     if (Sequel.cariInteger("select count(*) from periksa_lab where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateHasilLab(param, jasperPrintList);
                         successMessages.add("✓ Hasil Lab");
                     }
 
                     // ================== RADIOLOGI ==================
-                    publish("Memproses hasil radiologi...");
+                    publish("Generate Hasil Radiologi...");
                     if (Sequel.cariInteger("select count(*) from periksa_radiologi where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateHasilRadiologi(param, jasperPrintList);
                         successMessages.add("✓ Hasil Radiologi");
                     }
 
                     // ================== LAPORAN OPERASI ==================
-                    publish("Memproses laporan operasi...");
+                    publish("Generate Laporan Operasi...");
                     if (Sequel.cariInteger("select count(*) from laporan_operasi where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateLaporanOperasi(param, jasperPrintList);
                         successMessages.add("✓ Laporan Operasi");
                     }
 
                     // ================== TRIASE IGD ==================
-                    publish("Memproses triase IGD...");
+                    publish("Generate Triase IGD...");
                     if (Sequel.cariInteger("select count(*) from data_triase_igd where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateTriaseIGD(param, jasperPrintList);
                         successMessages.add("✓ Triase IGD");
                     }
 
                     // ================== AWAL MEDIS IGD ==================
-                    publish("Memproses penilaian medis IGD...");
+                    publish("Generate Awal Medis IGD...");
                     if (Sequel.cariInteger("select count(*) from penilaian_medis_igd where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateAwalMedisIGD(param, jasperPrintList);
                         successMessages.add("✓ Penilaian Medis IGD");
                     }
 
                     // ================== KONSULTASI MEDIK ==================
-                    publish("Memproses konsultasi medik...");
+                    publish("Generate Konsultasi Medik...");
                     if (Sequel.cariInteger("select count(*) from konsultasi_medik where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateKonsultasiMedik(param, jasperPrintList);
                         successMessages.add("✓ Konsultasi Medik");
                     }
 
                     // ================== RESEP ==================
-                    publish("Memproses resep obat...");
+                    publish("Generate Resep Obat...");
                     if (Sequel.cariInteger("select count(*) from resep_obat where no_rawat=?", lblNoRawat.getText()) > 0) {
                         generateResepObat(param, jasperPrintList);
                         successMessages.add("✓ Resep Obat");
                     }
 
                     // ================== EXPORT PDF INTERNAL ==================
-                    publish("Menggabungkan berkas internal...");
+                    publish("Generate Berkas Internal...");
                     if (!jasperPrintList.isEmpty()) {
                         exportToPDF(jasperPrintList, "resume-" + sanitizeFilename(sep) + ".pdf");
                     }
 
                     // ================== BERKAS DIGITAL ==================
-                    publish("Mengunduh berkas digital...");
+                    publish("Mengunduh Berkas Digital...");
                     if (Sequel.cariInteger("select count(*) from berkas_digital_perawatan where no_rawat=?", lblNoRawat.getText()) > 0) {
                         GabungBerkasOptimized();
                         successMessages.add("✓ Berkas Digital");
                     }
 
                     // ================== BILLING ==================
-                    publish("Mengunduh billing...");
+                    publish("Mengunduh Billing...");
                     Base64ToPDFInvoiceOptimized(sep);
                     successMessages.add("✓ Billing");
 
                     // ================== FINAL MERGE ==================
-                    publish("Menggabungkan semua file PDF...");
+                    publish("Menggabungkan Semua File PDF...");
                     combinePDFOptimized();
 
                 } catch (Exception e) {
@@ -1530,11 +1556,11 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 
                 if (errorMsg != null) {
                     JOptionPane.showMessageDialog(DlgGabungBerkasKlaimRanap.this,
-                            "Gagal menggabung berkas:\n" + errorMsg,
+                            "Gagal Menggabung Berkas:\n" + errorMsg,
                             "Error", JOptionPane.ERROR_MESSAGE);
                 } else {
                     StringBuilder message = new StringBuilder("✅ Gabung Berkas Sukses!\n\n");
-                    message.append("File yang berhasil digabung:\n");
+                    message.append("File Yang Berhasil Digabung:\n");
                     for (String msg : successMessages) {
                         message.append(msg).append("\n");
                     }
@@ -1619,7 +1645,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
         // Cek apakah file.jasper ada
         File reportFile = new File(reportPath);
         if (!reportFile.exists()) {
-            System.err.println("File report tidak ditemukan: " + reportFile.getAbsolutePath());
+            System.err.println("File Report Tidak Ditemukan: " + reportFile.getAbsolutePath());
             return;
         }
 
@@ -1650,7 +1676,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                 
                 // Opsional: cek apakah data kosong
                 if (jasperPrint.getPages().isEmpty()) {
-                    System.out.println("Report ter-generate tapi tidak ada halaman (data kosong)");
+                    System.out.println("Report Ter-Generate Tapi Tidak Ada Halaman (Data Kosong)");
                 }
                 
                 jasperPrintList.add(jasperPrint);
@@ -1912,7 +1938,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
     // ✅ Validasi selected row
     int selectedRow = tbRanap.getSelectedRow();
     if (selectedRow < 0) {
-        JOptionPane.showMessageDialog(null, "Pilih data pasien terlebih dahulu!");
+        JOptionPane.showMessageDialog(null, "Pilih Data Pasien Terlebih Dahulu!");
         return;
     }
 
@@ -2344,6 +2370,81 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             });
             dialog.setVisible(true);
         });
+    }
+    
+             private void menuSetPJPActionPerformed(java.awt.event.ActionEvent evt) {
+        int row = tbRanap.getSelectedRow();
+        if (row != -1) {
+            // Ambil data aman (cegah NPE)
+            String noRawat = getValueSafe(row, 0); // Kolom 0: No. Rawat
+            String noRM = getValueSafe(row, 1); // Kolom 1: No.RM
+            String namaPasien = getValueSafe(row, 2); // Kolom 2: Pasien
+            String tglRawat = getValueSafe(row, 8); // Kolom 8: Tgl Masuk
+
+            // Validasi: tolak jika yang diklik adalah baris anak/gabungan
+            if (noRawat.isEmpty() || noRawat.equals("null")) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Silahkan Pilih Baris Utama Pasien.",
+                        "Peringatan!!!", javax.swing.JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Panggil DlgDpjp
+            DlgDpjp dlg = new DlgDpjp(
+                    (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this), true);
+
+            // 1. Tampilkan di Tengah
+            dlg.setLocationRelativeTo(this);
+
+            // 2. Perkecil Ukuran
+            dlg.setSize(1000, 400);
+
+            // 3. Auto-Fill Data ke Form DlgDpjp (Nama variabel disesuaikan: TNoRw & Tanggal)
+            setTextToComponent(dlg, "TNoRw", noRawat);
+            setTextToComponent(dlg, "TNoRM", noRM);
+            setTextToComponent(dlg, "TPasien", namaPasien);
+
+            // Format tanggal hanya yyyy-MM-dd
+            String tglFormat = (tglRawat.length() > 10) ? tglRawat.substring(0, 10) : tglRawat;
+            setTextToComponent(dlg, "Tanggal", tglFormat);
+
+            // Tampilkan Dialog
+            dlg.setVisible(true);
+
+            // 4. Refresh Tabel setelah dialog ditutup
+            tampilkasir();
+
+            // Kembalikan seleksi & update panel kanan
+            if (row >= 0 && row < tbRanap.getRowCount()) {
+                tbRanap.setRowSelectionInterval(row, row);
+                getData();
+            }
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Silahkan Pilih Data Pasien Terlebih Dahulu.");
+        }
+    }
+
+    // Helper 1: Konversi aman dari Object ke String (cegah NPE saat getValueAt)
+    private String getValueSafe(int row, int col) {
+        Object val = tbRanap.getValueAt(row, col);
+        return (val != null) ? val.toString().trim() : "";
+    }
+
+    // Helper 2: Isi komponen di dialog lain via Reflection (tanpa ubah DlgDpjp.java)
+    private void setTextToComponent(Object dialogInstance, String variableName, String text) {
+        try {
+            java.lang.reflect.Field field = dialogInstance.getClass().getDeclaredField(variableName);
+            field.setAccessible(true); // Bypass private/protected access
+            Object component = field.get(dialogInstance);
+
+            if (component instanceof javax.swing.JTextField) {
+                ((javax.swing.JTextField) component).setText(text);
+            } else if (component instanceof javax.swing.JTextArea) {
+                ((javax.swing.JTextArea) component).setText(text);
+            }
+        } catch (Exception e) {
+            // Silently ignore jika nama variabel tidak ditemukan, tidak mengganggu program
+        }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -3430,10 +3531,10 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                     fos.write(decodedBytes);
                 }
 
-                System.out.println("✓ Billing PDF berhasil disimpan");
+                System.out.println("✓ Billing PDF Berhasil Disimpan");
             }
         } catch (Exception e) {
-            System.err.println("⚠️ Gagal convert billing: " + e.getMessage());
+            System.err.println("⚠️ Gagal Convert Billing: " + e.getMessage());
         }
     }
 
@@ -3613,7 +3714,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                         // ✅ Tambahkan FILE (bukan InputStream) ke merger
                         ut.addSource(tempFile);
                         tempFiles.add(tempFile); // Track untuk cleanup manual nanti
-                        System.out.println("✓ Ditambahkan ke merge: " + lokasiFile);
+                        System.out.println("✓ Ditambahkan Ke Merge: " + lokasiFile);
                     }
                 }
             }
@@ -3624,7 +3725,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
         String destFile = "berkas-" + safeSep + ".pdf";
         ut.setDestinationFileName(destFile);
         ut.mergeDocuments(MemoryUsageSetting.setupTempFileOnly());
-        System.out.println("✅ PDF berkas digital berhasil digabung: " + destFile);
+        System.out.println("✅ PDF Berkas Digital Berhasil Digabung: " + destFile);
 
         // ✅ 3. Convert images to PDF (jika ada)
         if (!imageUrls.isEmpty()) {
@@ -3648,7 +3749,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                         contentStream.drawImage(pdImage, 0, 0, imageWidth, imageHeight);
                     }
                 } catch (IOException e) {
-                    System.err.println("⚠️ Gagal proses image: " + imageUrl + " - " + e.getMessage());
+                    System.err.println("⚠️ Gagal Proses Image: " + imageUrl + " - " + e.getMessage());
                 }
             }
 
@@ -3666,7 +3767,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                 merger.addSource(imagePdf);
                 merger.setDestinationFileName(destFile);
                 merger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly());
-                System.out.println("✅ Gambar berhasil ditambahkan ke PDF utama");
+                System.out.println("✅ Gambar Berhasil Ditambahkan Ke PDF Utama");
             } else if (imagePdf.exists()) {
                 // Jika hanya ada PDF gambar, rename saja
                 imagePdf.renameTo(mainPdf);
@@ -3716,7 +3817,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             fileOutputStream.close();
             inputStream.close();
 
-            System.out.println("Grouper saved successfully.");
+            System.out.println("Grouper Saved Successfully.");
 
             // You can also load and manipulate the PDF using a library like PDFBox here
         } catch (IOException e) {
@@ -3752,7 +3853,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             fileOutputStream.close();
             inputStream.close();
 
-            System.out.println("Billing saved successfully.");
+            System.out.println("Billing Saved Successfully.");
 
             // You can also load and manipulate the PDF using a library like PDFBox here
         } catch (IOException e) {
@@ -3778,12 +3879,12 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                     if (file.delete()) {
                         System.out.println("🗑️ Dihapus: " + filePath);
                     } else {
-                        System.err.println("⚠️ Gagal hapus: " + filePath);
+                        System.err.println("⚠️ Gagal Hapus: " + filePath);
                     }
                 }
             }
         } catch (Exception e) {
-            System.err.println("❌ Error deleting " + filePath + ": " + e.getMessage());
+            System.err.println("❌ Error Deleting " + filePath + ": " + e.getMessage());
         }
     }
 
@@ -3810,7 +3911,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             
             exporter.exportReport();
             tempPdfs.add(tempFile);
-            System.out.println("✓ Exported temp PDF #" + (i+1) + ": " + tempFile.getName());
+            System.out.println("✓ Exported Temp PDF #" + (i+1) + ": " + tempFile.getName());
         }
         
         // ✅ Step 2: Merge semua file temporary dengan PDFMergerUtility (lebih efisien)
@@ -3840,7 +3941,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
     try {
         String safeSep = sanitizeFilename(sep);
         if (safeSep.isEmpty()) {
-            throw new IllegalArgumentException("No SEP tidak valid!");
+            throw new IllegalArgumentException("No SEP Tidak Valid!");
         }
 
         // Parse tanggal: DD-MM-YYYY HH:mm:ss
@@ -3848,7 +3949,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
         String[] parts = tglKeluar.split(" ")[0].split("-");
         
         if (parts.length != 3) {
-            throw new IllegalArgumentException("Format tanggal tidak dikenali: " + tglKeluar);
+            throw new IllegalArgumentException("Format Tanggal Tidak Dikenali: " + tglKeluar);
         }
         
         int tanggal = Integer.parseInt(parts[0]);
@@ -3856,7 +3957,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
         int tahun = Integer.parseInt(parts[2]);
         
         if (monthValue < 1 || monthValue > 12) {
-            throw new IllegalArgumentException("Bulan tidak valid: " + monthValue);
+            throw new IllegalArgumentException("Bulan Tidak Valid: " + monthValue);
         }
         
         // ✅ Get nama bulan dalam Bahasa Indonesia
@@ -3896,15 +3997,15 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                     hasSource = true;
                     System.out.println("✓ Ditambahkan: " + labels[i]);
                 } else {
-                    System.err.println("⚠️ File kosong, dilewati: " + labels[i]);
+                    System.err.println("⚠️ File Kosong, Dilewati: " + labels[i]);
                 }
             } else {
-                System.err.println("⚠️ File tidak ditemukan: " + labels[i]);
+                System.err.println("⚠️ File Tidak Ditemukan: " + labels[i]);
             }
         }
 
         if (!hasSource) {
-            throw new IllegalStateException("Tidak ada file PDF valid yang bisa digabungkan!");
+            throw new IllegalStateException("Tidak Ada File PDF Valid Yang Bisa Digabungkan!");
         }
 
         pdfMerger.setDestinationFileName(mergedFilePath);

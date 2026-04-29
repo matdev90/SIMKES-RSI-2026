@@ -1307,9 +1307,16 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
     if (tbRalan.getSelectedRow() == -1) {
         JOptionPane.showMessageDialog(null,
                 "Silahkan Pilih Data Yang Akan Anda Gabungkan...!!!",
-                "Peringatan",
+                "Peringatan!!!",
                 JOptionPane.WARNING_MESSAGE);
         return;
+    }
+    if (tbRalan.getValueAt(tbRalan.getSelectedRow(), 8) == null
+                || tbRalan.getValueAt(tbRalan.getSelectedRow(), 8).toString().isEmpty()) {
+            JOptionPane.showMessageDialog(null,
+                    "Data SEP Belum Tersedia!!!",
+                    "Peringatan!!!", JOptionPane.WARNING_MESSAGE);
+            return;
     }
 
     // Set cursor wait di EDT sebelum mulai proses berat
@@ -1330,7 +1337,7 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
         protected Void doInBackground() throws Exception {
             try {
                 // ===== INISIALISASI =====
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memulai proses penggabungan berkas..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Memulai Proses Penggabungan Berkas..."));
                 
                 // Reset counter agar logika dokter ke-2 & ke-3 berjalan benar
                 i = 0;
@@ -1355,52 +1362,52 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
                 
                 
                 // ================== PROSES INVOICE & GROUPER ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Invoice dan Grouper..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Invoice dan Grouper..."));
                 Base64ToPDFInvoice(tbRalan.getValueAt(tbRalan.getSelectedRow(), 8).toString());
                 getGrouper();
 
                 // ================== RESUME PASIEN ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Resume Pasien..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Resume Medis..."));
                 processResumePasien(jasperPrintList, param);
 
                 // ================== SURAT KONTROL ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Surat Kontrol BPJS..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Surat Kontrol BPJS..."));
                 processSuratKontrol(jasperPrintList, param);
 
                 // ================== SEP ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses SEP BPJS..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate SEP BPJS..."));
                 processSEP(jasperPrintList, param);
 
                 // ================== HASIL PERIKSA LAB ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Hasil Laboratorium..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Hasil Laboratorium..."));
                 processHasilLab(jasperPrintList, param);
 
                 // ================== HASIL PERIKSA RADIOLOGI ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Hasil Radiologi..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Hasil Radiologi..."));
                 processHasilRadiologi(jasperPrintList, param);
 
                 // ================== TRIASE IGD ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Data Triase IGD..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Data Triase IGD..."));
                 processTriaseIGD(jasperPrintList, param);
 
                 // ================== AWAL MEDIS IGD ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Penilaian Awal Medis IGD..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Awal Medis IGD..."));
                 processAwalMedisIGD(jasperPrintList, param);
 
                 // ================== SKE ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Surat Keterangan Sehat..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Surat Keterangan Emergency..."));
                 processSKE(jasperPrintList, param);
 
                 // ================== SBPK ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses SBPK..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate SBPK..."));
                 processSBPK(jasperPrintList, param);
 
                 // ================== LAPORAN OPERASI ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Laporan Operasi..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Laporan Operasi..."));
                 processLaporanOperasi(jasperPrintList, param);
 
                 // ================== RESEP ==================
-                publish(new ProgressUpdate(++currentStep, totalSteps, "Memproses Resep Obat..."));
+                publish(new ProgressUpdate(++currentStep, totalSteps, "Generate Resep Obat..."));
                 processResep(jasperPrintList, param);
 
                 // ================== EKSPOR & GABUNG PDF ==================
@@ -1424,7 +1431,7 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
             } catch (Exception e) {
                 errorMsg = e.getMessage();
                 e.printStackTrace();
-                System.err.println("Error detail: " + e.toString());
+                System.err.println("Error Detail: " + e.toString());
             }
             return null;
         }
@@ -3462,7 +3469,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             File f = new File(outputFilePath);
 //            Desktop.getDesktop().open(f);
 
-            System.out.println("PDF file has been successfully decoded and saved.");
+            System.out.println("PDF File Has Been Successfully Decoded And Saved.");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -3537,7 +3544,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
                 System.out.println("Notif : " + e);
             } catch (IOException e) {
                 System.out.println("Notif : " + e);
-                JOptionPane.showMessageDialog(null, "Gagal menggabungkan file, cek kembali file apakah sudah dalam bentuk PDF.\nAtau cek kembali hak akses file di server dokumen..!!");
+                JOptionPane.showMessageDialog(null, "Gagal Menggabungkan File, Cek Kembali File Apakah Sudah Dalam Bentuk PDF.\nAtau Cek Kembali Hak Akses File Di Server Dokumen..!!");
             } finally {
                 if (rs != null) {
                     rs.close();
@@ -3578,7 +3585,7 @@ private void getGrouper() {
             fileOutputStream.close();
             inputStream.close();
 
-            System.out.println("Grouper saved successfully.");
+            System.out.println("Grouper Saved Successfully.");
 
             // You can also load and manipulate the PDF using a library like PDFBox here
         } catch (IOException e) {
@@ -3596,9 +3603,9 @@ private void getGrouper() {
         File file = new File(filePath);
         if (file.exists() && file.isFile()) {
             if (file.delete()) {
-                System.out.println("File deleted: " + filePath);
+                System.out.println("File Deleted: " + filePath);
             } else {
-                System.err.println("Unable to delete the file: " + filePath);
+                System.err.println("Unable To Delete The File: " + filePath);
             }
         }
     }
@@ -3613,7 +3620,7 @@ private void getGrouper() {
 
     // Validasi bulan
     if (monthValue < 1 || monthValue > 12) {
-        throw new IllegalArgumentException("Bulan tidak valid: " + monthValue);
+        throw new IllegalArgumentException("Bulan Tidak Valid: " + monthValue);
     }
 
     // ✅ PERBAIKAN: Gunakan nama bulan yang proper
@@ -3647,14 +3654,14 @@ private void getGrouper() {
         pdfMerger.setDestinationFileName(mergedFilePath);
         pdfMerger.mergeDocuments(MemoryUsageSetting.setupMainMemoryOnly());
 
-        System.out.println("PDF files merged successfully.");
+        System.out.println("PDF Files Merged Successfully.");
         deleteFile(grouping);
         deleteFile(resume);
         deleteFile(berkas);
         deleteFile(billing);
 
     } catch (IOException e) {
-        System.err.println("Error merging PDF files: " + e.getMessage());
+        System.err.println("Error Merging PDF Files: " + e.getMessage());
     }
 }
     

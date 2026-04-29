@@ -109,12 +109,12 @@ public class koneksiDB {
                     "  software (Khanza.Soft Media). Bagi yang sengaja memperjualbelikan/\n"+
                     "  mengambil keuntangan dari softaware ini tanpa ijin, kami  sumpahi sial\n"+
                     "  1000 turunan, miskin sampai 500 turunan.\n"+
-                    "                                                                           \n"+
-                    "  #    ____  ___  __  __  ____   ____    _  __ _                              \n" +
-                    "  #   / ___||_ _||  \\/  ||  _ \\ / ___|  | |/ /| |__    __ _  _ __   ____ __ _ \n" +
-                    "  #   \\___ \\ | | | |\\/| || |_) |\\___ \\  | ' / | '_ \\  / _` || '_ \\ |_  // _` |\n" +
-                    "  #    ___) || | | |  | ||  _ <  ___) | | . \\ | | | || (_| || | | | / /| (_| |\n" +
-                    "  #   |____/|___||_|  |_||_| \\_\\|____/  |_|\\_\\|_| |_| \\__,_||_| |_|/___|\\__,_|\n" +
+                    "                                         \n"+
+                    "  #    ____  ___  __  __  ____   ____    \n" +
+                    "  #   / ___||_ _||  \\/  ||  _ \\ / ___| \n" +
+                    "  #   \\___ \\ | | | |\\/| || |_) |\\___ " +
+                    "  #    ___) || | | |  | ||  _ <  ___) | |" +
+                    "  #   |____/|___||_|  |_||_| \\_\\|____/ " +
                     "  #                                                                           \n"+
                     "                                                                           \n"+
                     "  Licensi yang dianut di software ini https://en.wikipedia.org/wiki/Aladdin_Free_Public_License \n"+
