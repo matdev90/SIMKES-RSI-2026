@@ -109,14 +109,14 @@ public class koneksiDB {
                     "  software (Khanza.Soft Media). Bagi yang sengaja memperjualbelikan/\n"+
                     "  mengambil keuntangan dari softaware ini tanpa ijin, kami  sumpahi sial\n"+
                     "  1000 turunan, miskin sampai 500 turunan.\n"+
-                    "                                         \n"+
-                    "  #    ____  ___  __  __  ____   ____    \n" +
-                    "  #   / ___||_ _||  \\/  ||  _ \\ / ___| \n" +
-                    "  #   \\___ \\ | | | |\\/| || |_) |\\___ " +
-                    "  #    ___) || | | |  | ||  _ <  ___) | |" +
-                    "  #   |____/|___||_|  |_||_| \\_\\|____/ " +
-                    "  #                                                                           \n"+
-                    "                                                                           \n"+
+                    "                                                                             \n"+
+                    "  #    ____  ___  __  __  ____   ____                                        \n"+
+                    "  #   / ___||_ _||  \\/  ||  _ \\ / ___|                                     \n"+
+                    "  #   \\___ \\ | | | |\\/| || |_) |\\__  \\                                    \n"+
+                    "  #    ___) || | | |  | ||  _ <  ___) |                                      \n"+
+                    "  #   |____/|___||_|  |_||_| \\_\\|____/                                     \n"+
+                    "  #                                                                          \n"+
+                    "                                                                             \n"+
                     "  Licensi yang dianut di software ini https://en.wikipedia.org/wiki/Aladdin_Free_Public_License \n"+
                     "  Informasi dan panduan bisa dicek di halaman https://github.com/mas-elkhanza/SIMRS-Khanza/wiki \n"+
                     "  Bagi yang ingin berdonasi untuk pengembangan aplikasi ini bisa ke BSI 1015369872 atas nama Windiarto\n"+

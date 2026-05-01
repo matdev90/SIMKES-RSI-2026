@@ -250,13 +250,6 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
     private volatile boolean ceksukses = false;
     private DlgPeresepanDokter resepobat;  
     private DlgCariPetugas petugas;
-    // 1. Deklarasi variabel di LEVEL CLASS (bukan lokal di method):
-private boolean statusUpdated = false;
-
-// 2. Getter method:
-public boolean isStatusUpdated() {
-    return statusUpdated;
-}
 
     /** Creates new form DlgPerawatan
      * @param parent
@@ -6888,18 +6881,18 @@ public boolean isStatusUpdated() {
         }
     }//GEN-LAST:event_BtnPrintKeyPressed
 
-    private void BtnKeluarActionPerformed(java.awt.event.ActionEvent evt) {
-     try {
-        int i = JOptionPane.showConfirmDialog(null, "Mau skalian update status pasien sudah diperiksa ????","Konfirmasi",JOptionPane.YES_NO_OPTION);
-        if(i == JOptionPane.YES_OPTION){
-            if(Sequel.mengedittf("reg_periksa","no_rawat=?","stts=?",2,new String[]{"Sudah",TNoRw.getText()}) == true){
-                Sequel.menyimpan("mutasi_berkas","'"+TNoRw.getText()+"','Sudah Kembali',now(),'0000-00-00 00:00:00',now(),'0000-00-00 00:00:00','0000-00-00 00:00:00'","status='Sudah Kembali',kembali=now()","no_rawat='"+TNoRw.getText()+"'");
-                statusUpdated = true; // 👈 WAJIB ADA
+    private void BtnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluarActionPerformed
+        try {
+            i=JOptionPane.showConfirmDialog(null, "Mau skalian update status pasien sudah diperiksa ????","Konfirmasi",JOptionPane.YES_NO_OPTION);
+            if(i==JOptionPane.YES_OPTION){
+                if(Sequel.mengedittf("reg_periksa","no_rawat=?","stts=?",2,new String[]{"Sudah",TNoRw.getText()})==true){
+                    Sequel.menyimpan("mutasi_berkas","'"+TNoRw.getText()+"','Sudah Kembali',now(),'0000-00-00 00:00:00',now(),'0000-00-00 00:00:00','0000-00-00 00:00:00'","status='Sudah Kembali',kembali=now()","no_rawat='"+TNoRw.getText()+"'");
+                }
             }
+        } catch (Exception e) {
         }
-    } catch (Exception e) { e.printStackTrace(); }
-    dispose();
-}
+        dispose();
+    }
 
     private void BtnKeluarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnKeluarKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_ENTER){
@@ -12895,7 +12888,6 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         }
         kdptg.setText(akses.getkode());
         TPerawat.setText(Sequel.cariIsi("select nama from petugas where nip=?", akses.getkode()));
-        TampilkanData();
     }
 
     private void tampilPemeriksaan() {
