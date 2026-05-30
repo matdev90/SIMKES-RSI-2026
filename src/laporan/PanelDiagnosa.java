@@ -51,6 +51,10 @@ public class PanelDiagnosa extends widget.panelisi {
      */
     public PanelDiagnosa() {
         initComponents();
+         SwingUtilities.invokeLater(() -> {
+        tampildiagnosa();
+        tampilprosedure();
+    });
         TabModeDiagnosaPasien=new DefaultTableModel(null,new Object[]{
                 "P","Tgl.Rawat","No.Rawat","No.R.M.","Nama Pasien","Kode","Nama Penyakit",
                 "Status","Kasus","Urut"
@@ -134,13 +138,17 @@ public class PanelDiagnosa extends widget.panelisi {
             }else if(i==2){
                 column.setPreferredWidth(215);
             }else if(i==3){
-                column.setPreferredWidth(130);
+                 column.setMinWidth(0);
+                 column.setMaxWidth(0);
             }else if(i==4){
-                column.setPreferredWidth(80);
+                 column.setMinWidth(0);
+                 column.setMaxWidth(0);
             }else if(i==5){
-                column.setPreferredWidth(80);
+                 column.setMinWidth(0);
+                 column.setMaxWidth(0);
             }else if(i==6){
-                column.setPreferredWidth(85);
+                 column.setMinWidth(0);
+                 column.setMaxWidth(0);
             }else if(i==7){
                 column.setPreferredWidth(25);
             }else if(i==8){
@@ -186,9 +194,10 @@ public class PanelDiagnosa extends widget.panelisi {
             }else if(i==1){
                 column.setPreferredWidth(50);
             }else if(i==2){
-                column.setPreferredWidth(372);
+                 column.setPreferredWidth(250);
             }else if(i==3){
-                column.setPreferredWidth(210);
+                 column.setMinWidth(0);
+                 column.setMaxWidth(0);
             }else if(i==4){
                 column.setPreferredWidth(25);
             }else if(i==5){
@@ -381,7 +390,7 @@ public class PanelDiagnosa extends widget.panelisi {
         ScrollInput.setOpaque(true);
 
         FormData.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255)));
-        FormData.setPreferredSize(new java.awt.Dimension(865, 417));
+        FormData.setPreferredSize(new java.awt.Dimension(800, 420));
         FormData.setLayout(null);
 
         jLabel13.setText("Diagnosa :");
@@ -395,10 +404,9 @@ public class PanelDiagnosa extends widget.panelisi {
             }
         });
         FormData.add(Diagnosa);
-        Diagnosa.setBounds(71, 10, 687, 23);
+        Diagnosa.setBounds(71, 10, 390, 23);
 
         BtnCariPenyakit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/accept.png"))); // NOI18N
-        BtnCariPenyakit.setMnemonic('1');
         BtnCariPenyakit.setToolTipText("Alt+1");
         BtnCariPenyakit.setPreferredSize(new java.awt.Dimension(28, 23));
         BtnCariPenyakit.addActionListener(new java.awt.event.ActionListener() {
@@ -407,10 +415,9 @@ public class PanelDiagnosa extends widget.panelisi {
             }
         });
         FormData.add(BtnCariPenyakit);
-        BtnCariPenyakit.setBounds(761, 10, 28, 23);
+        BtnCariPenyakit.setBounds(460, 10, 28, 23);
 
         btnTambahPenyakit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/plus_16.png"))); // NOI18N
-        btnTambahPenyakit.setMnemonic('2');
         btnTambahPenyakit.setToolTipText("Alt+2");
         btnTambahPenyakit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -418,7 +425,7 @@ public class PanelDiagnosa extends widget.panelisi {
             }
         });
         FormData.add(btnTambahPenyakit);
-        btnTambahPenyakit.setBounds(792, 10, 28, 23);
+        btnTambahPenyakit.setBounds(490, 10, 28, 23);
 
         Scroll1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)));
         Scroll1.setOpaque(true);
@@ -441,7 +448,7 @@ public class PanelDiagnosa extends widget.panelisi {
         Scroll1.setViewportView(tbDiagnosa);
 
         FormData.add(Scroll1);
-        Scroll1.setBounds(11, 36, 810, 165);
+        Scroll1.setBounds(11, 36, 500, 165);
 
         jLabel15.setText("Prosedur :");
         FormData.add(jLabel15);
@@ -454,10 +461,9 @@ public class PanelDiagnosa extends widget.panelisi {
             }
         });
         FormData.add(Prosedur);
-        Prosedur.setBounds(71, 211, 687, 23);
+        Prosedur.setBounds(71, 211, 390, 23);
 
         btnTambahProsedur.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/plus_16.png"))); // NOI18N
-        btnTambahProsedur.setMnemonic('2');
         btnTambahProsedur.setToolTipText("Alt+2");
         btnTambahProsedur.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -465,10 +471,9 @@ public class PanelDiagnosa extends widget.panelisi {
             }
         });
         FormData.add(btnTambahProsedur);
-        btnTambahProsedur.setBounds(792, 211, 28, 23);
+        btnTambahProsedur.setBounds(490, 210, 28, 23);
 
         BtnCariProsedur.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/accept.png"))); // NOI18N
-        BtnCariProsedur.setMnemonic('1');
         BtnCariProsedur.setToolTipText("Alt+1");
         BtnCariProsedur.setPreferredSize(new java.awt.Dimension(28, 23));
         BtnCariProsedur.addActionListener(new java.awt.event.ActionListener() {
@@ -477,7 +482,7 @@ public class PanelDiagnosa extends widget.panelisi {
             }
         });
         FormData.add(BtnCariProsedur);
-        BtnCariProsedur.setBounds(761, 211, 28, 23);
+        BtnCariProsedur.setBounds(460, 210, 28, 23);
 
         Scroll2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)));
         Scroll2.setOpaque(true);
@@ -501,7 +506,7 @@ public class PanelDiagnosa extends widget.panelisi {
         Scroll2.setViewportView(tbProsedur);
 
         FormData.add(Scroll2);
-        Scroll2.setBounds(11, 237, 810, 165);
+        Scroll2.setBounds(11, 237, 500, 165);
 
         ScrollInput.setViewportView(FormData);
 

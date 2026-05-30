@@ -836,7 +836,7 @@ private void NmKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_NmKeyP
                             "detailjurnal.kd_rek=? and jurnal.tgl_jurnal like ? ");
                     try {
                         ps2.setString(1,rs.getString(2));
-                        ps2.setString(2,"%"+Tahun.getSelectedItem()+"%");
+                        ps2.setString(2,"%"+Tahun.getSelectedItem().toString()+"%");
                         rs2=ps2.executeQuery();                
                         if(rs2.next()){
                             switch (rs.getString("balance")) {

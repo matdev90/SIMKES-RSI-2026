@@ -24,7 +24,7 @@ public class WarnaTableRalan extends DefaultTableCellRenderer {
             component.setBackground(new Color(255,255,255));
             component.setForeground(new Color(50,50,50));
         }
-        if(table.getValueAt(row,15).toString().equals("Sudah")){
+        if(table.getValueAt(row,15).toString().equals("Sudah Dikirim")){
             component.setBackground(new Color(0,153,51));
             component.setForeground(new Color(255,230,230));        
         }

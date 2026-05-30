@@ -132,7 +132,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 
         tabMode = new DefaultTableModel(null, new String[]{
             "No. Rawat", "No.RM", "Pasien", "Kd DPJP", "DPJP", "Alamat", "Kamar", "Jenis Bayar", "Tgl Masuk", "Tgl Keluar", "No. SEP",
-            "SPRI", "Resume", "Hasil Lab", "Radiologi", "Operasi", "Triase IGD", "Awal Medis IGD", "Konsul", "No. Nota", "Grouping"}) {
+            "SPRI", "Resume", "Hasil Lab", "Radiologi", "Operasi", "Triase IGD", "Awal Medis IGD", "Konsul", "No. Nota", "Keterangan"}) {
             @Override
             public boolean isCellEditable(int rowIndex, int colIndex) {
                 return false;
@@ -185,7 +185,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             } else if (i == 18) {
                 column.setPreferredWidth(50);
             } else if (i == 19) {
-                column.setPreferredWidth(100);
+                column.setPreferredWidth(80);
             } else {
                 column.setPreferredWidth(50);
             }
@@ -2565,15 +2565,15 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                     "select kamar_inap.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) as alamat,"
                     + "penjab.png_jawab,concat(kamar_inap.kd_kamar,' ',bangsal.nm_bangsal) as kamar,dokter.kd_dokter,"
                     + "concat(kamar_inap.tgl_masuk,' ',kamar_inap.jam_masuk) as tgl_masuk,concat(kamar_inap.tgl_keluar,' ',kamar_inap.jam_keluar) as tgl_keluar,"
-                    + "if((select count(*) from resume_pasien_ranap where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as resume,"
-                    + "if((select count(*) from bridging_surat_pri_bpjs where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as spri,"
-                    + "if((select count(*) from periksa_lab where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as hasillab,"
-                    + "if((select count(*) from periksa_radiologi where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as hasilrad,"
-                    + "if((select count(*) from laporan_operasi where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as laporan_operasi,"
-                    + "if((select count(*) from data_triase_igd where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as triase_igd, "
-                    + "if((select count(*) from penilaian_medis_igd where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as medis_igd, "
-                    + "if((select count(*) from konsultasi_medik where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as konsultasi, "
-                    + "if((select count(*) from inacbg_klaim_baru2 where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as status_grouper,"
+                    + "if((select count(*) from resume_pasien_ranap where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as resume,"
+                    + "if((select count(*) from bridging_surat_pri_bpjs where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as spri,"
+                    + "if((select count(*) from periksa_lab where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as hasillab,"
+                    + "if((select count(*) from periksa_radiologi where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as hasilrad,"
+                    + "if((select count(*) from laporan_operasi where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as laporan_operasi,"
+                    + "if((select count(*) from data_triase_igd where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as triase_igd, "
+                    + "if((select count(*) from penilaian_medis_igd where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as medis_igd, "
+                    + "if((select count(*) from konsultasi_medik where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as konsultasi, "
+                    + "if((select count(*) from inacbg_klaim_baru2 where no_rawat=reg_periksa.no_rawat)>0,'Sudah Dikirim','') as status_grouper,"
                     + "concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,bridging_sep.no_sep,"
                     + "group_concat(dokter.nm_dokter) as nm_dokter "
                     + "from kamar_inap inner join reg_periksa on kamar_inap.no_rawat=reg_periksa.no_rawat "
@@ -2666,7 +2666,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
 
             if (tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).equals("")) {
                 if (Sequel.cariInteger("select count(*) from resume_pasien_ranap where no_rawat=?", Sequel.cariIsi("select no_rawat2 from ranap_gabung where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow() - 1, 0).toString())) > 0) {
-                    btnResume.setText("Ada");
+                    btnResume.setText("Sudah Ada");
                     btnResume.setEnabled(true);
                 } else {
                     btnResume.setText("Tidak Ada");
@@ -2674,7 +2674,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
                 }
             } else {
                 if (Sequel.cariInteger("select count(*) from resume_pasien_ranap where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                    btnResume.setText("Ada");
+                    btnResume.setText("Sudah Ada");
                     btnResume.setEnabled(true);
                 } else {
                     btnResume.setText("Tidak Ada");
@@ -2683,7 +2683,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from bridging_sep where no_rawat=? and jnspelayanan='1'", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnSEP.setText("Ada");
+                btnSEP.setText("Sudah Ada");
                 btnSEP.setEnabled(true);
             } else {
                 btnSEP.setText("Tidak Ada");
@@ -2691,7 +2691,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from bridging_surat_pri_bpjs where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnSPRI.setText("Ada");
+                btnSPRI.setText("Sudah Ada");
                 btnSPRI.setEnabled(true);
             } else {
                 btnSPRI.setText("Tidak Ada");
@@ -2699,7 +2699,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from periksa_lab where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnLab.setText("Ada");
+                btnLab.setText("Sudah Ada");
                 btnLab.setEnabled(true);
             } else {
                 btnLab.setText("Tidak Ada");
@@ -2707,7 +2707,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from periksa_radiologi where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnRad.setText("Ada");
+                btnRad.setText("Sudah Ada");
                 btnRad.setEnabled(true);
             } else {
                 btnRad.setText("Tidak Ada");
@@ -2715,7 +2715,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from laporan_operasi where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnOperasi.setText("Ada");
+                btnOperasi.setText("Sudah Ada");
                 btnOperasi.setEnabled(true);
             } else {
                 btnOperasi.setText("Tidak Ada");
@@ -2723,7 +2723,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from data_triase_igd where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnTriase.setText("Ada");
+                btnTriase.setText("Sudah Ada");
                 btnTriase.setEnabled(true);
             } else {
                 btnTriase.setText("Tidak Ada");
@@ -2731,7 +2731,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from penilaian_medis_igd where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnAwalMedis.setText("Ada");
+                btnAwalMedis.setText("Sudah Ada");
                 btnAwalMedis.setEnabled(true);
             } else {
                 btnAwalMedis.setText("Tidak Ada");
@@ -2739,7 +2739,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (Sequel.cariInteger("select count(*) from konsultasi_medik where no_rawat=?", tbRanap.getValueAt(tbRanap.getSelectedRow(), 0).toString()) > 0) {
-                btnKonsul.setText("Ada");
+                btnKonsul.setText("Sudah Ada");
                 btnKonsul.setEnabled(true);
             } else {
                 btnKonsul.setText("Tidak Ada");
@@ -2747,7 +2747,7 @@ public final class DlgGabungBerkasKlaimRanap extends javax.swing.JDialog {
             }
 
             if (!Nota.getText().equals("")) {
-                btnBilling.setText("Ada");
+                btnBilling.setText("Sudah Ada");
                 btnBilling.setEnabled(true);
             } else {
                 btnBilling.setText("Tidak Ada");

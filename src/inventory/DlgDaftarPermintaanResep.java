@@ -1,4 +1,5 @@
 package inventory;
+
 import bridging.ApotekBPJSInputResepObat;
 import bridging.BPJSDataSEP;
 import fungsi.BackgroundMusic;
@@ -68,6 +69,7 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
     private int jmlparsial=0,nilai_detik,resepbaru=0,i=0,baris=0;
     private BackgroundMusic music;
     private boolean aktif=false,semua,ceksukses=false;
+    private boolean[] tabLoaded = new boolean[8];
     
     /** Creates new form 
      * @param parent
@@ -405,7 +407,8 @@ public class DlgDaftarPermintaanResep extends javax.swing.JDialog {
         }
         
         ChkAccor.setSelected(false);
-        isMenu();
+        isMenu();        
+        initTabListener();
     }
 
     /** This method is called from within the constructor to
@@ -4092,18 +4095,48 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     }
     
     public void isCek(){
-        BtnEdit.setEnabled(akses.getresep_dokter());
-        BtnPrint.setEnabled(akses.getresep_dokter());
-        BtnRekap.setEnabled(akses.getresep_obat());
-        BtnPiutangObat.setEnabled(akses.getpiutang_obat());
-        BtnKonselingFarmasi.setEnabled(akses.getkonseling_farmasi());
-        BtnInformasiObat.setEnabled(akses.getpelayanan_informasi_obat());
-        BtnRiwayat.setEnabled(akses.getresume_pasien()); 
-        BtnSEPBPJS.setEnabled(akses.getbpjs_sep()); 
-        BtnResepLuar.setEnabled(akses.getresep_luar()); 
-        BtnObat23HariBPJS.setEnabled(akses.getbpjs_obat_23hari_apotek()); 
-        BtnTelaahResep.setEnabled(akses.gettelaah_resep()); 
+    BtnEdit.setEnabled(akses.getresep_dokter());
+    BtnPrint.setEnabled(akses.getresep_dokter());
+    BtnRekap.setEnabled(akses.getresep_obat());
+    BtnPiutangObat.setEnabled(akses.getpiutang_obat());
+    BtnKonselingFarmasi.setEnabled(akses.getkonseling_farmasi());
+    BtnInformasiObat.setEnabled(akses.getpelayanan_informasi_obat());
+    BtnRiwayat.setEnabled(akses.getresume_pasien()); 
+    BtnSEPBPJS.setEnabled(akses.getbpjs_sep()); 
+    BtnResepLuar.setEnabled(akses.getresep_luar()); 
+    BtnObat23HariBPJS.setEnabled(akses.getbpjs_obat_23hari_apotek()); 
+    BtnTelaahResep.setEnabled(akses.gettelaah_resep());
+    
+    // HANYA LOAD TAB 1
+    tampil();
+    tabLoaded[0] = true;
+}
+    
+    private void initTabListener() {
+    // GANTI 'TabPane' dengan nama JTabbedPane di form Anda
+    // Misal: jTabbedPane1, tabPane, dll
+    TabPilihRawat.addChangeListener(e -> {
+        int idx = TabPilihRawat.getSelectedIndex();
+        if (!tabLoaded[idx]) {
+            loadTabData(idx);
+            tabLoaded[idx] = true;
+        }
+    });
+}
+
+// 4. Method helper untuk load data per tab
+private void loadTabData(int tabIndex) {
+    switch(tabIndex) {
+        case 0: tampil(); break;
+        case 1: tampil2(); break;
+        case 2: tampil3(); break;
+        case 3: tampil4(); break;
+        case 4: tampil5(); break;
+        case 5: tampil6(); break;
+        case 6: tampil7(); break;
+        case 7: tampil8(); break;
     }
+}
     
     public void setCari(String cari){
         TCari.setText(cari);

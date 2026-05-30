@@ -16,11 +16,9 @@ import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
@@ -29,10 +27,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.Month;
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +62,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
 import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRResultSetDataSource;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.export.JRPdfExporter;
@@ -78,7 +75,6 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
@@ -120,7 +116,7 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
 
         tabModekasir = new DefaultTableModel(null, new String[]{
             "No. Rawat", "Kode Dokter", "Dokter Dituju", "No.RM", "Pasien",
-            "Poliklinik", "Jenis Bayar", "Tgl Daftar", "No. SEP", "Resume", "Lab", "Radiologi", "Triase IGD", "Awal Medis IGD", "No. Nota", "Grouping"}) {
+            "Poliklinik", "Jenis Bayar", "Tgl Daftar", "No. SEP", "Resume", "Lab", "Radiologi", "Triase IGD", "Awal Medis IGD", "No. Nota", "Keterangan"}) {
             @Override
             public boolean isCellEditable(int rowIndex, int colIndex) {
                 return false;
@@ -165,7 +161,7 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
             } else if (i == 14) {
                 column.setPreferredWidth(100);
             } else if (i == 15) {
-                column.setPreferredWidth(50);
+                column.setPreferredWidth(70);
             } else {
                 column.setPreferredWidth(50);
             }
@@ -1318,6 +1314,13 @@ public final class DlgGabungBerkasKlaimRalan extends javax.swing.JDialog {
                     "Peringatan!!!", JOptionPane.WARNING_MESSAGE);
             return;
     }
+    // Konfirmasi dari user
+    int confirm = JOptionPane.showConfirmDialog(null,
+            "Proses ini Akan Membutuhkan Waktu,Mohon Sabar Menunggu.\nLanjutkan?",
+            "Konfirmasi", JOptionPane.YES_NO_OPTION);
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
 
     // Set cursor wait di EDT sebelum mulai proses berat
     setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
@@ -2057,33 +2060,176 @@ private String getTriaseDetailData(int skala, String kodePemeriksaan, String sca
     
     return datatriase;
 }
-
 /**
  * Memproses Penilaian Awal Medis IGD
  */
 private void processAwalMedisIGD(List<JasperPrint> jasperPrintList, Map<String, Object> param) {
     if (Sequel.cariInteger("select count(*) from penilaian_medis_igd where no_rawat=?", lblNoRawat.getText()) > 0) {
+        
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
         try {
-            param.put("lokalis", getClass().getResource("/picture/semua.png").openStream());
+            // Setup parameter dasar
+            param.put("namars", akses.getnamars());
+            param.put("alamatrs", akses.getalamatrs());
+            param.put("kotars", akses.getkabupatenrs());
+            param.put("propinsirs", akses.getpropinsirs());
+            param.put("kontakrs", akses.getkontakrs());
+            param.put("emailrs", akses.getemailrs());
+            param.put("logo", Sequel.cariGambar("select setting.logo from setting"));
             
-            String nik = tbRalan.getValueAt(tbRalan.getSelectedRow(), 5).toString();
-            String fingerPrint = Sequel.cariIsi("SELECT sha1(sidikjari.sidikjari) FROM sidikjari INNER JOIN pegawai ON pegawai.id = sidikjari.id WHERE pegawai.nik = ?", nik);
-            String namaPegawai = tbRalan.getValueAt(tbRalan.getSelectedRow(), 6).toString();
-            String tanggalTriase = tbRalan.getValueAt(tbRalan.getSelectedRow(), 7).toString();
-
-            param.put("finger", "Dikeluarkan di " + akses.getnamars() + ", Kabupaten/Kota " + akses.getkabupatenrs()
-                    + "\nDitandatangani secara elektronik oleh " + namaPegawai
-                    + "\nID " + (fingerPrint.isEmpty() ? nik : fingerPrint)
-                    + "\n" + Valid.SetTgl3(tanggalTriase));
-
-            JasperPrint awalmedis = JasperFillManager.fillReport("./report/rptCetakPenilaianAwalMedisIGD.jasper", param, connect);
+            // Load gambar lokalis dengan error handling
+            try {
+                InputStream lokalisStream = getClass().getResourceAsStream("/picture/semua.png");
+                if (lokalisStream != null) {
+                    param.put("lokalis", lokalisStream);
+                } else {
+                    System.err.println("Warning: File semua.png tidak ditemukan");
+                }
+            } catch (Exception e) {
+                System.err.println("Error loading lokalis image: " + e.getMessage());
+            }
+            
+            // Ambil data dari tabel untuk fingerprint
+            String nikDokter = "";
+            String nmDokter = "";
+            String tanggalPenilaian = "";
+            
+            try (PreparedStatement psFingerData = koneksi.prepareStatement(
+                    "select penilaian_medis_igd.kd_dokter, dokter.nm_dokter, penilaian_medis_igd.tanggal " +
+                    "from penilaian_medis_igd inner join dokter on penilaian_medis_igd.kd_dokter=dokter.kd_dokter " +
+                    "where penilaian_medis_igd.no_rawat=?")) {
+                psFingerData.setString(1, lblNoRawat.getText());
+                try (ResultSet rsFingerData = psFingerData.executeQuery()) {
+                    if (rsFingerData.next()) {
+                        nikDokter = rsFingerData.getString("kd_dokter");
+                        nmDokter = rsFingerData.getString("nm_dokter");
+                        tanggalPenilaian = rsFingerData.getString("tanggal");
+                    } else {
+                        System.err.println("Warning: Data dokter tidak ditemukan untuk no_rawat: " + lblNoRawat.getText());
+                    }
+                }
+            }
+            
+            // Validasi data dokter
+            if (nikDokter.isEmpty() || nmDokter.isEmpty()) {
+                System.err.println("Error: Data dokter tidak lengkap untuk no_rawat: " + lblNoRawat.getText());
+                return;
+            }
+            
+            // Setup fingerprint
+            String finger = Sequel.cariIsi(
+                "select sha1(sidikjari.sidikjari) from sidikjari " +
+                "inner join pegawai on pegawai.id=sidikjari.id " +
+                "where pegawai.nik=?", nikDokter);
+            
+            param.put("finger", 
+                "Dikeluarkan di " + akses.getnamars() + 
+                ", Kabupaten/Kota " + akses.getkabupatenrs() + 
+                "\nDitandatangani secara elektronik oleh " + nmDokter + 
+                "\nID " + (finger.isEmpty() ? nikDokter : finger) + 
+                "\n" + Valid.SetTgl3(tanggalPenilaian));
+            
+            // Query lengkap data penilaian awal medis IGD
+            String queryAwalMedis = 
+                "select reg_periksa.no_rawat, pasien.no_rkm_medis, pasien.nm_pasien, " +
+                "if(pasien.jk='L','Laki-Laki','Perempuan') as jk, pasien.tgl_lahir, " +
+                "penilaian_medis_igd.tanggal, penilaian_medis_igd.kd_dokter, " +
+                "COALESCE(penilaian_medis_igd.anamnesis,'') as anamnesis, " +
+                "COALESCE(penilaian_medis_igd.hubungan,'') as hubungan, " +
+                "COALESCE(penilaian_medis_igd.keluhan_utama,'') as keluhan_utama, " +
+                "COALESCE(penilaian_medis_igd.rps,'') as rps, " +
+                "COALESCE(penilaian_medis_igd.rpk,'') as rpk, " +
+                "COALESCE(penilaian_medis_igd.rpd,'') as rpd, " +
+                "COALESCE(penilaian_medis_igd.rpo,'') as rpo, " +
+                "COALESCE(penilaian_medis_igd.alergi,'') as alergi, " +
+                "COALESCE(penilaian_medis_igd.keadaan,'') as keadaan, " +
+                "COALESCE(penilaian_medis_igd.gcs,'') as gcs, " +
+                "COALESCE(penilaian_medis_igd.kesadaran,'') as kesadaran, " +
+                "COALESCE(penilaian_medis_igd.td,'') as td, " +
+                "COALESCE(penilaian_medis_igd.nadi,'') as nadi, " +
+                "COALESCE(penilaian_medis_igd.rr,'') as rr, " +
+                "COALESCE(penilaian_medis_igd.suhu,'') as suhu, " +
+                "COALESCE(penilaian_medis_igd.spo,'') as spo, " +
+                "COALESCE(penilaian_medis_igd.bb,'') as bb, " +
+                "COALESCE(penilaian_medis_igd.tb,'') as tb, " +
+                "COALESCE(penilaian_medis_igd.kepala,'') as kepala, " +
+                "COALESCE(penilaian_medis_igd.mata,'') as mata, " +
+                "COALESCE(penilaian_medis_igd.gigi,'') as gigi, " +
+                "COALESCE(penilaian_medis_igd.leher,'') as leher, " +
+                "COALESCE(penilaian_medis_igd.thoraks,'') as thoraks, " +
+                "COALESCE(penilaian_medis_igd.abdomen,'') as abdomen, " +
+                "COALESCE(penilaian_medis_igd.ekstremitas,'') as ekstremitas, " +
+                "COALESCE(penilaian_medis_igd.genital,'') as genital, " +
+                "COALESCE(penilaian_medis_igd.ket_fisik,'') as ket_fisik, " +
+                "COALESCE(penilaian_medis_igd.ket_lokalis,'') as ket_lokalis, " +
+                "COALESCE(penilaian_medis_igd.ekg,'') as ekg, " +
+                "COALESCE(penilaian_medis_igd.rad,'') as rad, " +
+                "COALESCE(penilaian_medis_igd.lab,'') as lab, " +
+                "COALESCE(penilaian_medis_igd.diagnosis,'') as diagnosis, " +
+                "COALESCE(penilaian_medis_igd.tata,'') as tata, " +
+                "dokter.nm_dokter " +
+                "from reg_periksa " +
+                "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
+                "inner join penilaian_medis_igd on reg_periksa.no_rawat=penilaian_medis_igd.no_rawat " +
+                "inner join dokter on penilaian_medis_igd.kd_dokter=dokter.kd_dokter " +
+                "where penilaian_medis_igd.no_rawat=?";
+            
+            // Execute query dan generate report
+            ps = koneksi.prepareStatement(queryAwalMedis);
+            ps.setString(1, lblNoRawat.getText());
+            rs = ps.executeQuery();
+            
+            // Cek apakah ada data
+            if (!rs.isBeforeFirst()) {
+                System.err.println("Data penilaian medis IGD tidak ditemukan untuk no_rawat: " + lblNoRawat.getText());
+                return;
+            }
+            
+            // Buat JRResultSetDataSource dan generate report
+            JRResultSetDataSource jrRS = new JRResultSetDataSource(rs);
+            JasperPrint awalmedis = JasperFillManager.fillReport(
+                    "./report/rptCetakPenilaianAwalMedisIGD.jasper", 
+                    param, 
+                    jrRS);
             jasperPrintList.add(awalmedis);
+            
+        } catch (SQLException sqle) {
+            Logger.getLogger(DlgGabungBerkasKlaimRalan.class.getName())
+                    .log(Level.SEVERE, "SQL Error saat memproses awal medis IGD", sqle);
+            System.err.println("SQL Error Detail: " + sqle.getMessage());
+            sqle.printStackTrace();
+        } catch (JRException jre) {
+            Logger.getLogger(DlgGabungBerkasKlaimRalan.class.getName())
+                    .log(Level.SEVERE, "Jasper Report Error saat memproses awal medis IGD", jre);
+            System.err.println("Jasper Error Detail: " + jre.getMessage());
+            jre.printStackTrace();
         } catch (Exception ex) {
-            Logger.getLogger(DlgGabungBerkasKlaimRalan.class.getName()).log(Level.SEVERE, "Error saat memproses awal medis IGD", ex);
+            Logger.getLogger(DlgGabungBerkasKlaimRalan.class.getName())
+                    .log(Level.SEVERE, "Error saat memproses awal medis IGD", ex);
+            System.err.println("General Error Detail: " + ex.getMessage());
+            ex.printStackTrace();
+        } finally {
+            // ✅ CRITICAL: Pastikan resources selalu di-close
+            try {
+                if (rs != null && !rs.isClosed()) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                System.err.println("Error closing ResultSet: " + e.getMessage());
+            }
+            
+            try {
+                if (ps != null && !ps.isClosed()) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                System.err.println("Error closing PreparedStatement: " + e.getMessage());
+            }
         }
     }
 }
-
 /**
  * Memproses Surat Keterangan Sehat (SKE)
  */
@@ -2329,7 +2475,6 @@ private String getRincianObatRacikan(ResultSet rsracikan) throws Exception {
     
     return rincianobat;
 }
-
 /**
  * Export jasper prints ke PDF
  */
@@ -2577,12 +2722,12 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             semua = TCari.getText().trim().equals("");
             pskasir = koneksi.prepareStatement("select reg_periksa.no_rawat,concat(reg_periksa.tgl_registrasi,' ',reg_periksa.jam_reg) as tgl_registrasi,reg_periksa.jam_reg,reg_periksa.kd_dokter,reg_periksa.no_rkm_medis,reg_periksa.kd_poli,reg_periksa.kd_pj,"
                     + "concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,pasien.nm_pasien,poliklinik.nm_poli,bridging_sep.no_sep as sep,bridging_sep_internal.no_sep as sep_internal,penjab.png_jawab,dokter.nm_dokter, "
-                    + "if((select count(*) from resume_pasien where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as resume,"
-                    + "if((select count(*) from periksa_lab where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as hasillab,"
-                    + "if((select count(*) from periksa_radiologi where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as hasilrad, "
-                    + "if((select count(*) from data_triase_igd where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as triase_igd, "
-                    + "if((select count(*) from penilaian_medis_igd where no_rawat=reg_periksa.no_rawat)>0,'Ada','') as medis_igd, "
-                    + "if((select count(*) from inacbg_klaim_baru2 where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as status_grouper "
+                    + "if((select count(*) from resume_pasien where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as resume,"
+                    + "if((select count(*) from periksa_lab where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as hasillab,"
+                    + "if((select count(*) from periksa_radiologi where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as hasilrad, "
+                    + "if((select count(*) from data_triase_igd where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as triase_igd, "
+                    + "if((select count(*) from penilaian_medis_igd where no_rawat=reg_periksa.no_rawat)>0,'Sudah','') as medis_igd, "
+                    + "if((select count(*) from inacbg_klaim_baru2 where no_rawat=reg_periksa.no_rawat)>0,'Sudah Dikirim','') as status_grouper "
                     + "from reg_periksa inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "
                     + "inner join poliklinik on reg_periksa.kd_poli=poliklinik.kd_poli "
                     + "left join bridging_sep on bridging_sep.no_rawat=reg_periksa.no_rawat and bridging_sep.jnspelayanan='2' "
@@ -2653,7 +2798,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             lblNamaPasien.setText(tbRalan.getValueAt(tbRalan.getSelectedRow(), 4).toString());
 
             if (Sequel.cariInteger("select count(*) from resume_pasien where no_rawat=?", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnResume.setText("Ada");
+                btnResume.setText("Sudah Ada");
                 btnResume.setEnabled(true);
             } else {
                 btnResume.setText("Tidak Ada");
@@ -2661,10 +2806,10 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             }
 
             if (Sequel.cariInteger("select count(*) from bridging_sep where no_rawat=? and jnspelayanan='2'", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnSEP.setText("Ada");
+                btnSEP.setText("Sudah Ada");
                 btnSEP.setEnabled(true);
             } else if (Sequel.cariInteger("select count(*) from bridging_sep_internal where no_rawat=? and jnspelayanan='2'", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnSEP.setText("Ada");
+                btnSEP.setText("Sudah Ada");
                 btnSEP.setEnabled(true);
             } else {
                 btnSEP.setText("Tidak Ada");
@@ -2672,7 +2817,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             }
 
             if (Sequel.cariInteger("select count(*) from periksa_lab where no_rawat=?", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnLab.setText("Ada");
+                btnLab.setText("Sudah Ada");
                 btnLab.setEnabled(true);
             } else {
                 btnLab.setText("Tidak Ada");
@@ -2680,7 +2825,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             }
 
             if (Sequel.cariInteger("select count(*) from periksa_radiologi where no_rawat=?", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnRad.setText("Ada");
+                btnRad.setText("Sudah Ada");
                 btnRad.setEnabled(true);
             } else {
                 btnRad.setText("Tidak Ada");
@@ -2688,7 +2833,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             }
 
             if (!Nota.getText().equals("")) {
-                btnBilling.setText("Ada");
+                btnBilling.setText("Sudah Ada");
                 btnBilling.setEnabled(true);
             } else {
                 btnBilling.setText("Tidak Ada");
@@ -2696,7 +2841,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             }
 
             if (Sequel.cariInteger("select count(*) from data_triase_igd where no_rawat=?", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnTriase.setText("Ada");
+                btnTriase.setText("Sudah Ada");
                 btnTriase.setEnabled(true);
             } else {
                 btnTriase.setText("Tidak Ada");
@@ -2704,7 +2849,7 @@ private void exportToPDF(List<JasperPrint> jasperPrintList) {
             }
 
             if (Sequel.cariInteger("select count(*) from penilaian_medis_igd where no_rawat=?", tbRalan.getValueAt(tbRalan.getSelectedRow(), 0).toString()) > 0) {
-                btnAwalMedis.setText("Ada");
+                btnAwalMedis.setText("Sudah Ada");
                 btnAwalMedis.setEnabled(true);
             } else {
                 btnAwalMedis.setText("Tidak Ada");
