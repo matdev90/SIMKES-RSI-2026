@@ -5979,7 +5979,7 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
         TInstruksi.setText("");
         TPemeriksaan.setText("");
         TPenilaian.setText("");
-        TAlergi.setText("");
+        TAlergi.setText("TIDAK ADA");
         TBerat.setText("");
         TTinggi.setText("");
         TNadi.setText("");
@@ -7297,7 +7297,7 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                                         tbPemeriksaan.setValueAt(Jabatan.getText(),tbPemeriksaan.getSelectedRow(), 25);
                                         TSuhu.setText("");TTensi.setText("");TNadi.setText("");TRespirasi.setText("");
                                         TTinggi.setText("");TBerat.setText("");TGCS.setText("");TKeluhan.setText("");
-                                        TPemeriksaan.setText("");TAlergi.setText("");LingkarPerut.setText("");
+                                        TPemeriksaan.setText("");TAlergi.setText("TIDAK ADA");LingkarPerut.setText("");
                                         TindakLanjut.setText("");TPenilaian.setText("");TInstruksi.setText("");
                                         SpO2.setText("");TEvaluasi.setText("");
                                 }   
@@ -7348,7 +7348,7 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                                                     tbPemeriksaan.setValueAt(Jabatan.getText(),tbPemeriksaan.getSelectedRow(), 25);
                                                     TSuhu.setText("");TTensi.setText("");TNadi.setText("");TRespirasi.setText("");
                                                     TTinggi.setText("");TBerat.setText("");TGCS.setText("");TKeluhan.setText("");
-                                                    TPemeriksaan.setText("");TAlergi.setText("");LingkarPerut.setText("");
+                                                    TPemeriksaan.setText("");TAlergi.setText("TIDAK ADA");LingkarPerut.setText("");
                                                     TindakLanjut.setText("");TPenilaian.setText("");TInstruksi.setText("");
                                                     SpO2.setText("");TEvaluasi.setText("");
                                             }
@@ -15756,7 +15756,7 @@ private void tbPemeriksaanTbakKeyReleased(java.awt.event.KeyEvent evt) {
                                     });
                                     TSuhu.setText("");TTensi.setText("");TNadi.setText("");TRespirasi.setText("");
                                     TTinggi.setText("");TBerat.setText("");TGCS.setText("");TKeluhan.setText("");
-                                    TPemeriksaan.setText("");TAlergi.setText("");LingkarPerut.setText("");
+                                    TPemeriksaan.setText("");TAlergi.setText("TIDAK ADA");LingkarPerut.setText("");
                                     TindakLanjut.setText("");TPenilaian.setText("");TInstruksi.setText("");SpO2.setText("");
                                     TEvaluasi.setText("");cmbKesadaran.setSelectedIndex(0);
                                     LCount.setText(""+tabModePemeriksaan.getRowCount());
@@ -15776,7 +15776,7 @@ private void tbPemeriksaanTbakKeyReleased(java.awt.event.KeyEvent evt) {
                                         });
                                         TSuhu.setText("");TTensi.setText("");TNadi.setText("");TRespirasi.setText("");
                                         TTinggi.setText("");TBerat.setText("");TGCS.setText("");TKeluhan.setText("");
-                                        TPemeriksaan.setText("");TAlergi.setText("");LingkarPerut.setText("");
+                                        TPemeriksaan.setText("");TAlergi.setText("TIDAK ADA");LingkarPerut.setText("");
                                         TindakLanjut.setText("");TPenilaian.setText("");TInstruksi.setText("");SpO2.setText("");
                                         TEvaluasi.setText("");cmbKesadaran.setSelectedIndex(0);
                                         LCount.setText(""+tabModePemeriksaan.getRowCount());
