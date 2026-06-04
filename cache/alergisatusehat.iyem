@@ -177,7 +177,7 @@
     { "keyword": "paraben", "category": "other", "coding_system": "http://snomed.info/sct", "coding_code": "256440009", "coding_display": "Food preservative", "text": "Alergi pengawet makanan (sulfit, benzoat, paraben)" },
     { "keyword": "makanan kemasan", "category": "other", "coding_system": "http://snomed.info/sct", "coding_code": "256440009", "coding_display": "Food preservative", "text": "Alergi pengawet makanan (sulfit, benzoat, paraben)" },
     { "keyword": "additif", "category": "other", "coding_system": "http://snomed.info/sct", "coding_code": "256440009", "coding_display": "Food preservative", "text": "Alergi pengawet makanan (sulfit, benzoat, paraben)" },
-	{ "keyword": "tidak ada", "category": "medication", "coding_system": "http://snomed.info/sct", "coding_code": "716186003", "coding_display": "No known allergy", "text": "Tidak Ada Alergi yang Diketahui" },
+	  { "keyword": "tidak ada", "category": "medication", "coding_system": "http://snomed.info/sct", "coding_code": "716186003", "coding_display": "No known allergy", "text": "Tidak Ada Alergi yang Diketahui" },
     { "keyword": "tidak ada alergi", "category": "medication", "coding_system": "http://snomed.info/sct", "coding_code": "716186003", "coding_display": "No known allergy", "text": "Tidak Ada Alergi yang Diketahui" },
     { "keyword": "nkda", "category": "medication", "coding_system": "http://snomed.info/sct", "coding_code": "409137002", "coding_display": "No known drug allergy", "text": "Tidak Ada Alergi Obat yang Diketahui" }
   ]
