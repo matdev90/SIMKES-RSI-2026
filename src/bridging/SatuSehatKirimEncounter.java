@@ -617,7 +617,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                             response = root.path("id");
                             if(!response.asText().equals("")){
                                 idepisode=response.asText();
-                                Sequel.menyimpan("satu_sehat_episodeofcare","?,?","No.Rawat",2,new String[]{
+                                Sequel.menyimpan("satu_sehat_episode_of_care","?,?,?,?,?","No.Rawat",5,new String[]{
                                     tbObat.getValueAt(i,2).toString(),response.asText()
                                 });
                             }

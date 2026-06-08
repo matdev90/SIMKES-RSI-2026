@@ -2499,8 +2499,21 @@ public final class SatuSehatKirimObservationTTV extends javax.swing.JDialog {
                                         "}," +
                                         "\"effectiveDateTime\": \""+tbKesadaran.getValueAt(i,13).toString()+"T"+tbKesadaran.getValueAt(i,14).toString()+"+07:00\"," +
                                         "\"valueCodeableConcept\": {" +
-                                            "\"text\": \""+tbKesadaran.getValueAt(i,10).toString().replaceAll("Compos Mentis","Alert").replaceAll("Somnolence","Voice").replaceAll("Sopor","Pain").replaceAll("Coma","Unresponsive")+"\"" +
-                                        "}" +
+                                        "\"coding\": [{" +
+                                            "\"system\": \"http://snomed.info/sct\"," +
+                                            "\"code\": \""+getKodeACVPU(tbKesadaran.getValueAt(i,10).toString())+"\"," +
+                                            "\"display\": \""+tbKesadaran.getValueAt(i,10).toString()
+                                                .replaceAll("Compos Mentis","Alert")
+                                                .replaceAll("Somnolence","Voice")
+                                                .replaceAll("Sopor","Pain")
+                                                .replaceAll("Coma","Unresponsive")+"\"" +
+                                        "}]," +
+                                        "\"text\": \""+tbKesadaran.getValueAt(i,10).toString()
+                                            .replaceAll("Compos Mentis","Alert")
+                                            .replaceAll("Somnolence","Voice")
+                                            .replaceAll("Sopor","Pain")
+                                            .replaceAll("Coma","Unresponsive")+"\"" +
+                                    "}" +
                                    "}";
                             System.out.println("URL : "+link+"/Observation");
                             System.out.println("Request JSON : "+json);
@@ -2589,6 +2602,12 @@ public final class SatuSehatKirimObservationTTV extends javax.swing.JDialog {
                                             "\"display\": \"Pemeriksaan Fisik Tensi di "+tbTensi.getValueAt(i,7).toString().replaceAll("Ralan","Rawat Jalan/IGD").replaceAll("Ranap","Rawat Inap")+", Pasien "+tbTensi.getValueAt(i,4).toString()+" Pada Tanggal "+tbTensi.getValueAt(i,13).toString()+" Jam "+tbTensi.getValueAt(i,14).toString()+"\"" +
                                         "}," +
                                         "\"effectiveDateTime\": \""+tbTensi.getValueAt(i,13).toString()+"T"+tbTensi.getValueAt(i,14).toString()+"+07:00\"," +
+                                        "\"valueQuantity\": {" +
+                                            "\"value\": "+sistole+"," +
+                                            "\"unit\": \"mmHg\"," +
+                                            "\"system\": \"http://unitsofmeasure.org\"," +
+                                            "\"code\": \"mm[Hg]\"" +
+                                        "}," +
                                         "\"component\" : ["+
                                             "{" +
                                                 "\"code\" : {" +
@@ -3362,7 +3381,20 @@ public final class SatuSehatKirimObservationTTV extends javax.swing.JDialog {
                                         "}," +
                                         "\"effectiveDateTime\": \""+tbKesadaran.getValueAt(i,13).toString()+"T"+tbKesadaran.getValueAt(i,14).toString()+"+07:00\"," +
                                         "\"valueCodeableConcept\": {" +
-                                            "\"text\": \""+tbKesadaran.getValueAt(i,10).toString().replaceAll("Compos Mentis","Alert").replaceAll("Somnolence","Voice").replaceAll("Sopor","Pain").replaceAll("Coma","Unresponsive")+"\"" +
+                                        "\"coding\": [{" +
+                                            "\"system\": \"http://snomed.info/sct\"," +
+                                            "\"code\": \""+getKodeACVPU(tbKesadaran.getValueAt(i,10).toString())+"\"," +
+                                            "\"display\": \""+tbKesadaran.getValueAt(i,10).toString()
+                                                .replaceAll("Compos Mentis","Alert")
+                                                .replaceAll("Somnolence","Voice")
+                                                .replaceAll("Sopor","Pain")
+                                                .replaceAll("Coma","Unresponsive")+"\"" +
+                                        "}]," +
+                                        "\"text\": \""+tbKesadaran.getValueAt(i,10).toString()
+                                            .replaceAll("Compos Mentis","Alert")
+                                            .replaceAll("Somnolence","Voice")
+                                            .replaceAll("Sopor","Pain")
+                                            .replaceAll("Coma","Unresponsive")+"\"" +
                                         "}" +
                                    "}";
                             System.out.println("URL : "+link+"/Observation/"+tbKesadaran.getValueAt(i,15).toString());
@@ -3427,6 +3459,12 @@ public final class SatuSehatKirimObservationTTV extends javax.swing.JDialog {
                                             "\"display\": \"Pemeriksaan Fisik Tensi di "+tbTensi.getValueAt(i,7).toString().replaceAll("Ralan","Rawat Jalan/IGD").replaceAll("Ranap","Rawat Inap")+", Pasien "+tbTensi.getValueAt(i,4).toString()+" Pada Tanggal "+tbTensi.getValueAt(i,13).toString()+" Jam "+tbTensi.getValueAt(i,14).toString()+"\"" +
                                         "}," +
                                         "\"effectiveDateTime\": \""+tbTensi.getValueAt(i,13).toString()+"T"+tbTensi.getValueAt(i,14).toString()+"+07:00\"," +
+                                        "\"valueQuantity\": {" +
+                                            "\"value\": "+sistole+"," +
+                                            "\"unit\": \"mmHg\"," +
+                                            "\"system\": \"http://unitsofmeasure.org\"," +
+                                            "\"code\": \"mm[Hg]\"" +
+                                        "}," +
                                         "\"component\" : ["+
                                             "{" +
                                                 "\"code\" : {" +
@@ -4028,9 +4066,9 @@ public final class SatuSehatKirimObservationTTV extends javax.swing.JDialog {
                    "inner join pegawai on pemeriksaan_ralan.nip=pegawai.nik left join satu_sehat_observationttvnadi on satu_sehat_observationttvnadi.no_rawat=pemeriksaan_ralan.no_rawat "+
                    "and satu_sehat_observationttvnadi.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_observationttvnadi.jam_rawat=pemeriksaan_ralan.jam_rawat "+
                    "and satu_sehat_observationttvnadi.status='Ralan' where pemeriksaan_ralan.nadi<>'' and reg_periksa.tgl_registrasi between ? and ? "+
-                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.tgl_registrasi like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ? or "+
-                   "reg_periksa.stts like ?)"));
+                    (TCari.getText().equals("") ? "" : "and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "
+                    + "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ? or "
+                    + "reg_periksa.stts like ?)"));
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                 ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
@@ -4747,6 +4785,21 @@ public final class SatuSehatKirimObservationTTV extends javax.swing.JDialog {
     
     public JTable getTable(){
         return tbSuhu;
+    }
+    
+    private String getKodeACVPU(String kesadaran) {
+        switch (kesadaran.trim()) {
+            case "Compos Mentis":
+                return "248234008"; // Alert
+            case "Somnolence":
+                return "271782001"; // Voice  
+            case "Sopor":
+                return "271813007"; // Pain
+            case "Coma":
+                return "371632003"; // Unresponsive
+            default:
+                return "248234008"; // fallback Alert
+        }
     }
     
     private void runBackground(Runnable task) {
