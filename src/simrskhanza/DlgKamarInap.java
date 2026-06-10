@@ -65,6 +65,7 @@ import java.sql.ResultSet;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -5124,7 +5125,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         LCount.setText("Load Data...");
         LCount.setName("LCount"); // NOI18N
-        LCount.setPreferredSize(new java.awt.Dimension(450, 23));
+        LCount.setPreferredSize(new java.awt.Dimension(950, 23));
         panelGlass10.add(LCount);
 
         PanelCariUtama.add(panelGlass10, java.awt.BorderLayout.PAGE_END);
@@ -19210,143 +19211,232 @@ public class DlgKamarInap extends javax.swing.JDialog {
     private javax.swing.JMenu MnHasilUSG,MnHasilEndoskopi,MnCatatanObservasi,MnEdukasi,MnSuratPersetujuan,MnHasilPemeriksaanAlat;
     
     private void tampil() {
-        final int[] jumlahLamaLebihDari3 = {0};
-        if(ceksukses==false){
-            ceksukses=true;
-            if(R1.isSelected()==true){
-                kmr=" kamar_inap.stts_pulang='-' and reg_periksa.status_bayar like '%"+cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua","")+"%' ";
-                if(!BangsalCari.getText().equals("")){
-                    kmr=" kamar_inap.stts_pulang='-' and bangsal.nm_bangsal='"+BangsalCari.getText()+"' and reg_periksa.status_bayar like '%"+cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua","")+"%' ";
-                }
-            }else if(R2.isSelected()==true){
-                kmr=" kamar_inap.tgl_masuk between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' and reg_periksa.status_bayar like '%"+cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua","")+"%' ";
-                if(!BangsalCari.getText().equals("")){
-                    kmr=" kamar_inap.tgl_masuk between '"+Valid.SetTgl(DTPCari1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari2.getSelectedItem()+"")+"' and bangsal.nm_bangsal='"+BangsalCari.getText()+"' and reg_periksa.status_bayar like '%"+cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua","")+"%' ";
-                }
-            }else if(R3.isSelected()==true){
-                kmr=" kamar_inap.tgl_keluar between '"+Valid.SetTgl(DTPCari3.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari4.getSelectedItem()+"")+"' and reg_periksa.status_bayar like '%"+cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua","")+"%' ";           
-                if(!BangsalCari.getText().equals("")){
-                    kmr=" kamar_inap.tgl_keluar between '"+Valid.SetTgl(DTPCari3.getSelectedItem()+"")+"' and '"+Valid.SetTgl(DTPCari4.getSelectedItem()+"")+"' and bangsal.nm_bangsal='"+BangsalCari.getText()+"' and reg_periksa.status_bayar like '%"+cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua","")+"%' ";
-                }
-            }
+    final int[] jumlahLamaLebihDari3 = {0};
+    final List<String[]> pasienPeringatan = new ArrayList<>(); // [status, noRawat, nmPasien, lama]
 
-            key=kmr+" "+terbitsep;
-            if(!TCari.getText().equals("")){
-                key= kmr+"and (kamar_inap.no_rawat like '%"+TCari.getText().trim()+"%' or reg_periksa.no_rkm_medis like '%"+TCari.getText().trim()+"%' or pasien.nm_pasien like '%"+TCari.getText().trim()+"%' or "+
-                   "concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) like '%"+TCari.getText().trim()+"%' or kamar_inap.kd_kamar like '%"+TCari.getText().trim()+"%' or "+
-                   "bangsal.nm_bangsal like '%"+TCari.getText().trim()+"%' or kamar_inap.diagnosa_awal like '%"+TCari.getText().trim()+"%' or kamar_inap.diagnosa_akhir like '%"+TCari.getText().trim()+"%' or "+
-                   "kamar_inap.tgl_masuk like '%"+TCari.getText().trim()+"%' or dokter.nm_dokter like '%"+TCari.getText().trim()+"%' or kamar_inap.stts_pulang like '%"+TCari.getText().trim()+"%' or "+
-                   "kamar_inap.tgl_keluar like '%"+TCari.getText().trim()+"%' or penjab.png_jawab like '%"+TCari.getText().trim()+"%' or pasien.agama like '%"+TCari.getText().trim()+"%') "+terbitsep;
-            }
+    if (ceksukses == false) {
+        ceksukses = true;
 
-            Valid.tabelKosong(tabMode);
-            new SwingWorker<Void, Object[]>() {
-                @Override
-                protected Void doInBackground() {
-                    try{
-                        ps=koneksi.prepareStatement(
-                           "select kamar_inap.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) as alamat,reg_periksa.p_jawab,reg_periksa.hubunganpj,"+
-                           "penjab.png_jawab,concat(kamar_inap.kd_kamar,' ',bangsal.nm_bangsal) as kamar,kamar_inap.trf_kamar,kamar_inap.diagnosa_awal,kamar_inap.diagnosa_akhir," +
-                           "kamar_inap.tgl_masuk,kamar_inap.jam_masuk,if(kamar_inap.tgl_keluar='0000-00-00','',kamar_inap.tgl_keluar) as tgl_keluar,if(kamar_inap.jam_keluar='00:00:00','',kamar_inap.jam_keluar) as jam_keluar,"+
-                           "kamar_inap.ttl_biaya,kamar_inap.stts_pulang,kamar_inap.lama,dokter.nm_dokter,kamar_inap.kd_kamar,reg_periksa.kd_pj,concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,reg_periksa.status_bayar,bs.no_sep, "+
-                           "pasien.agama from kamar_inap inner join reg_periksa on kamar_inap.no_rawat=reg_periksa.no_rawat inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                           "inner join kamar on kamar_inap.kd_kamar=kamar.kd_kamar inner join bangsal on kamar.kd_bangsal=bangsal.kd_bangsal inner join kelurahan on pasien.kd_kel=kelurahan.kd_kel "+
-                           "inner join kecamatan on pasien.kd_kec=kecamatan.kd_kec inner join kabupaten on pasien.kd_kab=kabupaten.kd_kab inner join dokter on reg_periksa.kd_dokter=dokter.kd_dokter "+
-                           "inner join penjab on reg_periksa.kd_pj=penjab.kd_pj "+
-                           "LEFT JOIN ( " +
-                            "SELECT no_rawat, MAX(no_sep) AS no_sep " +
-                            "FROM bridging_sep " +
-                            "WHERE jnspelayanan = '1' " +
-                            "GROUP BY no_rawat " +
-                            ") bs ON bs.no_rawat = reg_periksa.no_rawat " +        
-                           (namadokter.equals("")?"where "+key+" "+order:"inner join dpjp_ranap on dpjp_ranap.no_rawat=reg_periksa.no_rawat where dpjp_ranap.kd_dokter='"+namadokter+"' and "+key+" "+order));
-                        try {
-                            rs=ps.executeQuery();
-                            i=0;
-                            while(rs.next()){  
-                                i++;
-                                publish(new Object[]{
-                                    rs.getString("no_rawat"),rs.getString("no_rkm_medis"),rs.getString("nm_pasien")+" ("+rs.getString("umur")+")",
-                                    rs.getString("alamat"),rs.getString("p_jawab"),rs.getString("hubunganpj"),rs.getString("png_jawab"),
-                                    rs.getString("kamar"),Valid.SetAngka(rs.getDouble("trf_kamar")),rs.getString("diagnosa_awal"),
-                                    rs.getString("diagnosa_akhir"),rs.getString("tgl_masuk"),rs.getString("jam_masuk"),rs.getString("tgl_keluar"),
-                                    rs.getString("jam_keluar"),Valid.SetAngka(rs.getDouble("ttl_biaya")),rs.getString("stts_pulang"),
-                                    rs.getString("lama"),rs.getString("nm_dokter"),rs.getString("kd_kamar"),rs.getString("status_bayar"),rs.getString("agama"),rs.getString("no_sep")
-                                });
-                                
-                                // Tambahan logika untuk menghitung "lama > 3"
-                                try {
-                                    String lamaStr = rs.getString("lama");
-                                    int lama = Integer.parseInt(rs.getString("lama"));
-                                    if (lama > 3) {
+        // === Build WHERE clause ===
+        String statusBayar = cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua", "");
+        String bangsalFilter = BangsalCari.getText().trim();
+
+        if (R1.isSelected()) {
+            kmr = "kamar_inap.stts_pulang='-' AND reg_periksa.status_bayar LIKE ?";
+            if (!bangsalFilter.isEmpty()) {
+                kmr = "kamar_inap.stts_pulang='-' AND bangsal.nm_bangsal=? AND reg_periksa.status_bayar LIKE ?";
+            }
+        } else if (R2.isSelected()) {
+            kmr = "kamar_inap.tgl_masuk BETWEEN ? AND ? AND reg_periksa.status_bayar LIKE ?";
+            if (!bangsalFilter.isEmpty()) {
+                kmr = "kamar_inap.tgl_masuk BETWEEN ? AND ? AND bangsal.nm_bangsal=? AND reg_periksa.status_bayar LIKE ?";
+            }
+        } else if (R3.isSelected()) {
+            kmr = "kamar_inap.tgl_keluar BETWEEN ? AND ? AND reg_periksa.status_bayar LIKE ?";
+            if (!bangsalFilter.isEmpty()) {
+                kmr = "kamar_inap.tgl_keluar BETWEEN ? AND ? AND bangsal.nm_bangsal=? AND reg_periksa.status_bayar LIKE ?";
+            }
+        }
+
+        key = kmr + " " + terbitsep;
+
+        String searchText = TCari.getText().trim();
+        if (!searchText.isEmpty()) {
+            key = kmr +
+                " AND (kamar_inap.no_rawat LIKE ? OR reg_periksa.no_rkm_medis LIKE ? OR pasien.nm_pasien LIKE ? OR " +
+                "concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) LIKE ? OR " +
+                "kamar_inap.kd_kamar LIKE ? OR bangsal.nm_bangsal LIKE ? OR kamar_inap.diagnosa_awal LIKE ? OR " +
+                "kamar_inap.diagnosa_akhir LIKE ? OR kamar_inap.tgl_masuk LIKE ? OR dokter.nm_dokter LIKE ? OR " +
+                "kamar_inap.stts_pulang LIKE ? OR kamar_inap.tgl_keluar LIKE ? OR penjab.png_jawab LIKE ? OR " +
+                "pasien.agama LIKE ?) " + terbitsep;
+        }
+
+        Valid.tabelKosong(tabMode);
+
+        // Simpan nilai final untuk dipakai di SwingWorker
+        final String finalStatusBayar = "%" + statusBayar + "%";
+        final String finalBangsalFilter = bangsalFilter;
+        final String finalSearchText = searchText;
+        final String finalKey = key;
+
+        new SwingWorker<Void, Object[]>() {
+            @Override
+            protected Void doInBackground() {
+                String sql =
+                    "SELECT kamar_inap.no_rawat, reg_periksa.no_rkm_medis, pasien.nm_pasien, " +
+                    "concat(pasien.alamat,', ',kelurahan.nm_kel,', ',kecamatan.nm_kec,', ',kabupaten.nm_kab) AS alamat, " +
+                    "reg_periksa.p_jawab, reg_periksa.hubunganpj, penjab.png_jawab, " +
+                    "concat(kamar_inap.kd_kamar,' ',bangsal.nm_bangsal) AS kamar, " +
+                    "kamar_inap.trf_kamar, kamar_inap.diagnosa_awal, kamar_inap.diagnosa_akhir, " +
+                    "kamar_inap.tgl_masuk, kamar_inap.jam_masuk, " +
+                    "IF(kamar_inap.tgl_keluar='0000-00-00','',kamar_inap.tgl_keluar) AS tgl_keluar, " +
+                    "IF(kamar_inap.jam_keluar='00:00:00','',kamar_inap.jam_keluar) AS jam_keluar, " +
+                    "kamar_inap.ttl_biaya, kamar_inap.stts_pulang, kamar_inap.lama, dokter.nm_dokter, " +
+                    "kamar_inap.kd_kamar, reg_periksa.kd_pj, " +
+                    "concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur) AS umur, " +
+                    "reg_periksa.status_bayar, bs.no_sep, pasien.agama " +
+                    "FROM kamar_inap " +
+                    "INNER JOIN reg_periksa ON kamar_inap.no_rawat=reg_periksa.no_rawat " +
+                    "INNER JOIN pasien ON reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
+                    "INNER JOIN kamar ON kamar_inap.kd_kamar=kamar.kd_kamar " +
+                    "INNER JOIN bangsal ON kamar.kd_bangsal=bangsal.kd_bangsal " +
+                    "INNER JOIN kelurahan ON pasien.kd_kel=kelurahan.kd_kel " +
+                    "INNER JOIN kecamatan ON pasien.kd_kec=kecamatan.kd_kec " +
+                    "INNER JOIN kabupaten ON pasien.kd_kab=kabupaten.kd_kab " +
+                    "INNER JOIN dokter ON reg_periksa.kd_dokter=dokter.kd_dokter " +
+                    "INNER JOIN penjab ON reg_periksa.kd_pj=penjab.kd_pj " +
+                    "LEFT JOIN ( " +
+                        "SELECT no_rawat, MAX(no_sep) AS no_sep FROM bridging_sep " +
+                        "WHERE jnspelayanan='1' GROUP BY no_rawat " +
+                    ") bs ON bs.no_rawat=reg_periksa.no_rawat " +
+                    (namadokter.equals("") 
+                        ? "WHERE " + finalKey + " " + order 
+                        : "INNER JOIN dpjp_ranap ON dpjp_ranap.no_rawat=reg_periksa.no_rawat " +
+                          "WHERE dpjp_ranap.kd_dokter=? AND " + finalKey + " " + order);
+
+                try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+                    // === Bind parameter secara berurutan ===
+                    int idx = 1;
+
+                    if (!namadokter.isEmpty()) {
+                        ps.setString(idx++, namadokter);
+                    }
+
+                    // Bind filter bangsal / tanggal
+                    if (R1.isSelected()) {
+                        if (!finalBangsalFilter.isEmpty()) ps.setString(idx++, finalBangsalFilter);
+                        ps.setString(idx++, finalStatusBayar);
+                    } else if (R2.isSelected()) {
+                        ps.setString(idx++, Valid.SetTgl(DTPCari1.getSelectedItem() + ""));
+                        ps.setString(idx++, Valid.SetTgl(DTPCari2.getSelectedItem() + ""));
+                        if (!finalBangsalFilter.isEmpty()) ps.setString(idx++, finalBangsalFilter);
+                        ps.setString(idx++, finalStatusBayar);
+                    } else if (R3.isSelected()) {
+                        ps.setString(idx++, Valid.SetTgl(DTPCari3.getSelectedItem() + ""));
+                        ps.setString(idx++, Valid.SetTgl(DTPCari4.getSelectedItem() + ""));
+                        if (!finalBangsalFilter.isEmpty()) ps.setString(idx++, finalBangsalFilter);
+                        ps.setString(idx++, finalStatusBayar);
+                    }
+
+                    // Bind parameter pencarian teks
+                    if (!finalSearchText.isEmpty()) {
+                        String likeSearch = "%" + finalSearchText + "%";
+                        for (int j = 0; j < 14; j++) {
+                            ps.setString(idx++, likeSearch);
+                        }
+                    }
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            i++;
+                            publish(new Object[]{
+                                rs.getString("no_rawat"), rs.getString("no_rkm_medis"),
+                                rs.getString("nm_pasien") + " (" + rs.getString("umur") + ")",
+                                rs.getString("alamat"), rs.getString("p_jawab"),
+                                rs.getString("hubunganpj"), rs.getString("png_jawab"),
+                                rs.getString("kamar"), Valid.SetAngka(rs.getDouble("trf_kamar")),
+                                rs.getString("diagnosa_awal"), rs.getString("diagnosa_akhir"),
+                                rs.getString("tgl_masuk"), rs.getString("jam_masuk"),
+                                rs.getString("tgl_keluar"), rs.getString("jam_keluar"),
+                                Valid.SetAngka(rs.getDouble("ttl_biaya")), rs.getString("stts_pulang"),
+                                rs.getString("lama"), rs.getString("nm_dokter"),
+                                rs.getString("kd_kamar"), rs.getString("status_bayar"),
+                                rs.getString("agama"), rs.getString("no_sep")
+                            });
+
+                            // Ganti logika lama dengan ini
+                            try {
+                                int lama = Integer.parseInt(rs.getString("lama"));
+                                String pngJawab = rs.getString("png_jawab");
+                                String nmPasien = rs.getString("nm_pasien");
+                                String noRawat = rs.getString("no_rawat");
+
+                                if ("BPJS".equalsIgnoreCase(pngJawab)) {
+                                    if (lama == 2) {
+                                        // Mendekati batas — oranye
+                                        pasienPeringatan.add(new String[]{"MENDEKATI", noRawat, nmPasien, String.valueOf(lama)});
+                                    } else if (lama >= 3) {
+                                        // Sudah melanggar — merah
                                         jumlahLamaLebihDari3[0]++;
+                                        pasienPeringatan.add(new String[]{"MELEWATI", noRawat, nmPasien, String.valueOf(lama)});
                                     }
-                                } catch (Exception e) {
-                                    // Optional: print/log jika ada error parsing lama
                                 }
+                            } catch (NumberFormatException ignored) {
+                            }
 
-                                psanak=koneksi.prepareStatement(
-                                    "select pasien.no_rkm_medis,pasien.nm_pasien,ranap_gabung.no_rawat2,concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur)as umur,pasien.no_peserta, "+
-                                    "concat(pasien.alamatpj,', ',pasien.kelurahanpj,', ',pasien.kecamatanpj,', ',pasien.kabupatenpj) as alamat "+
-                                    "from reg_periksa inner join pasien on pasien.no_rkm_medis=reg_periksa.no_rkm_medis "+
-                                    "inner join ranap_gabung on ranap_gabung.no_rawat2=reg_periksa.no_rawat where ranap_gabung.no_rawat=?");            
-                                try {
-                                    psanak.setString(1,rs.getString(1));
-                                    rs2=psanak.executeQuery();
-                                    if(rs2.next()){
+                            // === Query pasien anak/bayi ===
+                            String sqlAnak =
+                                "SELECT pasien.no_rkm_medis, pasien.nm_pasien, ranap_gabung.no_rawat2, " +
+                                "concat(reg_periksa.umurdaftar,' ',reg_periksa.sttsumur) AS umur, pasien.no_peserta, " +
+                                "concat(pasien.alamatpj,', ',pasien.kelurahanpj,', ',pasien.kecamatanpj,', ',pasien.kabupatenpj) AS alamat " +
+                                "FROM reg_periksa " +
+                                "INNER JOIN pasien ON pasien.no_rkm_medis=reg_periksa.no_rkm_medis " +
+                                "INNER JOIN ranap_gabung ON ranap_gabung.no_rawat2=reg_periksa.no_rawat " +
+                                "WHERE ranap_gabung.no_rawat=?";
+
+                            try (PreparedStatement psAnak = koneksi.prepareStatement(sqlAnak)) {
+                                psAnak.setString(1, rs.getString("no_rawat"));
+                                try (ResultSet rs2 = psAnak.executeQuery()) {
+                                    if (rs2.next()) {
                                         i++;
                                         publish(new Object[]{
-                                            "",rs2.getString("no_rkm_medis"),rs2.getString("nm_pasien")+" ("+rs2.getString("umur")+")",
-                                            rs.getString("alamat"),rs.getString("p_jawab"),rs.getString("hubunganpj"),rs.getString("png_jawab"),
-                                            rs.getString("kamar"),Valid.SetAngka(rs.getDouble("trf_kamar")*(pengaturankamarinap.getPersenHargaKamarBayi()/100)),"",
-                                            "",rs.getString("tgl_masuk"),rs.getString("jam_masuk"),rs.getString("tgl_keluar"),
-                                            rs.getString("jam_keluar"),Valid.SetAngka(rs.getDouble("ttl_biaya")*(pengaturankamarinap.getPersenHargaKamarBayi()/100)),rs.getString("stts_pulang"),
-                                            rs.getString("lama"),rs.getString("nm_dokter"),rs.getString("kd_kamar"),rs.getString("status_bayar")
+                                            "", rs2.getString("no_rkm_medis"),
+                                            rs2.getString("nm_pasien") + " (" + rs2.getString("umur") + ")",
+                                            rs.getString("alamat"), rs.getString("p_jawab"),
+                                            rs.getString("hubunganpj"), rs.getString("png_jawab"),
+                                            rs.getString("kamar"),
+                                            Valid.SetAngka(rs.getDouble("trf_kamar") * (pengaturankamarinap.getPersenHargaKamarBayi() / 100.0)),
+                                            "", "",
+                                            rs.getString("tgl_masuk"), rs.getString("jam_masuk"),
+                                            rs.getString("tgl_keluar"), rs.getString("jam_keluar"),
+                                            Valid.SetAngka(rs.getDouble("ttl_biaya") * (pengaturankamarinap.getPersenHargaKamarBayi() / 100.0)),
+                                            rs.getString("stts_pulang"), rs.getString("lama"),
+                                            rs.getString("nm_dokter"), rs.getString("kd_kamar"),
+                                            rs.getString("status_bayar")
                                         });
                                     }
-                                }catch(Exception ex){
-                                    System.out.println("Notifikasi : "+ex);
-                                }finally{
-                                      if(rs2 != null){
-                                          rs2.close();
-                                      }
-                                      if(psanak != null){
-                                          psanak.close();
-                                      }
                                 }
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Notifikasi : "+e);
-                        } finally{
-                            if(rs != null){
-                                rs.close();
-                            }
-                            if(ps != null){
-                                ps.close();
+                            } catch (Exception ex) {
+                                System.out.println("Notifikasi anak: " + ex);
                             }
                         }
-                    }catch(Exception e){
-                        System.out.println("Notifikasi : "+e);
-                    } 
-                    return null;
-                }
-                
-                @Override
-                protected void process(List<Object[]> data) {
-                    for (Object[] row : data) {
-                        tabMode.addRow(row);
                     }
+                } catch (Exception e) {
+                    System.out.println("Notifikasi: " + e);
                 }
+                return null;
+            }
 
-                @Override
-                protected void done() {
-                    LCount.setText("<html><b>Jumlah Pasien = " + i + "   | Lama Inap Lebih Dari 3 Hari = " + jumlahLamaLebihDari3[0] + " Pasien</b></html>");
-                    ceksukses = false;
+            @Override
+            protected void process(List<Object[]> data) {
+                for (Object[] row : data) {
+                    tabMode.addRow(row);
                 }
-            }.execute();
-        }
+            }
+
+            @Override
+            protected void done() {
+                int jumlahMendekati = (int) pasienPeringatan.stream()
+                        .filter(p -> p[0].equals("MENDEKATI")).count();
+                int jumlahMelewati = (int) pasienPeringatan.stream()
+                        .filter(p -> p[0].equals("MELEWATI")).count();
+
+                LCount.setText("<html><b>Jumlah Pasien = " + i
+                        + " &nbsp;|&nbsp; "
+                        + "<span style='color:#854F0B'>&#9888; Mendekati Batas (Hari 2) = " + jumlahMendekati + "</span>"
+                        + " &nbsp;|&nbsp; "
+                        + "<span style='color:#A32D2D'>&#128680; Melewati Batas (&ge;3 Hari) = " + jumlahMelewati + "</span>"
+                        + "</b></html>");
+
+                ceksukses = false;
+
+                // Repaint tabel agar warna langsung diterapkan
+                tbKamIn.repaint();
+            }
+        }.execute();
     }
-
+}
+    
     public void emptTeks() {       
         norawat.setText("");
         TNoRM.setText("");
