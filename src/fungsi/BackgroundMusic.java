@@ -55,6 +55,15 @@ public class BackgroundMusic {
         }
     }
 
+    public void waitForFinish() {
+        if (playMusic != null) {
+            try {
+                playMusic.join();
+            } catch (InterruptedException e) {
+            }
+        }
+    }
+
     class PlayMusic implements Runnable {
 
         public void run() {

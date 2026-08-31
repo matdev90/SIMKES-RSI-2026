@@ -1164,7 +1164,8 @@ public class DlgUpdateUser extends javax.swing.JDialog {
                 "user.bpjs_rekap_peserta_prb_apotek,user.serah_terima_anggota_tubuh_barang,user.pcra_icra_jenis_aktivitas_proyek,user.pcra_icra_lokasi_kelompok_risiko_area,"+
                 "user.pcra_icra_kelas_risiko_pencegahan,user.pcra_icra_tindakan_pengendalian,user.pcra_icra_identifkasi_risiko_infeksi,user.pcra_icra_identifkasi_risiko_keselamatan,"+
                 "user.pcra_icra_identifkasi_risiko_kebakaran,user.pcra_icra_identifkasi_risiko_utilitas,user.bpjs_daftar_resep_apotek,user.daftar_permintaan_resep_iterasi_bpjs,"+
-                "user.pcra_icra_pengkajian_risiko_prakonstruksi,user.pcra_icra_persyaratan_harus_dipenuhi,user.satu_sehat_kirim_questionresponse_telaah_farmasi,user.satu_sehat_kirim_allergy_intolerance,user.berkas_klaim_ralan,user.berkas_klaim_ranap from user where user.id_user=AES_ENCRYPT(?,'nur')");
+                "user.pcra_icra_pengkajian_risiko_prakonstruksi,user.pcra_icra_persyaratan_harus_dipenuhi,user.satu_sehat_kirim_questionresponse_telaah_farmasi,user.satu_sehat_kirim_allergy_intolerance,"+
+                "user.satu_sehat_kirim_episode_of_care,user.satu_sehat_kirim_image_study,user.berkas_klaim_ralan,user.berkas_klaim_ranap from user where user.id_user=AES_ENCRYPT(?,'nur')");
             try {
                 ps.setString(1,user);
                 rs=ps.executeQuery();

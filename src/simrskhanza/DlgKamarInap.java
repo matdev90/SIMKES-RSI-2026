@@ -5118,6 +5118,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
             }
         });
         panelGlass10.add(BtnKeluar);
+        
         jLabel7.setName("jLabel7"); // NOI18N
         jLabel7.setPreferredSize(new java.awt.Dimension(105, 23));
         panelGlass10.add(jLabel7);
@@ -5125,7 +5126,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         LCount.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         LCount.setText("Load Data...");
         LCount.setName("LCount"); // NOI18N
-        LCount.setPreferredSize(new java.awt.Dimension(950, 23));
+        LCount.setPreferredSize(new java.awt.Dimension(450, 23));
         panelGlass10.add(LCount);
 
         PanelCariUtama.add(panelGlass10, java.awt.BorderLayout.PAGE_END);
@@ -19216,6 +19217,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
 
     if (ceksukses == false) {
         ceksukses = true;
+        i = 0;
 
         // === Build WHERE clause ===
         String statusBayar = cmbStatusBayar.getSelectedItem().toString().replaceAll("Semua", "");
@@ -19421,12 +19423,15 @@ public class DlgKamarInap extends javax.swing.JDialog {
                 int jumlahMelewati = (int) pasienPeringatan.stream()
                         .filter(p -> p[0].equals("MELEWATI")).count();
 
-                LCount.setText("<html><b>Jumlah Pasien = " + i
+                LCount.setText("<html><body style='margin:0; padding:0;'>"
+                        + "<b>"
+                        + "Jumlah Pasien = " + i
                         + " &nbsp;|&nbsp; "
-                        + "<span style='color:#854F0B'>&#9888; Mendekati Batas (Hari 2) = " + jumlahMendekati + "</span>"
+                        + "<span style='color:#854F0B;'>Lama Inap 2 Hari = " + jumlahMendekati + "</span>"
                         + " &nbsp;|&nbsp; "
-                        + "<span style='color:#A32D2D'>&#128680; Melewati Batas (&ge;3 Hari) = " + jumlahMelewati + "</span>"
-                        + "</b></html>");
+                        + "<span style='color:#A32D2D;'>Lama Inap (&ge;3 Hari) = " + jumlahMelewati + "</span>"
+                        + "</b>"
+                        + "</body></html>");
 
                 ceksukses = false;
 
