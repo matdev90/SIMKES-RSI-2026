@@ -12,6 +12,7 @@
 
 
 package setting;
+
 import fungsi.WarnaTable;
 import fungsi.akses;
 import fungsi.batasInput;
@@ -53,6 +54,310 @@ public class DlgUser extends javax.swing.JDialog {
     private String user="",jabatan="",copyhakakses="",userdicopy="";
     private int i=0,barisdicopy=-1;
     private boolean ceksukses=false;
+    private boolean muatUlang=false;
+    private javax.swing.Timer timerCari;
+    private static final String KOLOM_AKSES =
+                "`penyakit`,`obat_penyakit`,`dokter`,`jadwal_praktek`,`petugas`,`pasien`,`registrasi`,`tindakan_ralan" +
+                "`,`kamar_inap`,`tindakan_ranap`,`operasi`,`rujukan_keluar`,`rujukan_masuk`,`beri_obat`,`resep_pulang" +
+                "`,`pasien_meninggal`,`diet_pasien`,`kelahiran_bayi`,`periksa_lab`,`periksa_radiologi`,`kasir_ralan`," +
+                "`deposit_pasien`,`piutang_pasien`,`peminjaman_berkas`,`barcode`,`presensi_harian`,`presensi_bulanan`" +
+                ",`pegawai_admin`,`pegawai_user`,`suplier`,`satuan_barang`,`konversi_satuan`,`jenis_barang`,`obat`,`s" +
+                "tok_opname_obat`,`stok_obat_pasien`,`pengadaan_obat`,`pemesanan_obat`,`penjualan_obat`,`piutang_obat" +
+                "`,`retur_ke_suplier`,`retur_dari_pembeli`,`retur_obat_ranap`,`retur_piutang_pasien`,`keuntungan_penj" +
+                "ualan`,`keuntungan_beri_obat`,`sirkulasi_obat`,`ipsrs_barang`,`ipsrs_pengadaan_barang`,`ipsrs_stok_k" +
+                "eluar`,`ipsrs_rekap_pengadaan`,`ipsrs_rekap_stok_keluar`,`ipsrs_pengeluaran_harian`,`inventaris_jeni" +
+                "s`,`inventaris_kategori`,`inventaris_merk`,`inventaris_ruang`,`inventaris_produsen`,`inventaris_kole" +
+                "ksi`,`inventaris_inventaris`,`inventaris_sirkulasi`,`parkir_jenis`,`parkir_in`,`parkir_out`,`parkir_" +
+                "rekap_harian`,`parkir_rekap_bulanan`,`informasi_kamar`,`harian_tindakan_poli`,`obat_per_poli`,`obat_" +
+                "per_kamar`,`obat_per_dokter_ralan`,`obat_per_dokter_ranap`,`harian_dokter`,`bulanan_dokter`,`harian_" +
+                "paramedis`,`bulanan_paramedis`,`pembayaran_ralan`,`pembayaran_ranap`,`rekap_pembayaran_ralan`,`rekap" +
+                "_pembayaran_ranap`,`tagihan_masuk`,`tambahan_biaya`,`potongan_biaya`,`resep_obat`,`resume_pasien`,`p" +
+                "enyakit_ralan`,`penyakit_ranap`,`kamar`,`tarif_ralan`,`tarif_ranap`,`tarif_lab`,`tarif_radiologi`,`t" +
+                "arif_operasi`,`akun_rekening`,`rekening_tahun`,`posting_jurnal`,`buku_besar`,`cashflow`,`keuangan`,`" +
+                "pengeluaran`,`setup_pjlab`,`setup_otolokasi`,`setup_jam_kamin`,`setup_embalase`,`tracer_login`,`disp" +
+                "lay`,`set_harga_obat`,`set_penggunaan_tarif`,`set_oto_ralan`,`biaya_harian`,`biaya_masuk_sekali`,`se" +
+                "t_no_rm`,`billing_ralan`,`billing_ranap`,`jm_ranap_dokter`,`igd`,`barcoderalan`,`barcoderanap`,`set_" +
+                "harga_obat_ralan`,`set_harga_obat_ranap`,`penyakit_pd3i`,`surveilans_pd3i`,`surveilans_ralan`,`diagn" +
+                "osa_pasien`,`surveilans_ranap`,`pny_takmenular_ranap`,`pny_takmenular_ralan`,`kunjungan_ralan`,`rl32" +
+                "`,`rl33`,`rl37`,`rl38`,`harian_tindakan_dokter`,`sms`,`sidikjari`,`jam_masuk`,`jadwal_pegawai`,`park" +
+                "ir_barcode`,`set_nota`,`dpjp_ranap`,`mutasi_barang`,`rl34`,`rl36`,`fee_visit_dokter`,`fee_bacaan_ekg" +
+                "`,`fee_rujukan_rontgen`,`fee_rujukan_ranap`,`fee_ralan`,`akun_bayar`,`bayar_pemesanan_obat`,`obat_pe" +
+                "r_dokter_peresep`,`ipsrs_jenis_barang`,`pemasukan_lain`,`pengaturan_rekening`,`closing_kasir`,`keter" +
+                "lambatan_presensi`,`set_harga_kamar`,`rekap_per_shift`,`bpjs_cek_nik`,`bpjs_cek_kartu`,`bpjs_cek_riw" +
+                "ayat`,`obat_per_cara_bayar`,`kunjungan_ranap`,`bayar_piutang`,`payment_point`,`bpjs_cek_nomor_rujuka" +
+                "n`,`icd9`,`darurat_stok`,`retensi_rm`,`temporary_presensi`,`jurnal_harian`,`sirkulasi_obat2`,`edit_r" +
+                "egistrasi`,`bpjs_referensi_diagnosa`,`bpjs_referensi_poli`,`industrifarmasi`,`harian_js`,`bulanan_js" +
+                "`,`harian_paket_bhp`,`bulanan_paket_bhp`,`piutang_pasien2`,`bpjs_referensi_faskes`,`bpjs_sep`,`penga" +
+                "mbilan_utd`,`tarif_utd`,`pengambilan_utd2`,`utd_medis_rusak`,`pengambilan_penunjang_utd`,`pengambila" +
+                "n_penunjang_utd2`,`utd_penunjang_rusak`,`suplier_penunjang`,`utd_donor`,`bpjs_monitoring_klaim`,`utd" +
+                "_cekal_darah`,`utd_komponen_darah`,`utd_stok_darah`,`utd_pemisahan_darah`,`harian_kamar`,`rincian_pi" +
+                "utang_pasien`,`keuntungan_beri_obat_nonpiutang`,`reklasifikasi_ralan`,`reklasifikasi_ranap`,`utd_pen" +
+                "yerahan_darah`,`hutang_obat`,`riwayat_obat_alkes_bhp`,`sensus_harian_poli`,`rl4a`,`aplicare_referens" +
+                "i_kamar`,`aplicare_ketersediaan_kamar`,`inacbg_klaim_baru_otomatis`,`inacbg_klaim_baru_manual`,`inac" +
+                "bg_coder_nik`,`mutasi_berkas`,`akun_piutang`,`harian_kso`,`bulanan_kso`,`harian_menejemen`,`bulanan_" +
+                "menejemen`,`inhealth_cek_eligibilitas`,`inhealth_referensi_jenpel_ruang_rawat`,`inhealth_referensi_p" +
+                "oli`,`inhealth_referensi_faskes`,`inhealth_sjp`,`piutang_ralan`,`piutang_ranap`,`detail_piutang_penj" +
+                "ab`,`lama_pelayanan_ralan`,`catatan_pasien`,`rl4b`,`rl4asebab`,`rl4bsebab`,`data_HAIs`,`harian_HAIs`" +
+                ",`bulanan_HAIs`,`hitung_bor`,`perusahaan_pasien`,`resep_dokter`,`lama_pelayanan_apotek`,`hitung_alos" +
+                "`,`detail_tindakan`,`rujukan_poli_internal`,`rekap_poli_anak`,`grafik_kunjungan_poli`,`grafik_kunjun" +
+                "gan_perdokter`,`grafik_kunjungan_perpekerjaan`,`grafik_kunjungan_perpendidikan`,`grafik_kunjungan_pe" +
+                "rtahun`,`berkas_digital_perawatan`,`penyakit_menular_ranap`,`penyakit_menular_ralan`,`grafik_kunjung" +
+                "an_perbulan`,`grafik_kunjungan_pertanggal`,`grafik_kunjungan_demografi`,`grafik_kunjungan_statusdaft" +
+                "artahun`,`grafik_kunjungan_statusdaftartahun2`,`grafik_kunjungan_statusdaftarbulan`,`grafik_kunjunga" +
+                "n_statusdaftarbulan2`,`grafik_kunjungan_statusdaftartanggal`,`grafik_kunjungan_statusdaftartanggal2`" +
+                ",`grafik_kunjungan_statusbataltahun`,`grafik_kunjungan_statusbatalbulan`,`pcare_cek_penyakit`,`grafi" +
+                "k_kunjungan_statusbataltanggal`,`kategori_barang`,`golongan_barang`,`pemberian_obat_pertanggal`,`pen" +
+                "jualan_obat_pertanggal`,`pcare_cek_kesadaran`,`pembatalan_periksa_dokter`,`pembayaran_per_unit`,`rek" +
+                "ap_pembayaran_per_unit`,`grafik_kunjungan_percarabayar`,`ipsrs_pengadaan_pertanggal`,`ipsrs_stokkelu" +
+                "ar_pertanggal`,`grafik_kunjungan_ranaptahun`,`pcare_cek_rujukan`,`grafik_lab_ralantahun`,`grafik_rad" +
+                "_ralantahun`,`cek_entry_ralan`,`inacbg_klaim_baru_manual2`,`permintaan_medis`,`rekap_permintaan_medi" +
+                "s`,`surat_pemesanan_medis`,`permintaan_non_medis`,`rekap_permintaan_non_medis`,`surat_pemesanan_non_" +
+                "medis`,`grafik_per_perujuk`,`bpjs_cek_prosedur`,`bpjs_cek_kelas_rawat`,`bpjs_cek_dokter`,`bpjs_cek_s" +
+                "pesialistik`,`bpjs_cek_ruangrawat`,`bpjs_cek_carakeluar`,`bpjs_cek_pasca_pulang`,`detail_tindakan_ok" +
+                "vk`,`billing_parsial`,`bpjs_cek_nomor_rujukan_rs`,`bpjs_cek_rujukan_kartu_pcare`,`bpjs_cek_rujukan_k" +
+                "artu_rs`,`akses_depo_obat`,`bpjs_rujukan_keluar`,`grafik_lab_ralanbulan`,`pengeluaran_stok_apotek`,`" +
+                "grafik_rad_ralanbulan`,`detailjmdokter2`,`pengaduan_pasien`,`grafik_lab_ralanhari`,`grafik_rad_ralan" +
+                "hari`,`sensus_harian_ralan`,`metode_racik`,`pembayaran_akun_bayar`,`pengguna_obat_resep`,`rekap_peme" +
+                "sanan`,`master_berkas_pegawai`,`berkas_kepegawaian`,`riwayat_jabatan`,`riwayat_pendidikan`,`riwayat_" +
+                "naik_gaji`,`kegiatan_ilmiah`,`riwayat_penghargaan`,`riwayat_penelitian`,`penerimaan_non_medis`,`baya" +
+                "r_pesan_non_medis`,`hutang_barang_non_medis`,`rekap_pemesanan_non_medis`,`insiden_keselamatan`,`insi" +
+                "den_keselamatan_pasien`,`grafik_ikp_pertahun`,`grafik_ikp_perbulan`,`grafik_ikp_pertanggal`,`riwayat" +
+                "_data_batch`,`grafik_ikp_jenis`,`grafik_ikp_dampak`,`piutang_akun_piutang`,`grafik_kunjungan_per_aga" +
+                "ma`,`grafik_kunjungan_per_umur`,`suku_bangsa`,`bahasa_pasien`,`golongan_tni`,`satuan_tni`,`jabatan_t" +
+                "ni`,`pangkat_tni`,`golongan_polri`,`satuan_polri`,`jabatan_polri`,`pangkat_polri`,`cacat_fisik`,`gra" +
+                "fik_kunjungan_suku`,`grafik_kunjungan_bahasa`,`booking_operasi`,`mapping_poli_bpjs`,`grafik_kunjunga" +
+                "n_per_cacat`,`barang_cssd`,`skdp_bpjs`,`booking_registrasi`,`bpjs_cek_propinsi`,`bpjs_cek_kabupaten`" +
+                ",`bpjs_cek_kecamatan`,`bpjs_cek_dokterdpjp`,`bpjs_cek_riwayat_rujukanrs`,`bpjs_cek_tanggal_rujukan`," +
+                "`permintaan_lab`,`permintaan_radiologi`,`surat_indeks`,`surat_map`,`surat_almari`,`surat_rak`,`surat" +
+                "_ruang`,`surat_klasifikasi`,`surat_status`,`surat_sifat`,`surat_balas`,`surat_masuk`,`pcare_cek_dokt" +
+                "er`,`pcare_cek_poli`,`pcare_cek_provider`,`pcare_cek_statuspulang`,`pcare_cek_spesialis`,`pcare_cek_" +
+                "subspesialis`,`pcare_cek_sarana`,`pcare_cek_khusus`,`pcare_cek_obat`,`pcare_cek_tindakan`,`pcare_cek" +
+                "_faskessubspesialis`,`pcare_cek_faskesalihrawat`,`pcare_cek_faskesthalasemia`,`pcare_mapping_obat`,`" +
+                "pcare_mapping_tindakan`,`pcare_club_prolanis`,`pcare_mapping_poli`,`pcare_kegiatan_kelompok`,`pcare_" +
+                "mapping_tindakan_ranap`,`pcare_peserta_kegiatan_kelompok`,`sirkulasi_obat3`,`bridging_pcare_daftar`," +
+                "`pcare_mapping_dokter`,`ranap_per_ruang`,`penyakit_ranap_cara_bayar`,`anggota_militer_dirawat`,`set_" +
+                "input_parsial`,`lama_pelayanan_radiologi`,`lama_pelayanan_lab`,`bpjs_cek_sep`,`catatan_perawatan`,`s" +
+                "urat_keluar`,`kegiatan_farmasi`,`stok_opname_logistik`,`sirkulasi_non_medis`,`rekap_lab_pertahun`,`p" +
+                "erujuk_lab_pertahun`,`rekap_radiologi_pertahun`,`perujuk_radiologi_pertahun`,`jumlah_porsi_diet`,`ju" +
+                "mlah_macam_diet`,`payment_point2`,`pembayaran_akun_bayar2`,`hapus_nota_salah`,`pengkajian_askep`,`ha" +
+                "is_perbangsal`,`ppn_obat`,`saldo_akun_perbulan`,`display_apotek`,`sisrute_referensi_faskes`,`sisrute" +
+                "_referensi_alasanrujuk`,`sisrute_referensi_diagnosa`,`sisrute_rujukan_masuk`,`sisrute_rujukan_keluar" +
+                "`,`bpjs_cek_skdp`,`data_batch`,`kunjungan_permintaan_lab`,`kunjungan_permintaan_lab2`,`kunjungan_per" +
+                "mintaan_radiologi`,`kunjungan_permintaan_radiologi2`,`pcare_pemberian_obat`,`pcare_pemberian_tindaka" +
+                "n`,`pembayaran_akun_bayar3`,`password_asuransi`,`kemenkes_sitt`,`siranap_ketersediaan_kamar`,`grafik" +
+                "_tb_periodelaporan`,`grafik_tb_rujukan`,`grafik_tb_riwayat`,`grafik_tb_tipediagnosis`,`grafik_tb_sta" +
+                "tushiv`,`grafik_tb_skoringanak`,`grafik_tb_konfirmasiskoring5`,`grafik_tb_konfirmasiskoring6`,`grafi" +
+                "k_tb_sumberobat`,`grafik_tb_hasilakhirpengobatan`,`grafik_tb_hasilteshiv`,`kadaluarsa_batch`,`sisa_s" +
+                "tok`,`obat_per_resep`,`pemakaian_air_pdam`,`limbah_b3_medis`,`grafik_air_pdam_pertanggal`,`grafik_ai" +
+                "r_pdam_perbulan`,`grafik_limbahb3_pertanggal`,`grafik_limbahb3_perbulan`,`limbah_domestik`,`grafik_l" +
+                "imbahdomestik_pertanggal`,`grafik_limbahdomestik_perbulan`,`mutu_air_limbah`,`pest_control`,`ruang_p" +
+                "erpustakaan`,`kategori_perpustakaan`,`jenis_perpustakaan`,`pengarang_perpustakaan`,`penerbit_perpust" +
+                "akaan`,`koleksi_perpustakaan`,`inventaris_perpustakaan`,`set_peminjaman_perpustakaan`,`denda_perpust" +
+                "akaan`,`anggota_perpustakaan`,`peminjaman_perpustakaan`,`bayar_denda_perpustakaan`,`ebook_perpustaka" +
+                "an`,`jenis_cidera_k3rs`,`penyebab_k3rs`,`jenis_luka_k3rs`,`lokasi_kejadian_k3rs`,`dampak_cidera_k3rs" +
+                "`,`jenis_pekerjaan_k3rs`,`bagian_tubuh_k3rs`,`peristiwa_k3rs`,`grafik_k3_pertahun`,`grafik_k3_perbul" +
+                "an`,`grafik_k3_pertanggal`,`grafik_k3_perjeniscidera`,`grafik_k3_perpenyebab`,`grafik_k3_perjenisluk" +
+                "a`,`grafik_k3_lokasikejadian`,`grafik_k3_dampakcidera`,`grafik_k3_perjenispekerjaan`,`grafik_k3_perb" +
+                "agiantubuh`,`jenis_cidera_k3rstahun`,`penyebab_k3rstahun`,`jenis_luka_k3rstahun`,`lokasi_kejadian_k3" +
+                "rstahun`,`dampak_cidera_k3rstahun`,`jenis_pekerjaan_k3rstahun`,`bagian_tubuh_k3rstahun`,`sekrining_r" +
+                "awat_jalan`,`bpjs_histori_pelayanan`,`rekap_mutasi_berkas`,`skrining_ralan_pernapasan_pertahun`,`pen" +
+                "gajuan_barang_medis`,`pengajuan_barang_nonmedis`,`grafik_kunjungan_ranapbulan`,`grafik_kunjungan_ran" +
+                "aptanggal`,`grafik_kunjungan_ranap_peruang`,`kunjungan_bangsal_pertahun`,`grafik_jenjang_jabatanpega" +
+                "wai`,`grafik_bidangpegawai`,`grafik_departemenpegawai`,`grafik_pendidikanpegawai`,`grafik_sttswppega" +
+                "wai`,`grafik_sttskerjapegawai`,`grafik_sttspulangranap`,`kip_pasien_ranap`,`kip_pasien_ralan`,`bpjs_" +
+                "mapping_dokterdpjp`,`data_triase_igd`,`master_triase_skala1`,`master_triase_skala2`,`master_triase_s" +
+                "kala3`,`master_triase_skala4`,`master_triase_skala5`,`master_triase_pemeriksaan`,`master_triase_maca" +
+                "mkasus`,`rekap_permintaan_diet`,`daftar_pasien_ranap`,`daftar_pasien_ranaptni`,`pengajuan_asetinvent" +
+                "aris`,`item_apotek_jenis`,`item_apotek_kategori`,`item_apotek_golongan`,`item_apotek_industrifarmasi" +
+                "`,`10_obat_terbanyak_poli`,`grafik_pengajuan_aset_urgensi`,`grafik_pengajuan_aset_status`,`grafik_pe" +
+                "ngajuan_aset_departemen`,`rekap_pengajuan_aset_departemen`,`grafik_kelompok_jabatanpegawai`,`grafik_" +
+                "resiko_kerjapegawai`,`grafik_emergency_indexpegawai`,`grafik_inventaris_ruang`,`harian_HAIs2`,`grafi" +
+                "k_inventaris_jenis`,`data_resume_pasien`,`perkiraan_biaya_ranap`,`rekap_obat_poli`,`rekap_obat_pasie" +
+                "n`,`permintaan_perbaikan_inventaris`,`grafik_HAIs_pasienbangsal`,`grafik_HAIs_pasienbulan`,`grafik_H" +
+                "AIs_laju_vap`,`grafik_HAIs_laju_iad`,`grafik_HAIs_laju_pleb`,`grafik_HAIs_laju_isk`,`grafik_HAIs_laj" +
+                "u_ilo`,`grafik_HAIs_laju_hap`,`inhealth_mapping_poli`,`inhealth_mapping_dokter`,`inhealth_mapping_ti" +
+                "ndakan_ralan`,`inhealth_mapping_tindakan_ranap`,`inhealth_mapping_tindakan_radiologi`,`inhealth_mapp" +
+                "ing_tindakan_laborat`,`inhealth_mapping_tindakan_operasi`,`hibah_obat_bhp`,`asal_hibah`,`asuhan_gizi" +
+                "`,`inhealth_kirim_tagihan`,`sirkulasi_obat4`,`sirkulasi_obat5`,`sirkulasi_non_medis2`,`monitoring_as" +
+                "uhan_gizi`,`penerimaan_obat_perbulan`,`rekap_kunjungan`,`surat_sakit`,`penilaian_awal_keperawatan_ra" +
+                "lan`,`permintaan_diet`,`master_masalah_keperawatan`,`pengajuan_cuti`,`kedatangan_pasien`,`utd_pendon" +
+                "or`,`toko_suplier`,`toko_jenis`,`toko_set_harga`,`toko_barang`,`penagihan_piutang_pasien`,`akun_pena" +
+                "gihan_piutang`,`stok_opname_toko`,`toko_riwayat_barang`,`toko_surat_pemesanan`,`toko_pengajuan_baran" +
+                "g`,`toko_penerimaan_barang`,`toko_pengadaan_barang`,`toko_hutang`,`toko_bayar_pemesanan`,`toko_membe" +
+                "r`,`toko_penjualan`,`registrasi_poli_per_tanggal`,`toko_piutang`,`toko_retur_beli`,`ipsrs_returbeli`" +
+                ",`ipsrs_riwayat_barang`,`pasien_corona`,`toko_pendapatan_harian`,`diagnosa_pasien_corona`,`perawatan" +
+                "_pasien_corona`,`penilaian_awal_keperawatan_gigi`,`master_masalah_keperawatan_gigi`,`toko_bayar_piut" +
+                "ang`,`toko_piutang_harian`,`toko_penjualan_harian`,`deteksi_corona`,`penilaian_awal_keperawatan_kebi" +
+                "danan`,`pengumuman_epasien`,`surat_hamil`,`set_tarif_online`,`booking_periksa`,`toko_sirkulasi`,`tok" +
+                "o_retur_jual`,`toko_retur_piutang`,`toko_sirkulasi2`,`toko_keuntungan_barang`,`zis_pengeluaran_pener" +
+                "ima_dankes`,`zis_penghasilan_penerima_dankes`,`zis_ukuran_rumah_penerima_dankes`,`zis_dinding_rumah_" +
+                "penerima_dankes`,`zis_lantai_rumah_penerima_dankes`,`zis_atap_rumah_penerima_dankes`,`zis_kepemilika" +
+                "n_rumah_penerima_dankes`,`zis_kamar_mandi_penerima_dankes`,`zis_dapur_rumah_penerima_dankes`,`zis_ku" +
+                "rsi_rumah_penerima_dankes`,`zis_kategori_phbs_penerima_dankes`,`zis_elektronik_penerima_dankes`,`zis" +
+                "_ternak_penerima_dankes`,`zis_jenis_simpanan_penerima_dankes`,`penilaian_awal_keperawatan_anak`,`zis" +
+                "_kategori_asnaf_penerima_dankes`,`master_masalah_keperawatan_anak`,`master_imunisasi`,`zis_patologis" +
+                "_penerima_dankes`,`pcare_cek_kartu`,`surat_bebas_narkoba`,`surat_keterangan_covid`,`pemakaian_air_ta" +
+                "nah`,`grafik_air_tanah_pertanggal`,`grafik_air_tanah_perbulan`,`lama_pelayanan_poli`,`hemodialisa`,`" +
+                "laporan_tahunan_irj`,`grafik_harian_hemodialisa`,`grafik_bulanan_hemodialisa`,`grafik_tahunan_hemodi" +
+                "alisa`,`grafik_bulanan_meninggal`,`perbaikan_inventaris`,`surat_cuti_hamil`,`permintaan_stok_obat_pa" +
+                "sien`,`pemeliharaan_inventaris`,`klasifikasi_pasien_ranap`,`bulanan_klasifikasi_pasien_ranap`,`haria" +
+                "n_klasifikasi_pasien_ranap`,`klasifikasi_pasien_perbangsal`,`soap_perawatan`,`klaim_rawat_jalan`,`sk" +
+                "rining_gizi`,`lama_penyiapan_rm`,`dosis_radiologi`,`demografi_umur_kunjungan`,`jam_diet_pasien`,`rvu" +
+                "_bpjs`,`verifikasi_penerimaan_farmasi`,`verifikasi_penerimaan_logistik`,`pemeriksaan_lab_pa`,`ringka" +
+                "san_pengajuan_obat`,`ringkasan_pemesanan_obat`,`ringkasan_pengadaan_obat`,`ringkasan_penerimaan_obat" +
+                "`,`ringkasan_hibah_obat`,`ringkasan_penjualan_obat`,`ringkasan_beri_obat`,`ringkasan_piutang_obat`,`" +
+                "ringkasan_stok_keluar_obat`,`ringkasan_retur_suplier_obat`,`ringkasan_retur_pembeli_obat`,`penilaian" +
+                "_awal_keperawatan_ranapkebidanan`,`ringkasan_pengajuan_nonmedis`,`ringkasan_pemesanan_nonmedis`,`rin" +
+                "gkasan_pengadaan_nonmedis`,`ringkasan_penerimaan_nonmedis`,`ringkasan_stokkeluar_nonmedis`,`ringkasa" +
+                "n_returbeli_nonmedis`,`omset_penerimaan`,`validasi_penagihan_piutang`,`permintaan_ranap`,`bpjs_diagn" +
+                "osa_prb`,`bpjs_obat_prb`,`bpjs_surat_kontrol`,`penggunaan_bhp_ok`,`surat_keterangan_rawat_inap`,`sur" +
+                "at_keterangan_sehat`,`pendapatan_per_carabayar`,`akun_host_to_host_bank_jateng`,`pembayaran_bank_jat" +
+                "eng`,`bpjs_surat_pri`,`ringkasan_tindakan`,`lama_pelayanan_pasien`,`surat_sakit_pihak_2`,`tagihan_hu" +
+                "tang_obat`,`referensi_mobilejkn_bpjs`,`batal_pendaftaran_mobilejkn_bpjs`,`lama_operasi`,`grafik_inve" +
+                "ntaris_kategori`,`grafik_inventaris_merk`,`grafik_inventaris_produsen`,`pengembalian_deposit_pasien`" +
+                ",`validasi_tagihan_hutang_obat`,`piutang_obat_belum_lunas`,`integrasi_briapi`,`pengadaan_aset_invent" +
+                "aris`,`akun_aset_inventaris`,`suplier_inventaris`,`penerimaan_aset_inventaris`,`bayar_pemesanan_iven" +
+                "taris`,`hutang_aset_inventaris`,`hibah_aset_inventaris`,`titip_faktur_non_medis`,`validasi_tagihan_n" +
+                "on_medis`,`titip_faktur_aset`,`validasi_tagihan_aset`,`hibah_non_medis`,`pcare_alasan_tacc`,`resep_l" +
+                "uar`,`surat_bebas_tbc`,`surat_buta_warna`,`surat_bebas_tato`,`surat_kewaspadaan_kesehatan`,`grafik_p" +
+                "orsidiet_pertanggal`,`grafik_porsidiet_perbulan`,`grafik_porsidiet_pertahun`,`grafik_porsidiet_perba" +
+                "ngsal`,`penilaian_awal_medis_ralan`,`master_masalah_keperawatan_mata`,`penilaian_awal_keperawatan_ma" +
+                "ta`,`penilaian_awal_medis_ranap`,`penilaian_awal_medis_ranap_kebidanan`,`penilaian_awal_medis_ralan_" +
+                "kebidanan`,`penilaian_awal_medis_igd`,`penilaian_awal_medis_ralan_anak`,`bpjs_referensi_poli_hfis`,`" +
+                "bpjs_referensi_dokter_hfis`,`bpjs_referensi_jadwal_hfis`,`penilaian_fisioterapi`,`bpjs_program_prb`," +
+                "`bpjs_suplesi_jasaraharja`,`bpjs_data_induk_kecelakaan`,`bpjs_sep_internal`,`bpjs_klaim_jasa_raharja" +
+                "`,`bpjs_daftar_finger_print`,`bpjs_rujukan_khusus`,`pemeliharaan_gedung`,`grafik_perbaikan_inventari" +
+                "s_pertanggal`,`grafik_perbaikan_inventaris_perbulan`,`grafik_perbaikan_inventaris_pertahun`,`grafik_" +
+                "perbaikan_inventaris_perpelaksana_status`,`penilaian_mcu`,`peminjam_piutang`,`piutang_lainlain`,`car" +
+                "a_bayar`,`audit_kepatuhan_apd`,`bpjs_task_id`,`bayar_piutang_lain`,`pembayaran_akun_bayar4`,`stok_ak" +
+                "hir_farmasi_pertanggal`,`riwayat_kamar_pasien`,`uji_fungsi_kfr`,`hapus_berkas_digital_perawatan`,`ka" +
+                "tegori_pengeluaran_harian`,`kategori_pemasukan_lain`,`pembayaran_akun_bayar5`,`ruang_ok`,`telaah_res" +
+                "ep`,`jasa_tindakan_pasien`,`permintaan_resep_pulang`,`rekap_jm_dokter`,`status_data_rm`,`ubah_petuga" +
+                "s_lab_pk`,`ubah_petugas_lab_pa`,`ubah_petugas_radiologi`,`gabung_norawat`,`gabung_rm`,`ringkasan_bia" +
+                "ya_obat_pasien_pertanggal`,`master_masalah_keperawatan_igd`,`penilaian_awal_keperawatan_igd`,`bpjs_r" +
+                "eferensi_dpho_apotek`,`bpjs_referensi_poli_apotek`,`bayar_jm_dokter`,`bpjs_referensi_faskes_apotek`," +
+                "`bpjs_referensi_spesialistik_apotek`,`pembayaran_briva`,`penilaian_awal_keperawatan_ranap`,`nilai_pe" +
+                "nerimaan_vendor_farmasi_perbulan`,`akun_bayar_hutang`,`master_rencana_keperawatan`,`laporan_tahunan_" +
+                "igd`,`obat_bhp_tidakbergerak`,`ringkasan_hutang_vendor_farmasi`,`nilai_penerimaan_vendor_nonmedis_pe" +
+                "rbulan`,`ringkasan_hutang_vendor_nonmedis`,`master_rencana_keperawatan_anak`,`anggota_polri_dirawat`" +
+                ",`daftar_pasien_ranap_polri`,`soap_ralan_polri`,`soap_ranap_polri`,`laporan_penyakit_polri`,`jumlah_" +
+                "pengunjung_ralan_polri`,`catatan_observasi_igd`,`catatan_observasi_ranap`,`catatan_observasi_ranap_k" +
+                "ebidanan`,`catatan_observasi_ranap_postpartum`,`penilaian_awal_medis_ralan_tht`,`penilaian_psikologi" +
+                "`,`audit_cuci_tangan_medis`,`audit_pembuangan_limbah`,`ruang_audit_kepatuhan`,`audit_pembuangan_bend" +
+                "a_tajam`,`audit_penanganan_darah`,`audit_pengelolaan_linen_kotor`,`audit_penempatan_pasien`,`audit_k" +
+                "amar_jenazah`,`audit_bundle_iadp`,`audit_bundle_ido`,`audit_fasilitas_kebersihan_tangan`,`audit_fasi" +
+                "litas_apd`,`audit_pembuangan_limbah_cair_infeksius`,`audit_sterilisasi_alat`,`penilaian_awal_medis_r" +
+                "alan_psikiatri`,`persetujuan_penolakan_tindakan`,`audit_bundle_isk`,`audit_bundle_plabsi`,`audit_bun" +
+                "dle_vap`,`akun_host_to_host_bank_papua`,`pembayaran_bank_papua`,`penilaian_awal_medis_ralan_penyakit" +
+                "_dalam`,`penilaian_awal_medis_ralan_mata`,`penilaian_awal_medis_ralan_neurologi`,`sirkulasi_obat6`,`" +
+                "penilaian_awal_medis_ralan_orthopedi`,`penilaian_awal_medis_ralan_bedah`,`integrasi_khanza_health_se" +
+                "rvices`,`soap_ralan_tni`,`soap_ranap_tni`,`jumlah_pengunjung_ralan_tni`,`laporan_penyakit_tni`,`cata" +
+                "tan_keperawatan_ranap`,`master_rencana_keperawatan_gigi`,`master_rencana_keperawatan_mata`,`master_r" +
+                "encana_keperawatan_igd`,`master_masalah_keperawatan_psikiatri`,`master_rencana_keperawatan_psikiatri" +
+                "`,`penilaian_awal_keperawatan_psikiatri`,`pemantauan_pews_anak`,`surat_pulang_atas_permintaan_sendir" +
+                "i`,`template_hasil_radiologi`,`laporan_bulanan_irj`,`template_pemeriksaan`,`pemeriksaan_lab_mb`,`uba" +
+                "h_petugas_lab_mb`,`penilaian_pre_operasi`,`penilaian_pre_anestesi`,`perencanaan_pemulangan`,`penilai" +
+                "an_lanjutan_resiko_jatuh_dewasa`,`penilaian_lanjutan_resiko_jatuh_anak`,`penilaian_awal_medis_ralan_" +
+                "geriatri`,`penilaian_tambahan_pasien_geriatri`,`skrining_nutrisi_dewasa`,`skrining_nutrisi_lansia`,`" +
+                "hasil_pemeriksaan_usg`,`skrining_nutrisi_anak`,`akun_host_to_host_bank_jabar`,`pembayaran_bank_jabar" +
+                "`,`surat_pernyataan_pasien_umum`,`konseling_farmasi`,`pelayanan_informasi_obat`,`jawaban_pio_apoteke" +
+                "r`,`surat_persetujuan_umum`,`transfer_pasien_antar_ruang`,`satu_sehat_referensi_dokter`,`satu_sehat_" +
+                "referensi_pasien`,`satu_sehat_mapping_departemen`,`satu_sehat_mapping_lokasi`,`satu_sehat_kirim_enco" +
+                "unter`,`catatan_cek_gds`,`satu_sehat_kirim_condition`,`checklist_pre_operasi`,`satu_sehat_kirim_obse" +
+                "rvationttv`,`signin_sebelum_anestesi`,`satu_sehat_kirim_procedure`,`operasi_per_bulan`,`timeout_sebe" +
+                "lum_insisi`,`signout_sebelum_menutup_luka`,`dapur_barang`,`dapur_opname`,`satu_sehat_mapping_vaksin`" +
+                ",`dapur_suplier`,`satu_sehat_kirim_Immunization`,`checklist_post_operasi`,`dapur_pembelian`,`dapur_s" +
+                "tok_keluar`,`dapur_riwayat_barang`,`permintaan_dapur`,`rekonsiliasi_obat`,`biaya_pengadaan_dapur`,`r" +
+                "ekap_pengadaan_dapur`,`kesling_limbah_b3medis_cair`,`grafik_limbahb3cair_pertanggal`,`grafik_limbahb" +
+                "3cair_perbulan`,`rekap_biaya_registrasi`,`konfirmasi_rekonsiliasi_obat`,`satu_sehat_kirim_clinicalim" +
+                "pression`,`penilaian_pasien_terminal`,`surat_persetujuan_rawat_inap`,`monitoring_reaksi_tranfusi`,`p" +
+                "enilaian_korban_kekerasan`,`penilaian_lanjutan_resiko_jatuh_lansia`,`penilaian_pasien_penyakit_menul" +
+                "ar`,`mpp_skrining`,`edukasi_pasien_keluarga_rj`,`pemantauan_pews_dewasa`,`penilaian_tambahan_bunuh_d" +
+                "iri`,`bpjs_antrean_pertanggal`,`penilaian_tambahan_perilaku_kekerasan`,`penilaian_tambahan_beresiko_" +
+                "melarikan_diri`,`persetujuan_penundaan_pelayanan`,`sisa_diet_pasien`,`penilaian_awal_medis_ralan_bed" +
+                "ah_mulut`,`penilaian_pasien_keracunan`,`pemantauan_meows_obstetri`,`catatan_adime_gizi`,`pengajuan_b" +
+                "iaya`,`penilaian_awal_keperawatan_ralan_geriatri`,`master_masalah_keperawatan_geriatri`,`master_renc" +
+                "ana_keperawatan_geriatri`,`checklist_kriteria_masuk_hcu`,`checklist_kriteria_keluar_hcu`,`penilaian_" +
+                "risiko_dekubitus`,`master_menolak_anjuran_medis`,`penolakan_anjuran_medis`,`laporan_tahunan_penolaka" +
+                "n_anjuran_medis`,`template_laporan_operasi`,`hasil_tindakan_eswl`,`checklist_kriteria_masuk_icu`,`ch" +
+                "ecklist_kriteria_keluar_icu`,`akses_dokter_lain_rawat_jalan`,`follow_up_dbd`,`penilaian_risiko_jatuh" +
+                "_neonatus`,`persetujuan_pengajuan_biaya`,`pemeriksaan_fisik_ralan_per_penyakit`,`penilaian_lanjutan_" +
+                "resiko_jatuh_geriatri`,`pemantauan_ews_neonatus`,`validasi_persetujuan_pengajuan_biaya`,`riwayat_per" +
+                "awatan_icare_bpjs`,`rekap_pengajuan_biaya`,`penilaian_awal_medis_ralan_kulit_kelamin`,`akun_host_to_" +
+                "host_bank_mandiri`,`penilaian_medis_hemodialisa`,`penilaian_level_kecemasan_ranap_anak`,`penilaian_l" +
+                "anjutan_resiko_jatuh_psikiatri`,`penilaian_lanjutan_skrining_fungsional`,`penilaian_medis_ralan_reha" +
+                "b_medik`,`laporan_anestesi`,`template_persetujuan_penolakan_tindakan`,`penilaian_medis_ralan_gawat_d" +
+                "arurat_psikiatri`,`bpjs_referensi_setting_apotek`,`bpjs_referensi_obat_apotek`,`bpjs_mapping_obat_ap" +
+                "otek`,`pembayaran_bank_mandiri`,`penilaian_ulang_nyeri`,`penilaian_terapi_wicara`,`bpjs_obat_23hari_" +
+                "apotek`,`pengkajian_restrain`,`bpjs_kunjungan_sep_apotek`,`bpjs_monitoring_klaim_apotek`,`bpjs_dafta" +
+                "r_pelayanan_obat_apotek`,`penilaian_awal_medis_ralan_paru`,`catatan_keperawatan_ralan`,`catatan_pers" +
+                "alinan`,`skor_aldrette_pasca_anestesi`,`skor_steward_pasca_anestesi`,`skor_bromage_pasca_anestesi`,`" +
+                "penilaian_pre_induksi`,`hasil_usg_urologi`,`hasil_usg_gynecologi`,`hasil_pemeriksaan_ekg`,`hapus_edi" +
+                "t_sep_bpjs`,`satu_sehat_kirim_diet`,`satu_sehat_mapping_obat`,`dapur_ringkasan_pembelian`,`satu_seha" +
+                "t_kirim_medication`,`satu_sehat_kirim_medicationrequest`,`penatalaksanaan_terapi_okupasi`,`satu_seha" +
+                "t_kirim_medicationdispense`,`hasil_usg_neonatus`,`hasil_endoskopi_faring_laring`,`satu_sehat_mapping" +
+                "_radiologi`,`satu_sehat_kirim_servicerequest_radiologi`,`hasil_endoskopi_hidung`,`satu_sehat_kirim_s" +
+                "pecimen_radiologi`,`master_masalah_keperawatan_neonatus`,`master_rencana_keperawatan_neonatus`,`peni" +
+                "laian_awal_keperawatan_ranap_neonatus`,`satu_sehat_kirim_observation_radiologi`,`satu_sehat_kirim_di" +
+                "agnosticreport_radiologi`,`hasil_endoskopi_telinga`,`satu_sehat_mapping_lab`,`satu_sehat_kirim_servi" +
+                "cerequest_lab`,`satu_sehat_kirim_servicerequest_labmb`,`satu_sehat_kirim_specimen_lab`,`satu_sehat_k" +
+                "irim_specimen_labmb`,`satu_sehat_kirim_observation_lab`,`satu_sehat_kirim_observation_labmb`,`satu_s" +
+                "ehat_kirim_diagnosticreport_lab`,`satu_sehat_kirim_diagnosticreport_labmb`,`kepatuhan_kelengkapan_ke" +
+                "selamatan_bedah`,`nilai_piutang_perjenis_bayar_per_bulan`,`ringkasan_piutang_jenis_bayar`,`penilaian" +
+                "_pasien_imunitas_rendah`,`balance_cairan`,`catatan_observasi_chbp`,`catatan_observasi_induksi_persal" +
+                "inan`,`skp_kategori_penilaian`,`skp_kriteria_penilaian`,`skp_penilaian`,`referensi_poli_mobilejknfkt" +
+                "p`,`referensi_dokter_mobilejknfktp`,`skp_rekapitulasi_penilaian`,`pembayaran_pihak_ke3_bankmandiri`," +
+                "`metode_pembayaran_bankmandiri`,`bank_tujuan_transfer_bankmandiri`,`kodetransaksi_tujuan_transfer_ba" +
+                "nkmandiri`,`konsultasi_medik`,`jawaban_konsultasi_medik`,`pcare_cek_alergi`,`pcare_cek_prognosa`,`da" +
+                "ta_sasaran_usiaproduktif`,`data_sasaran_usialansia`,`skrining_perilaku_merokok_sekolah_remaja`,`skri" +
+                "ning_kekerasan_pada_perempuan`,`skrining_obesitas`,`skrining_risiko_kanker_payudara`,`skrining_risik" +
+                "o_kanker_paru`,`skrining_tbc`,`skrining_kesehatan_gigi_mulut_remaja`,`penilaian_awal_keperawatan_ran" +
+                "ap_bayi`,`booking_mcu_perusahaan`,`catatan_observasi_restrain_nonfarma`,`catatan_observasi_ventilato" +
+                "r`,`catatan_anestesi_sedasi`,`skrining_puma`,`satu_sehat_kirim_careplan`,`satu_sehat_kirim_medicatio" +
+                "nstatement`,`skrining_adiksi_nikotin`,`skrining_thalassemia`,`skrining_instrumen_sdq`,`skrining_inst" +
+                "rumen_srq`,`checklist_pemberian_fibrinolitik`,`skrining_kanker_kolorektal`,`dapur_pemesanan`,`bayar_" +
+                "pesan_dapur`,`hutang_dapur`,`titip_faktur_dapur`,`validasi_tagihan_dapur`,`surat_pemesanan_dapur`,`p" +
+                "engajuan_barang_dapur`,`dapur_returbeli`,`hibah_dapur`,`ringkasan_penerimaan_dapur`,`ringkasan_penga" +
+                "juan_dapur`,`ringkasan_pemesanan_dapur`,`ringkasan_returbeli_dapur`,`ringkasan_stokkeluar_dapur`,`da" +
+                "pur_stokkeluar_pertanggal`,`sirkulasi_dapur`,`sirkulasi_dapur2`,`verifikasi_penerimaan_dapur`,`nilai" +
+                "_penerimaan_vendor_dapur_perbulan`,`ringkasan_hutang_vendor_dapur`,`penilaian_psikologi_klinis`,`pen" +
+                "ilaian_awal_medis_ranap_neonatus`,`penilaian_derajat_dehidrasi`,`ringkasan_jasa_tindakan_medis`,`pen" +
+                "dapatan_per_akun`,`hasil_pemeriksaan_echo`,`penilaian_bayi_baru_lahir`,`rl1_3_ketersediaan_kamar`,`p" +
+                "endapatan_per_akun_closing`,`pengeluaran_pengeluaran`,`skrining_diabetes_melitus`,`laporan_tindakan`" +
+                ",`pelaksanaan_informasi_edukasi`,`layanan_kedokteran_fisik_rehabilitasi`,`skrining_kesehatan_gigi_mu" +
+                "lut_balita`,`skrining_anemia`,`layanan_program_kfr`,`skrining_hipertensi`,`skrining_kesehatan_pengli" +
+                "hatan`,`catatan_observasi_hemodialisa`,`skrining_kesehatan_gigi_mulut_dewasa`,`skrining_risiko_kanke" +
+                "r_serviks`,`catatan_cairan_hemodialisa`,`skrining_kesehatan_gigi_mulut_lansia`,`skrining_indra_pende" +
+                "ngaran`,`catatan_pengkajian_paska_operasi`,`skrining_frailty_syndrome`,`sirkulasi_cssd`,`lama_pelaya" +
+                "nan_cssd`,`catatan_observasi_bayi`,`riwayat_surat_peringatan`,`master_kesimpulan_anjuran_mcu`,`kateg" +
+                "ori_piutang_jasa_perusahaan`,`piutang_jasa_perusahaan`,`bayar_piutang_jasa_perusahaan`,`piutang_jasa" +
+                "_perusahaan_belum_lunas`,`checklist_kesiapan_anestesi`,`piutang_peminjaman_uang_belum_lunas`,`hasil_" +
+                "pemeriksaan_slit_lamp`,`hasil_pemeriksaan_oct`,`beban_hutang_lain`,`poli_asal_pasien_ranap`,`pemberi" +
+                "_hutang_lain`,`dokter_asal_pasien_ranap`,`duta_parkir_rekap_keluar`,`surat_keterangan_layak_terbang`" +
+                ",`bayar_beban_hutang_lain`,`surat_persetujuan_pemeriksaan_hiv`,`skrining_instrumen_acrs`,`surat_pern" +
+                "yataan_memilih_dpjp`,`skrining_instrumen_mental_emosional`,`pelanggan_lab_kesehatan_lingkungan`,`kri" +
+                "teria_masuk_nicu`,`kriteria_keluar_nicu`,`penilaian_medis_ranap_psikiatrik`,`kriteria_masuk_picu`,`k" +
+                "riteria_keluar_picu`,`master_sampel_bakumutu`,`skrining_instrumen_amt`,`parameter_pengujian_lab_kese" +
+                "hatan_lingkungan`,`nilai_normal_baku_mutu_lab_kesehatan_lingkungan`,`skrining_pneumonia_severity_ind" +
+                "ex`,`permintaan_pengujian_sampel_lab_kesehatan_lingkungan`,`penilaian_awal_medis_ralan_jantung`,`pen" +
+                "ilaian_awal_medis_ralan_urologi`,`hasil_pemeriksaan_treadmill`,`hasil_pemeriksaan_echo_pediatrik`,`t" +
+                "emplate_pelaksanaan_informasi_edukasi`,`skrining_instrumen_esat`,`penilaian_awal_medis_ranap_jantung" +
+                "`,`penugasan_pengujian_sampel_lab_kesehatan_lingkungan`,`hasil_pengujian_sampel_lab_kesehatan_lingku" +
+                "ngan`,`verifikasi_pengujian_sampel_lab_kesehatan_lingkungan`,`validasi_pengujian_sampel_lab_kesehata" +
+                "n_lingkungan`,`rekap_pelayanan_lab_kesehatan_lingkungan`,`pembayaran_pengujian_sampel_lab_kesehatan_" +
+                "lingkungan`,`skrining_curb65`,`bpjs_potensi_prb`,`bpjs_riwayat_pelayanan_obat`,`skrining_gizi_kehami" +
+                "lan`,`bpjs_rekap_peserta_prb_apotek`,`serah_terima_anggota_tubuh_barang`,`pcra_icra_jenis_aktivitas_" +
+                "proyek`,`pcra_icra_lokasi_kelompok_risiko_area`,`pcra_icra_kelas_risiko_pencegahan`,`pcra_icra_tinda" +
+                "kan_pengendalian`,`pcra_icra_identifkasi_risiko_infeksi`,`pcra_icra_identifkasi_risiko_keselamatan`," +
+                "`pcra_icra_identifkasi_risiko_kebakaran`,`pcra_icra_identifkasi_risiko_utilitas`,`bpjs_daftar_resep_" +
+                "apotek`,`daftar_permintaan_resep_iterasi_bpjs`,`pcra_icra_pengkajian_risiko_prakonstruksi`,`pcra_icr" +
+                "a_persyaratan_harus_dipenuhi`,`satu_sehat_kirim_questionresponse_telaah_farmasi`,`satu_sehat_kirim_a" +
+                "llergy_intolerance`,`berkas_klaim_ralan`,`berkas_klaim_ranap`,`satu_sehat_kirim_episode_of_care`,`sa" +
+                "tu_sehat_kirim_image_study`,`satu_sehat_mapping_kptl_tindakan_ralan`,`satu_sehat_mapping_kptl_tindak" +
+                "an_ranap`,`satu_sehat_mapping_kptl_tindakan_radiologi`,`satu_sehat_mapping_kptl_tindakan_laborat`,`s" +
+                "atu_sehat_mapping_kptl_tindakan_operasi`,`satu_sehat_mapping_kptl_tarif_kamar`,`satu_sehat_tanda_tan" +
+                "gan_elektronik`,`satu_sehat_kirim_composition`,`bridging_smart_klaim_bpjs`,`mapping_prosedur_smart_k" +
+                "laim_bpjs`,`mapping_penyakit_smart_klaim_bpjs`";
     private DlgCariDokter dlgdokter;
     private DlgCariPetugas dlgpetugas;
     private DlgUpdateUser personal;
@@ -285,7 +590,9 @@ public class DlgUser extends javax.swing.JDialog {
                 "[R]Jenis Aktivitas Proyek PCRA","[R]Lokasi & Kelompok Risiko Area PCRA","[R]Kelas Risiko/Kelas Pencegahan PCRA","[R]Tindakan Pengendalian PCRA","[R]Identifikasi Risiko Infeksi PCRA",
                 "[R]Identifikasi Risiko Keselamatan PCRA","[R]Identifikasi Risiko Kebakaran PCRA","[R]Identifikasi Risiko Utilitas PCRA","[L]Daftar Resep Apotek BPJS","[L]Permintaan Resep Iterasi Apotek BPJS",
                 "[R]Pengkajian Risiko Pra Konstruksi/PCRA","[R]Persyaratan Harus Dipenuhi PCRA","[L]Kirim Q.R. Telaah Farmasi Satu Sehat","[L]Kirim Allergy Intolerance Satu Sehat",
-                "[L]Kirim EpisodeOfCare Satu Sehat","[L]Kirim ImageStudy Satu Sehat","[M]Berkas Klaim Ralan","[M]Berkas Klaim Ranap"
+                "[L]Kirim EpisodeOfCare Satu Sehat","[L]Kirim ImageStudy Satu Sehat","[M]Berkas Klaim Ralan","[M]Berkas Klaim Ranap","[L]Mapping Tindakan Ralan KPTL Satu Sehat","[L]Mapping Tindakan Ranap KPTL Satu Sehat",
+                "[L]Mapping Tindakan Radiologi KPTL Satu Sehat","[L]Mapping Tindakan Laborat KPTL Satu Sehat","[L]Mapping Tindakan Operasi KPTL Satu Sehat","[L]Mapping Tarif Kamar KPTL Satu Sehat",
+                "[L]Bridging TTE Satu Sehat","[L]Kirim Composition Satu Sehat","[L]Kirim FHIR Smart Klaim BPJS","[L]Mapping Prosedur Smart Klaim BPJS","[L]Mapping Penyakit Smart Klaim BPJS"
         };
         
         tabMode=new DefaultTableModel(null,row){
@@ -605,7 +912,10 @@ public class DlgUser extends javax.swing.JDialog {
                 java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, 
                 java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, 
                 java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, 
-                java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
+                java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class,
+                java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, 
+                java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class,
+                java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Boolean.class
              };
              @Override
              public Class getColumnClass(int columnIndex) {
@@ -618,7 +928,7 @@ public class DlgUser extends javax.swing.JDialog {
         tbUser.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbUser.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-        for (i = 0; i < 1195;i++) {
+        for (i = 0; i < 1206;i++) {
             TableColumn column = tbUser.getColumnModel().getColumn(i);
             switch (i) {
                 case 0:
@@ -3657,6 +3967,39 @@ public class DlgUser extends javax.swing.JDialog {
                 case 1194:
                     column.setPreferredWidth(200);
                     break;
+                case 1195:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1196:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1197:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1198:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1199:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1200:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1201:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1202:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1203:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1204:
+                    column.setPreferredWidth(200);
+                    break;
+                case 1205:
+                    column.setPreferredWidth(200);
+                    break;
                 default:
                     column.setPreferredWidth(133);
                     break;
@@ -3675,7 +4018,7 @@ public class DlgUser extends javax.swing.JDialog {
      * always regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
     private void initComponents() {
 
         jPopupMenu1 = new javax.swing.JPopupMenu();
@@ -4051,90 +4394,43 @@ public class DlgUser extends javax.swing.JDialog {
         getContentPane().add(internalFrame1, java.awt.BorderLayout.CENTER);
 
         pack();
-    }// </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>                        
 
-    private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSimpanActionPerformed
-        if(TKd.getText().trim().equals("")||TNmUser.getText().trim().equals("")){
-            Valid.textKosong(TKd,"User");
-        }else if(TPass.getText().trim().equals("")){
-            Valid.textKosong(TPass,"Password");
-        }else{
-            if(Sequel.menyimpantf("user","AES_ENCRYPT('"+TKd.getText()+"','nur'),AES_ENCRYPT('"+TPass.getText()+"','windi'),'false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false','false',"+
-                    "'false','false','false','false','false','false','false'","User")==true){
-                tabMode.addRow(new Object[]{
-                    TKd.getText(),TNmUser.getText(),Jabatan.getText(),TPass.getText(),false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,
-                    false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false
-                });
-                emptTeks();
-                LCount.setText(""+tabMode.getRowCount());
-            }            
+    private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {
+        if (TKd.getText().trim().isEmpty() || TNmUser.getText().trim().isEmpty()) {
+            Valid.textKosong(TKd, "User");
+            return;
         }
-}//GEN-LAST:event_BtnSimpanActionPerformed
+        if (TPass.getText().trim().isEmpty()) {
+            Valid.textKosong(TPass, "Password");
+            return;
+        }
+        StringBuilder sql = new StringBuilder("INSERT INTO user (id_user,password,");
+        sql.append(KOLOM_AKSES).append(") VALUES (AES_ENCRYPT(?, 'nur'),AES_ENCRYPT(?, 'windi')");
+        for (int kolom=4; kolom<tabMode.getColumnCount(); kolom++) sql.append(", 'false'");
+        sql.append(")");
+        try (PreparedStatement simpan = koneksi.prepareStatement(sql.toString())) {
+            simpan.setString(1, TKd.getText());
+            simpan.setString(2, TPass.getText());
+            if (simpan.executeUpdate() == 1) {
+                emptTeks();
+                tampil();
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan user: " + e.getMessage(),
+                    "Kesalahan database", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
-    private void BtnSimpanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnSimpanKeyPressed
+    private void BtnSimpanKeyPressed(java.awt.event.KeyEvent evt) {                                     
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
             BtnSimpanActionPerformed(null);
         }else{
             Valid.pindah(evt,TPass,BtnHapus);
         }
-}//GEN-LAST:event_BtnSimpanKeyPressed
+}                                    
 
-    private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnHapusActionPerformed
+    private void BtnHapusActionPerformed(java.awt.event.ActionEvent evt) {                                         
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis...!!!!");
             TKd.requestFocus();
@@ -4149,17 +4445,17 @@ public class DlgUser extends javax.swing.JDialog {
                 }
             }
         }
-}//GEN-LAST:event_BtnHapusActionPerformed
+}                                        
 
-    private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnHapusKeyPressed
+    private void BtnHapusKeyPressed(java.awt.event.KeyEvent evt) {                                    
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
             BtnHapusActionPerformed(null);
         }else{
             Valid.pindah(evt, BtnSimpan, BtnEdit);
         }
-}//GEN-LAST:event_BtnHapusKeyPressed
+}                                   
 
-    private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEditActionPerformed
+    private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {                                        
         if(TKd.getText().trim().equals("")||TNmUser.getText().trim().equals("")){
             Valid.textKosong(TKd,"User");
         }else if(TPass.getText().trim().equals("")){
@@ -5357,44 +5653,55 @@ public class DlgUser extends javax.swing.JDialog {
                     "pcra_icra_persyaratan_harus_dipenuhi='"+tbUser.getValueAt(i,1188).toString()+"',"+
                     "satu_sehat_kirim_questionresponse_telaah_farmasi='"+tbUser.getValueAt(i,1189).toString()+"',"+
                     "satu_sehat_kirim_allergy_intolerance='"+tbUser.getValueAt(i,1190).toString()+"',"+
-                    "berkas_klaim_ralan='"+tbUser.getValueAt(i,1191).toString()+"',"+        
-                    "berkas_klaim_ranap='"+tbUser.getValueAt(i,1192).toString()+"',"+
-                    "satu_sehat_kirim_episode_of_care='"+tbUser.getValueAt(i,1193).toString()+"',"+
-                    "satu_sehat_kirim_image_study='"+tbUser.getValueAt(i,1194).toString()+"'")==true){
+                    "berkas_klaim_ralan='"+tbUser.getValueAt(i,1193).toString()+"',"+        
+                    "berkas_klaim_ranap='"+tbUser.getValueAt(i,1194).toString()+"',"+
+                    "satu_sehat_kirim_episode_of_care='"+tbUser.getValueAt(i,1191).toString()+"',"+
+                    "satu_sehat_kirim_image_study='"+tbUser.getValueAt(i,1192).toString()+"',"+
+                    "satu_sehat_mapping_kptl_tindakan_ralan='"+tbUser.getValueAt(i,1195).toString()+"',"+
+                    "satu_sehat_mapping_kptl_tindakan_ranap='"+tbUser.getValueAt(i,1196).toString()+"',"+
+                    "satu_sehat_mapping_kptl_tindakan_radiologi='"+tbUser.getValueAt(i,1197).toString()+"',"+
+                    "satu_sehat_mapping_kptl_tindakan_laborat='"+tbUser.getValueAt(i,1198).toString()+"',"+
+                    "satu_sehat_mapping_kptl_tindakan_operasi='"+tbUser.getValueAt(i,1199).toString()+"',"+
+                    "satu_sehat_mapping_kptl_tarif_kamar='"+tbUser.getValueAt(i,1200).toString()+"',"+
+                    "satu_sehat_tanda_tangan_elektronik='"+tbUser.getValueAt(i,1201).toString()+"',"+
+                    "satu_sehat_kirim_composition='"+tbUser.getValueAt(i,1202).toString()+"',"+
+                    "bridging_smart_klaim_bpjs='"+tbUser.getValueAt(i,1203).toString()+"',"+
+                    "mapping_prosedur_smart_klaim_bpjs='"+tbUser.getValueAt(i,1204).toString()+"',"+
+                    "mapping_penyakit_smart_klaim_bpjs='"+tbUser.getValueAt(i,1205).toString()+"'")==true){
                     emptTeks();
                 }
             }         
         }
 
-}//GEN-LAST:event_BtnEditActionPerformed
+}                                       
 
-    private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnEditKeyPressed
+    private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {                                   
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
             BtnEditActionPerformed(null);
         }else{
             Valid.pindah(evt, BtnHapus, BtnKeluar);
         }
-}//GEN-LAST:event_BtnEditKeyPressed
+}                                  
 
-    private void BtnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKeluarActionPerformed
+    private void BtnKeluarActionPerformed(java.awt.event.ActionEvent evt) {                                          
         dispose();
-}//GEN-LAST:event_BtnKeluarActionPerformed
+}                                         
 
-    private void BtnKeluarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnKeluarKeyPressed
+    private void BtnKeluarKeyPressed(java.awt.event.KeyEvent evt) {                                     
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
             dispose();
         }else{Valid.pindah(evt,BtnEdit,BtnKeluar);}
-}//GEN-LAST:event_BtnKeluarKeyPressed
+}                                    
 
-    private void TKdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKeyPressed
+    private void TKdKeyPressed(java.awt.event.KeyEvent evt) {                               
         Valid.pindah(evt,BtnSimpan,TPass);
-}//GEN-LAST:event_TKdKeyPressed
+}                              
 
-    private void TPassKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TPassKeyPressed
+    private void TPassKeyPressed(java.awt.event.KeyEvent evt) {                                 
         Valid.pindah(evt,TKd,BtnSimpan);
-}//GEN-LAST:event_TPassKeyPressed
+}                                
 
-    private void BtnSeekActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeekActionPerformed
+    private void BtnSeekActionPerformed(java.awt.event.ActionEvent evt) {                                        
         if (dlgdokter == null || !dlgdokter.isDisplayable()) {
             dlgdokter=new DlgCariDokter(null,false);
             dlgdokter.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -5424,13 +5731,13 @@ public class DlgUser extends javax.swing.JDialog {
             return;
         }    
         dlgdokter.setVisible(true);
-}//GEN-LAST:event_BtnSeekActionPerformed
+}                                       
 
-    private void BtnSeekKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnSeekKeyPressed
+    private void BtnSeekKeyPressed(java.awt.event.KeyEvent evt) {                                   
         Valid.pindah(evt,TKd,TPass);
-}//GEN-LAST:event_BtnSeekKeyPressed
+}                                  
 
-    private void BtnSeek1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnSeek1ActionPerformed
+    private void BtnSeek1ActionPerformed(java.awt.event.ActionEvent evt) {                                         
         if (dlgpetugas == null || !dlgpetugas.isDisplayable()) {
             dlgpetugas=new DlgCariPetugas(null,false);
             dlgpetugas.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -5461,17 +5768,17 @@ public class DlgUser extends javax.swing.JDialog {
             return;
         }    
         dlgpetugas.setVisible(true);
-}//GEN-LAST:event_BtnSeek1ActionPerformed
+}                                        
 
-    private void BtnSeek1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnSeek1KeyPressed
+    private void BtnSeek1KeyPressed(java.awt.event.KeyEvent evt) {                                    
         Valid.pindah(evt,TKd,TPass);
-}//GEN-LAST:event_BtnSeek1KeyPressed
+}                                   
 
-    private void TNmUserKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TNmUserKeyPressed
+    private void TNmUserKeyPressed(java.awt.event.KeyEvent evt) {                                   
         // TODO add your handling code here:
-    }//GEN-LAST:event_TNmUserKeyPressed
+    }                                  
 
-private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnPrintActionPerformed
+private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {                                         
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
@@ -5495,43 +5802,30 @@ private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRS
             Valid.MyReportqry("rptUser.jasper","report","::[ Data User ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
         }
         this.setCursor(Cursor.getDefaultCursor());
-}//GEN-LAST:event_BtnPrintActionPerformed
+}                                        
 
-private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnPrintKeyPressed
+private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {                                    
         if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
             BtnPrintActionPerformed(null);
         }else{
             Valid.pindah(evt, BtnHapus,BtnKeluar);
         }
-}//GEN-LAST:event_BtnPrintKeyPressed
+}                                   
 
-    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        tampil();
-        if(koneksiDB.CARICEPAT().equals("aktif")){
-            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-                @Override
-                public void insertUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void removeUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void changedUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {
+        if (koneksiDB.CARICEPAT().equals("aktif") && timerCari == null) {
+            timerCari = new javax.swing.Timer(350, e -> tampil());
+            timerCari.setRepeats(false);
+            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                public void insertUpdate(DocumentEvent e) { timerCari.restart(); }
+                public void removeUpdate(DocumentEvent e) { timerCari.restart(); }
+                public void changedUpdate(DocumentEvent e) { timerCari.restart(); }
             });
         }
-    }//GEN-LAST:event_formWindowOpened
+        tampil();
+    }
 
-    private void TCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TCariKeyPressed
+    private void TCariKeyPressed(java.awt.event.KeyEvent evt) {                                 
         if(evt.getKeyCode()==KeyEvent.VK_ENTER){
             BtnCariActionPerformed(null);
         }else if(evt.getKeyCode()==KeyEvent.VK_PAGE_DOWN){
@@ -5541,45 +5835,45 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         }else if(evt.getKeyCode()==KeyEvent.VK_UP){
             tbUser.requestFocus();
         }
-    }//GEN-LAST:event_TCariKeyPressed
+    }                                
 
-    private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnCariActionPerformed
+    private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {                                        
         tampil();
-    }//GEN-LAST:event_BtnCariActionPerformed
+    }                                       
 
-    private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnCariKeyPressed
+    private void BtnCariKeyPressed(java.awt.event.KeyEvent evt) {                                   
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
             BtnCariActionPerformed(null);
         }else{
             Valid.pindah(evt, TCari, BtnAll);
         }
-    }//GEN-LAST:event_BtnCariKeyPressed
+    }                                  
 
-    private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAllActionPerformed
+    private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {                                       
         TCari.setText("");
         tampil();
-    }//GEN-LAST:event_BtnAllActionPerformed
+    }                                      
 
-    private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
+    private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {                                  
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
             TCari.setText("");
             tampil();
         }else{
             Valid.pindah(evt, BtnCari, TKd);
         }
-    }//GEN-LAST:event_BtnAllKeyPressed
+    }                                 
 
-    private void BtnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBatalActionPerformed
+    private void BtnBatalActionPerformed(java.awt.event.ActionEvent evt) {                                         
         emptTeks();
-    }//GEN-LAST:event_BtnBatalActionPerformed
+    }                                        
 
-    private void BtnBatalKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnBatalKeyPressed
+    private void BtnBatalKeyPressed(java.awt.event.KeyEvent evt) {                                    
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
             emptTeks();
         }else{Valid.pindah(evt, BtnSimpan, BtnHapus);}
-    }//GEN-LAST:event_BtnBatalKeyPressed
+    }                                   
 
-    private void MnCopyHakAksesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnCopyHakAksesActionPerformed
+    private void MnCopyHakAksesActionPerformed(java.awt.event.ActionEvent evt) {                                               
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data user...!!!!");
             TCari.requestFocus();
@@ -5594,9 +5888,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
             }
             JOptionPane.showMessageDialog(null,"Silahkan pilih user tujuan..!!"); 
         }
-    }//GEN-LAST:event_MnCopyHakAksesActionPerformed
+    }                                              
 
-    private void MnSetUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnSetUserActionPerformed
+    private void MnSetUserActionPerformed(java.awt.event.ActionEvent evt) {                                          
         if(tbUser.getSelectedRow()!= -1){
             if (personal == null || !personal.isDisplayable()) {
                 personal=new DlgUpdateUser(null,false);
@@ -5624,9 +5918,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         }else{
             JOptionPane.showMessageDialog(rootPane,"Silahkan pilih dulu nama user..!!");
         }   
-    }//GEN-LAST:event_MnSetUserActionPerformed
+    }                                         
 
-    private void tbUserMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tbUserMouseClicked
+    private void tbUserMouseClicked(java.awt.event.MouseEvent evt) {                                    
         if(tabMode.getRowCount()!=0){
             try {
                 getData();
@@ -6836,10 +7130,21 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                         "pcra_icra_persyaratan_harus_dipenuhi='"+tbUser.getValueAt(barisdicopy,1188).toString()+"',"+
                                         "satu_sehat_kirim_questionresponse_telaah_farmasi='"+tbUser.getValueAt(barisdicopy,1189).toString()+"',"+
                                         "satu_sehat_kirim_allergy_intolerance='"+tbUser.getValueAt(barisdicopy,1190).toString()+"',"+
-                                        "berkas_klaim_ralan='"+tbUser.getValueAt(barisdicopy,1191).toString()+"',"+
-                                        "berkas_klaim_ranap='"+tbUser.getValueAt(barisdicopy,1192).toString()+"',"+
-                                        "satu_sehat_kirim_episode_of_care='"+tbUser.getValueAt(barisdicopy,1193).toString()+"',"+
-                                        "satu_sehat_kirim_image_study='"+tbUser.getValueAt(barisdicopy,1194).toString()+"'");
+                                        "berkas_klaim_ralan='"+tbUser.getValueAt(barisdicopy,1193).toString()+"',"+
+                                        "berkas_klaim_ranap='"+tbUser.getValueAt(barisdicopy,1194).toString()+"',"+
+                                        "satu_sehat_kirim_episode_of_care='"+tbUser.getValueAt(barisdicopy,1191).toString()+"',"+
+                                        "satu_sehat_kirim_image_study='"+tbUser.getValueAt(barisdicopy,1192).toString()+"',"+
+                                        "satu_sehat_mapping_kptl_tindakan_ralan='"+tbUser.getValueAt(barisdicopy,1195).toString()+"',"+
+                                        "satu_sehat_mapping_kptl_tindakan_ranap='"+tbUser.getValueAt(barisdicopy,1196).toString()+"',"+
+                                        "satu_sehat_mapping_kptl_tindakan_radiologi='"+tbUser.getValueAt(barisdicopy,1197).toString()+"',"+
+                                        "satu_sehat_mapping_kptl_tindakan_laborat='"+tbUser.getValueAt(barisdicopy,1198).toString()+"',"+
+                                        "satu_sehat_mapping_kptl_tindakan_operasi='"+tbUser.getValueAt(barisdicopy,1199).toString()+"',"+
+                                        "satu_sehat_mapping_kptl_tarif_kamar='"+tbUser.getValueAt(barisdicopy,1200).toString()+"',"+
+                                        "satu_sehat_tanda_tangan_elektronik='"+tbUser.getValueAt(barisdicopy,1201).toString()+"',"+
+                                        "satu_sehat_kirim_composition='"+tbUser.getValueAt(barisdicopy,1202).toString()+"',"+
+                                        "bridging_smart_klaim_bpjs='"+tbUser.getValueAt(barisdicopy,1203).toString()+"',"+
+                                        "mapping_prosedur_smart_klaim_bpjs='"+tbUser.getValueAt(barisdicopy,1204).toString()+"',"+
+                                        "mapping_penyakit_smart_klaim_bpjs='"+tbUser.getValueAt(barisdicopy,1205).toString()+"'");
                                 }
                                 userdicopy="";
                                 copyhakakses="";
@@ -6859,9 +7164,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 }
             }
         }
-    }//GEN-LAST:event_tbUserMouseClicked
+    }                                   
 
-    private void tbUserKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tbUserKeyPressed
+    private void tbUserKeyPressed(java.awt.event.KeyEvent evt) {                                  
         if(tabMode.getRowCount()!=0){
             if((evt.getKeyCode()==KeyEvent.VK_ENTER)||(evt.getKeyCode()==KeyEvent.VK_UP)||(evt.getKeyCode()==KeyEvent.VK_DOWN)){
                 try {
@@ -6869,7 +7174,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 } catch (java.lang.NullPointerException e) {
                 }
             }else if(evt.getKeyCode()==KeyEvent.VK_V){
-                if(tbUser.getSelectedColumn()>4){
+                if(tbUser.getSelectedColumn()>=4){
                     if(tbUser.getSelectedRow()!=-1){
                         if(tbUser.getValueAt(tbUser.getSelectedRow(),tbUser.getSelectedColumn()).toString().equals("false")){
                             tbUser.setValueAt(true,tbUser.getSelectedRow(),tbUser.getSelectedColumn());
@@ -6881,11 +7186,11 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                 }
             }
         }
-    }//GEN-LAST:event_tbUserKeyPressed
+    }                                 
 
-    private void JabatanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_JabatanKeyPressed
+    private void JabatanKeyPressed(java.awt.event.KeyEvent evt) {                                   
         // TODO add your handling code here:
-    }//GEN-LAST:event_JabatanKeyPressed
+    }                                  
 
     /**
     * @param args the command line arguments
@@ -6903,7 +7208,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
         });
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // Variables declaration - do not modify                     
     private widget.Button BtnAll;
     private widget.Button BtnBatal;
     private widget.Button BtnCari;
@@ -6934,17 +7239,20 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     private widget.panelisi panelGlass6;
     private widget.panelisi panelGlass7;
     private widget.Table tbUser;
-    // End of variables declaration//GEN-END:variables
+    // End of variables declaration                   
 
-    private void tampil() {  
+    private void tampil() {
+        if (ceksukses) { muatUlang=true; return; }
+        final String kataCari = TCari.getText().trim().toLowerCase(java.util.Locale.ROOT);
         if(ceksukses==false){
             ceksukses=true;
             try{    
+                copyhakakses=""; userdicopy=""; barisdicopy=-1;
                 Valid.tabelKosong(tabMode);
                 new SwingWorker<Void, Object[]>() {
                     @Override
                     protected Void doInBackground() throws Exception {
-                        ps=koneksi.prepareStatement(
+                        PreparedStatement ps=koneksi.prepareStatement(
                             "select AES_DECRYPT(user.id_user,'nur'),AES_DECRYPT(user.password,'windi'),user.penyakit,user.obat_penyakit,user.dokter,"+
                             "user.jadwal_praktek,user.petugas,user.pasien,user.registrasi,user.tindakan_ralan,user.kamar_inap,user.tindakan_ranap,user.operasi,"+
                             "user.rujukan_keluar,user.rujukan_masuk,user.beri_obat,user.resep_pulang,user.pasien_meninggal,user.diet_pasien,user.kelahiran_bayi,"+
@@ -7175,10 +7483,13 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                             "user.pcra_icra_kelas_risiko_pencegahan,user.pcra_icra_tindakan_pengendalian,user.pcra_icra_identifkasi_risiko_infeksi,user.pcra_icra_identifkasi_risiko_keselamatan,"+
                             "user.pcra_icra_identifkasi_risiko_kebakaran,user.pcra_icra_identifkasi_risiko_utilitas,user.bpjs_daftar_resep_apotek,user.daftar_permintaan_resep_iterasi_bpjs,"+
                             "user.pcra_icra_pengkajian_risiko_prakonstruksi,user.pcra_icra_persyaratan_harus_dipenuhi,user.satu_sehat_kirim_questionresponse_telaah_farmasi,"+
-                            "user.satu_sehat_kirim_allergy_intolerance,user.satu_sehat_kirim_episode_of_care,user.satu_sehat_kirim_image_study from user order by AES_DECRYPT(user.id_user,'nur')");
+                            "user.satu_sehat_kirim_allergy_intolerance,user.satu_sehat_kirim_episode_of_care,user.satu_sehat_kirim_image_study,user.satu_sehat_mapping_kptl_tindakan_ralan,"+
+                            "user.satu_sehat_mapping_kptl_tindakan_ranap,user.satu_sehat_mapping_kptl_tindakan_radiologi,user.satu_sehat_mapping_kptl_tindakan_laborat,user.satu_sehat_mapping_kptl_tindakan_operasi,"+
+                            "user.satu_sehat_mapping_kptl_tarif_kamar,user.satu_sehat_tanda_tangan_elektronik,user.satu_sehat_kirim_composition,user.bridging_smart_klaim_bpjs,user.mapping_prosedur_smart_klaim_bpjs,"+
+                            "user.mapping_penyakit_smart_klaim_bpjs from user order by AES_DECRYPT(user.id_user,'nur')");
                         try {
-                            rs=ps.executeQuery();
-                            i=0;
+                            ResultSet rs=ps.executeQuery();
+                            try {
                             while(rs.next()){
                                 user="";
                                 user=Sequel.CariDokter(rs.getString(1));
@@ -7188,10 +7499,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                     jabatan=Sequel.cariIsi("select jabatan.nm_jbtn from jabatan where jabatan.kd_jbtn=?",Sequel.cariIsi("select petugas.kd_jbtn from petugas where petugas.nip=?",rs.getString(1)));
                                 }    
                                 try {
-                                    if(rs.getString(1).toLowerCase().contains(TCari.getText().toLowerCase())||
-                                            user.toLowerCase().contains(TCari.getText().toLowerCase())||
-                                            jabatan.toLowerCase().contains(TCari.getText().toLowerCase())){
-                                        i++;
+                                    if((rs.getString(1) != null && rs.getString(1).toLowerCase(java.util.Locale.ROOT).contains(kataCari))||
+                                            (user != null && user.toLowerCase(java.util.Locale.ROOT).contains(kataCari))||
+                                            (jabatan != null && jabatan.toLowerCase(java.util.Locale.ROOT).contains(kataCari))){
                                         publish(new Object[]{rs.getString(1),
                                            user,jabatan,rs.getString(2),
                                            rs.getBoolean("penyakit"),
@@ -8290,8 +8600,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                            rs.getBoolean("penilaian_derajat_dehidrasi"),
                                            rs.getBoolean("ringkasan_jasa_tindakan_medis"),
                                            rs.getBoolean("pendapatan_per_akun"),                                           
-                                           rs.getBoolean("berkas_klaim_ralan"),
-                                           rs.getBoolean("berkas_klaim_ranap"),
+
                                            rs.getBoolean("hasil_pemeriksaan_echo"),
                                            rs.getBoolean("penilaian_bayi_baru_lahir"),
                                            rs.getBoolean("rl1_3_ketersediaan_kamar"),
@@ -8384,1217 +8693,28 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
                                            rs.getBoolean("satu_sehat_kirim_questionresponse_telaah_farmasi"),
                                            rs.getBoolean("satu_sehat_kirim_allergy_intolerance"),
                                            rs.getBoolean("satu_sehat_kirim_episode_of_care"),
-                                           rs.getBoolean("satu_sehat_kirim_image_study")
+                                           rs.getBoolean("satu_sehat_kirim_image_study"),
+                                           rs.getBoolean("berkas_klaim_ralan"),
+                                           rs.getBoolean("berkas_klaim_ranap"),
+                                           rs.getBoolean("satu_sehat_mapping_kptl_tindakan_ralan"),
+                                           rs.getBoolean("satu_sehat_mapping_kptl_tindakan_ranap"),
+                                           rs.getBoolean("satu_sehat_mapping_kptl_tindakan_radiologi"),
+                                           rs.getBoolean("satu_sehat_mapping_kptl_tindakan_laborat"),
+                                           rs.getBoolean("satu_sehat_mapping_kptl_tindakan_operasi"),
+                                           rs.getBoolean("satu_sehat_mapping_kptl_tarif_kamar"),
+                                           rs.getBoolean("satu_sehat_tanda_tangan_elektronik"),
+                                           rs.getBoolean("satu_sehat_kirim_composition"),
+                                           rs.getBoolean("bridging_smart_klaim_bpjs"),
+                                           rs.getBoolean("mapping_prosedur_smart_klaim_bpjs"),
+                                           rs.getBoolean("mapping_penyakit_smart_klaim_bpjs")
                                         });
                                     }   
                                 } catch (Exception e) {
-                                    i++;
-                                    publish(new Object[]{rs.getString(1),
-                                       "Turn Out","Jabatan",rs.getString(2),
-                                       rs.getBoolean("penyakit"),
-                                       rs.getBoolean("obat_penyakit"),
-                                       rs.getBoolean("dokter"),
-                                       rs.getBoolean("jadwal_praktek"),
-                                       rs.getBoolean("petugas"),
-                                       rs.getBoolean("pasien"),
-                                       rs.getBoolean("registrasi"),
-                                       rs.getBoolean("tindakan_ralan"),
-                                       rs.getBoolean("kamar_inap"),
-                                       rs.getBoolean("tindakan_ranap"),
-                                       rs.getBoolean("operasi"),
-                                       rs.getBoolean("rujukan_keluar"),
-                                       rs.getBoolean("rujukan_masuk"),
-                                       rs.getBoolean("beri_obat"),
-                                       rs.getBoolean("resep_pulang"),
-                                       rs.getBoolean("pasien_meninggal"),
-                                       rs.getBoolean("diet_pasien"),
-                                       rs.getBoolean("kelahiran_bayi"),
-                                       rs.getBoolean("periksa_lab"),
-                                       rs.getBoolean("periksa_radiologi"),
-                                       rs.getBoolean("kasir_ralan"),
-                                       rs.getBoolean("deposit_pasien"),
-                                       rs.getBoolean("piutang_pasien"),
-                                       rs.getBoolean("peminjaman_berkas"),
-                                       rs.getBoolean("barcode"),
-                                       rs.getBoolean("presensi_harian"),
-                                       rs.getBoolean("presensi_bulanan"),
-                                       rs.getBoolean("pegawai_admin"),
-                                       rs.getBoolean("pegawai_user"),
-                                       rs.getBoolean("suplier"),
-                                       rs.getBoolean("satuan_barang"),
-                                       rs.getBoolean("konversi_satuan"),
-                                       rs.getBoolean("jenis_barang"),
-                                       rs.getBoolean("obat"),
-                                       rs.getBoolean("stok_opname_obat"),
-                                       rs.getBoolean("stok_obat_pasien"),
-                                       rs.getBoolean("pengadaan_obat"),
-                                       rs.getBoolean("pemesanan_obat"),
-                                       rs.getBoolean("penjualan_obat"),
-                                       rs.getBoolean("piutang_obat"),
-                                       rs.getBoolean("retur_ke_suplier"),
-                                       rs.getBoolean("retur_dari_pembeli"),
-                                       rs.getBoolean("retur_obat_ranap"),
-                                       rs.getBoolean("retur_piutang_pasien"),
-                                       rs.getBoolean("keuntungan_penjualan"),
-                                       rs.getBoolean("keuntungan_beri_obat"),
-                                       rs.getBoolean("sirkulasi_obat"),
-                                       rs.getBoolean("ipsrs_barang"),
-                                       rs.getBoolean("ipsrs_pengadaan_barang"),
-                                       rs.getBoolean("ipsrs_stok_keluar"),
-                                       rs.getBoolean("ipsrs_rekap_pengadaan"),
-                                       rs.getBoolean("ipsrs_rekap_stok_keluar"),
-                                       rs.getBoolean("ipsrs_pengeluaran_harian"),
-                                       rs.getBoolean("inventaris_jenis"),
-                                       rs.getBoolean("inventaris_kategori"),
-                                       rs.getBoolean("inventaris_merk"),
-                                       rs.getBoolean("inventaris_ruang"),
-                                       rs.getBoolean("inventaris_produsen"),
-                                       rs.getBoolean("inventaris_koleksi"),
-                                       rs.getBoolean("inventaris_inventaris"),
-                                       rs.getBoolean("inventaris_sirkulasi"),
-                                       rs.getBoolean("parkir_jenis"),
-                                       rs.getBoolean("parkir_in"),
-                                       rs.getBoolean("parkir_out"),
-                                       rs.getBoolean("parkir_rekap_harian"),
-                                       rs.getBoolean("parkir_rekap_bulanan"),
-                                       rs.getBoolean("informasi_kamar"),
-                                       rs.getBoolean("harian_tindakan_poli"),
-                                       rs.getBoolean("obat_per_poli"),
-                                       rs.getBoolean("obat_per_kamar"),
-                                       rs.getBoolean("obat_per_dokter_ralan"),
-                                       rs.getBoolean("obat_per_dokter_ranap"),
-                                       rs.getBoolean("harian_dokter"),
-                                       rs.getBoolean("bulanan_dokter"),
-                                       rs.getBoolean("harian_paramedis"),
-                                       rs.getBoolean("bulanan_paramedis"),
-                                       rs.getBoolean("pembayaran_ralan"),
-                                       rs.getBoolean("pembayaran_ranap"),
-                                       rs.getBoolean("rekap_pembayaran_ralan"),
-                                       rs.getBoolean("rekap_pembayaran_ranap"),
-                                       rs.getBoolean("tagihan_masuk"),
-                                       rs.getBoolean("tambahan_biaya"),
-                                       rs.getBoolean("potongan_biaya"),
-                                       rs.getBoolean("resep_obat"),
-                                       rs.getBoolean("resume_pasien"),
-                                       rs.getBoolean("penyakit_ralan"),
-                                       rs.getBoolean("penyakit_ranap"),
-                                       rs.getBoolean("kamar"),
-                                       rs.getBoolean("tarif_ralan"),
-                                       rs.getBoolean("tarif_ranap"),
-                                       rs.getBoolean("tarif_lab"),
-                                       rs.getBoolean("tarif_radiologi"),
-                                       rs.getBoolean("tarif_operasi"),
-                                       rs.getBoolean("akun_rekening"),
-                                       rs.getBoolean("rekening_tahun"),
-                                       rs.getBoolean("posting_jurnal"),
-                                       rs.getBoolean("buku_besar"),
-                                       rs.getBoolean("cashflow"),
-                                       rs.getBoolean("keuangan"),
-                                       rs.getBoolean("pengeluaran"),
-                                       rs.getBoolean("setup_pjlab"),
-                                       rs.getBoolean("setup_otolokasi"),
-                                       rs.getBoolean("setup_jam_kamin"),
-                                       rs.getBoolean("setup_embalase"),
-                                       rs.getBoolean("tracer_login"),
-                                       rs.getBoolean("display"),
-                                       rs.getBoolean("set_harga_obat"),
-                                       rs.getBoolean("set_penggunaan_tarif"),
-                                       rs.getBoolean("set_oto_ralan"),
-                                       rs.getBoolean("biaya_harian"),
-                                       rs.getBoolean("biaya_masuk_sekali"),
-                                       rs.getBoolean("set_no_rm"),
-                                       rs.getBoolean("billing_ralan"),
-                                       rs.getBoolean("billing_ranap"),
-                                       rs.getBoolean("jm_ranap_dokter"),
-                                       rs.getBoolean("igd"),
-                                       rs.getBoolean("barcoderalan"),
-                                       rs.getBoolean("barcoderanap"),
-                                       rs.getBoolean("set_harga_obat_ralan"),
-                                       rs.getBoolean("set_harga_obat_ranap"),
-                                       rs.getBoolean("penyakit_pd3i"),
-                                       rs.getBoolean("surveilans_pd3i"),
-                                       rs.getBoolean("surveilans_ralan"),
-                                       rs.getBoolean("diagnosa_pasien"),
-                                       rs.getBoolean("surveilans_ranap"),
-                                       rs.getBoolean("pny_takmenular_ranap"),
-                                       rs.getBoolean("pny_takmenular_ralan"),
-                                       rs.getBoolean("kunjungan_ralan"),
-                                       rs.getBoolean("rl32"),
-                                       rs.getBoolean("rl33"),
-                                       rs.getBoolean("rl37"),
-                                       rs.getBoolean("rl38"),
-                                       rs.getBoolean("harian_tindakan_dokter"),
-                                       rs.getBoolean("sms"),
-                                       rs.getBoolean("sidikjari"),
-                                       rs.getBoolean("jam_masuk"),
-                                       rs.getBoolean("jadwal_pegawai"),
-                                       rs.getBoolean("parkir_barcode"),
-                                       rs.getBoolean("set_nota"),
-                                       rs.getBoolean("dpjp_ranap"),
-                                       rs.getBoolean("mutasi_barang"),
-                                       rs.getBoolean("rl34"),
-                                       rs.getBoolean("rl36"),
-                                       rs.getBoolean("fee_visit_dokter"),
-                                       rs.getBoolean("fee_bacaan_ekg"),
-                                       rs.getBoolean("fee_rujukan_rontgen"),
-                                       rs.getBoolean("fee_rujukan_ranap"),
-                                       rs.getBoolean("fee_ralan"),
-                                       rs.getBoolean("akun_bayar"),
-                                       rs.getBoolean("bayar_pemesanan_obat"),
-                                       rs.getBoolean("obat_per_dokter_peresep"),
-                                       rs.getBoolean("ipsrs_jenis_barang"),
-                                       rs.getBoolean("pemasukan_lain"),
-                                       rs.getBoolean("pengaturan_rekening"),
-                                       rs.getBoolean("closing_kasir"),
-                                       rs.getBoolean("keterlambatan_presensi"),
-                                       rs.getBoolean("set_harga_kamar"),
-                                       rs.getBoolean("rekap_per_shift"),
-                                       rs.getBoolean("bpjs_cek_nik"),
-                                       rs.getBoolean("bpjs_cek_kartu"),
-                                       rs.getBoolean("bpjs_cek_riwayat"),
-                                       rs.getBoolean("obat_per_cara_bayar"),
-                                       rs.getBoolean("kunjungan_ranap"),
-                                       rs.getBoolean("bayar_piutang"),
-                                       rs.getBoolean("payment_point"),
-                                       rs.getBoolean("bpjs_cek_nomor_rujukan"),
-                                       rs.getBoolean("icd9"),
-                                       rs.getBoolean("darurat_stok"),
-                                       rs.getBoolean("retensi_rm"),
-                                       rs.getBoolean("temporary_presensi"),
-                                       rs.getBoolean("jurnal_harian"),
-                                       rs.getBoolean("sirkulasi_obat2"),
-                                       rs.getBoolean("edit_registrasi"),
-                                       rs.getBoolean("bpjs_referensi_diagnosa"),
-                                       rs.getBoolean("bpjs_referensi_poli"),
-                                       rs.getBoolean("industrifarmasi"),
-                                       rs.getBoolean("harian_js"),
-                                       rs.getBoolean("bulanan_js"),
-                                       rs.getBoolean("harian_paket_bhp"),
-                                       rs.getBoolean("bulanan_paket_bhp"),
-                                       rs.getBoolean("piutang_pasien2"),
-                                       rs.getBoolean("bpjs_referensi_faskes"),
-                                       rs.getBoolean("bpjs_sep"),
-                                       rs.getBoolean("pengambilan_utd"),
-                                       rs.getBoolean("tarif_utd"),
-                                       rs.getBoolean("pengambilan_utd2"),
-                                       rs.getBoolean("utd_medis_rusak"),
-                                       rs.getBoolean("pengambilan_penunjang_utd"),
-                                       rs.getBoolean("pengambilan_penunjang_utd2"),
-                                       rs.getBoolean("utd_penunjang_rusak"),
-                                       rs.getBoolean("suplier_penunjang"),
-                                       rs.getBoolean("utd_donor"),
-                                       rs.getBoolean("bpjs_monitoring_klaim"),
-                                       rs.getBoolean("utd_cekal_darah"),
-                                       rs.getBoolean("utd_komponen_darah"),
-                                       rs.getBoolean("utd_stok_darah"),
-                                       rs.getBoolean("utd_pemisahan_darah"),
-                                       rs.getBoolean("harian_kamar"),
-                                       rs.getBoolean("rincian_piutang_pasien"),
-                                       rs.getBoolean("keuntungan_beri_obat_nonpiutang"),
-                                       rs.getBoolean("reklasifikasi_ralan"),
-                                       rs.getBoolean("reklasifikasi_ranap"),
-                                       rs.getBoolean("utd_penyerahan_darah"),
-                                       rs.getBoolean("hutang_obat"),
-                                       rs.getBoolean("riwayat_obat_alkes_bhp"),
-                                       rs.getBoolean("sensus_harian_poli"),
-                                       rs.getBoolean("rl4a"),
-                                       rs.getBoolean("aplicare_referensi_kamar"),
-                                       rs.getBoolean("aplicare_ketersediaan_kamar"),
-                                       rs.getBoolean("inacbg_klaim_baru_otomatis"),
-                                       rs.getBoolean("inacbg_klaim_baru_manual"),
-                                       rs.getBoolean("inacbg_coder_nik"),
-                                       rs.getBoolean("mutasi_berkas"),
-                                       rs.getBoolean("akun_piutang"),
-                                       rs.getBoolean("harian_kso"),
-                                       rs.getBoolean("bulanan_kso"),
-                                       rs.getBoolean("harian_menejemen"),
-                                       rs.getBoolean("bulanan_menejemen"),
-                                       rs.getBoolean("inhealth_cek_eligibilitas"),
-                                       rs.getBoolean("inhealth_referensi_jenpel_ruang_rawat"),
-                                       rs.getBoolean("inhealth_referensi_poli"),
-                                       rs.getBoolean("inhealth_referensi_faskes"),
-                                       rs.getBoolean("inhealth_sjp"),
-                                       rs.getBoolean("piutang_ralan"),
-                                       rs.getBoolean("piutang_ranap"),
-                                       rs.getBoolean("detail_piutang_penjab"),
-                                       rs.getBoolean("lama_pelayanan_ralan"),
-                                       rs.getBoolean("catatan_pasien"),
-                                       rs.getBoolean("rl4b"),
-                                       rs.getBoolean("rl4asebab"),
-                                       rs.getBoolean("rl4bsebab"),
-                                       rs.getBoolean("data_HAIs"),
-                                       rs.getBoolean("harian_HAIs"),
-                                       rs.getBoolean("bulanan_HAIs"),
-                                       rs.getBoolean("hitung_bor"),
-                                       rs.getBoolean("perusahaan_pasien"),
-                                       rs.getBoolean("resep_dokter"),
-                                       rs.getBoolean("lama_pelayanan_apotek"),
-                                       rs.getBoolean("hitung_alos"),
-                                       rs.getBoolean("detail_tindakan"),
-                                       rs.getBoolean("rujukan_poli_internal"),
-                                       rs.getBoolean("rekap_poli_anak"),
-                                       rs.getBoolean("grafik_kunjungan_poli"),
-                                       rs.getBoolean("grafik_kunjungan_perdokter"),
-                                       rs.getBoolean("grafik_kunjungan_perpekerjaan"),
-                                       rs.getBoolean("grafik_kunjungan_perpendidikan"),
-                                       rs.getBoolean("grafik_kunjungan_pertahun"),
-                                       rs.getBoolean("berkas_digital_perawatan"),
-                                       rs.getBoolean("penyakit_menular_ranap"),
-                                       rs.getBoolean("penyakit_menular_ralan"),
-                                       rs.getBoolean("grafik_kunjungan_perbulan"),
-                                       rs.getBoolean("grafik_kunjungan_pertanggal"),
-                                       rs.getBoolean("grafik_kunjungan_demografi"),
-                                       rs.getBoolean("grafik_kunjungan_statusdaftartahun"),
-                                       rs.getBoolean("grafik_kunjungan_statusdaftartahun2"),
-                                       rs.getBoolean("grafik_kunjungan_statusdaftarbulan"),
-                                       rs.getBoolean("grafik_kunjungan_statusdaftarbulan2"),
-                                       rs.getBoolean("grafik_kunjungan_statusdaftartanggal"),
-                                       rs.getBoolean("grafik_kunjungan_statusdaftartanggal2"),
-                                       rs.getBoolean("grafik_kunjungan_statusbataltahun"),
-                                       rs.getBoolean("grafik_kunjungan_statusbatalbulan"),
-                                       rs.getBoolean("pcare_cek_penyakit"),
-                                       rs.getBoolean("grafik_kunjungan_statusbataltanggal"),
-                                       rs.getBoolean("kategori_barang"),
-                                       rs.getBoolean("golongan_barang"),
-                                       rs.getBoolean("pemberian_obat_pertanggal"),
-                                       rs.getBoolean("penjualan_obat_pertanggal"),
-                                       rs.getBoolean("pcare_cek_kesadaran"),
-                                       rs.getBoolean("pembatalan_periksa_dokter"),
-                                       rs.getBoolean("pembayaran_per_unit"),
-                                       rs.getBoolean("rekap_pembayaran_per_unit"),
-                                       rs.getBoolean("grafik_kunjungan_percarabayar"),
-                                       rs.getBoolean("ipsrs_pengadaan_pertanggal"),
-                                       rs.getBoolean("ipsrs_stokkeluar_pertanggal"),
-                                       rs.getBoolean("grafik_kunjungan_ranaptahun"),
-                                       rs.getBoolean("pcare_cek_rujukan"),
-                                       rs.getBoolean("grafik_lab_ralantahun"),
-                                       rs.getBoolean("grafik_rad_ralantahun"),
-                                       rs.getBoolean("cek_entry_ralan"),
-                                       rs.getBoolean("inacbg_klaim_baru_manual2"),
-                                       rs.getBoolean("permintaan_medis"),
-                                       rs.getBoolean("rekap_permintaan_medis"),
-                                       rs.getBoolean("surat_pemesanan_medis"),
-                                       rs.getBoolean("permintaan_non_medis"),
-                                       rs.getBoolean("rekap_permintaan_non_medis"),
-                                       rs.getBoolean("surat_pemesanan_non_medis"),
-                                       rs.getBoolean("grafik_per_perujuk"),
-                                       rs.getBoolean("bpjs_cek_prosedur"),
-                                       rs.getBoolean("bpjs_cek_kelas_rawat"),
-                                       rs.getBoolean("bpjs_cek_dokter"),
-                                       rs.getBoolean("bpjs_cek_spesialistik"),
-                                       rs.getBoolean("bpjs_cek_ruangrawat"),
-                                       rs.getBoolean("bpjs_cek_carakeluar"),
-                                       rs.getBoolean("bpjs_cek_pasca_pulang"),
-                                       rs.getBoolean("detail_tindakan_okvk"),
-                                       rs.getBoolean("billing_parsial"),
-                                       rs.getBoolean("bpjs_cek_nomor_rujukan_rs"),
-                                       rs.getBoolean("bpjs_cek_rujukan_kartu_pcare"),
-                                       rs.getBoolean("bpjs_cek_rujukan_kartu_rs"),
-                                       rs.getBoolean("akses_depo_obat"),
-                                       rs.getBoolean("bpjs_rujukan_keluar"),
-                                       rs.getBoolean("grafik_lab_ralanbulan"),
-                                       rs.getBoolean("pengeluaran_stok_apotek"),
-                                       rs.getBoolean("grafik_rad_ralanbulan"),
-                                       rs.getBoolean("detailjmdokter2"),
-                                       rs.getBoolean("pengaduan_pasien"),
-                                       rs.getBoolean("grafik_lab_ralanhari"),
-                                       rs.getBoolean("grafik_rad_ralanhari") ,
-                                       rs.getBoolean("sensus_harian_ralan"),
-                                       rs.getBoolean("metode_racik"),
-                                       rs.getBoolean("pembayaran_akun_bayar"),
-                                       rs.getBoolean("pengguna_obat_resep"),
-                                       rs.getBoolean("rekap_pemesanan"),
-                                       rs.getBoolean("master_berkas_pegawai"),
-                                       rs.getBoolean("berkas_kepegawaian"),
-                                       rs.getBoolean("riwayat_jabatan"),
-                                       rs.getBoolean("riwayat_pendidikan"),
-                                       rs.getBoolean("riwayat_naik_gaji"),
-                                       rs.getBoolean("kegiatan_ilmiah"),
-                                       rs.getBoolean("riwayat_penghargaan"),
-                                       rs.getBoolean("riwayat_penelitian"),
-                                       rs.getBoolean("penerimaan_non_medis"),
-                                       rs.getBoolean("bayar_pesan_non_medis"),
-                                       rs.getBoolean("hutang_barang_non_medis"),
-                                       rs.getBoolean("rekap_pemesanan_non_medis"),
-                                       rs.getBoolean("insiden_keselamatan"),
-                                       rs.getBoolean("insiden_keselamatan_pasien"),
-                                       rs.getBoolean("grafik_ikp_pertahun"),
-                                       rs.getBoolean("grafik_ikp_perbulan"),
-                                       rs.getBoolean("grafik_ikp_pertanggal"),
-                                       rs.getBoolean("riwayat_data_batch"),
-                                       rs.getBoolean("grafik_ikp_jenis"),
-                                       rs.getBoolean("grafik_ikp_dampak"),
-                                       rs.getBoolean("piutang_akun_piutang"),
-                                       rs.getBoolean("grafik_kunjungan_per_agama"),
-                                       rs.getBoolean("grafik_kunjungan_per_umur"),
-                                       rs.getBoolean("suku_bangsa"),
-                                       rs.getBoolean("bahasa_pasien"),
-                                       rs.getBoolean("golongan_tni"),
-                                       rs.getBoolean("satuan_tni"),
-                                       rs.getBoolean("jabatan_tni"),
-                                       rs.getBoolean("pangkat_tni"),
-                                       rs.getBoolean("golongan_polri"),
-                                       rs.getBoolean("satuan_polri"),
-                                       rs.getBoolean("jabatan_polri"),
-                                       rs.getBoolean("pangkat_polri"),
-                                       rs.getBoolean("cacat_fisik"),
-                                       rs.getBoolean("grafik_kunjungan_suku"),
-                                       rs.getBoolean("grafik_kunjungan_bahasa"),
-                                       rs.getBoolean("booking_operasi"),
-                                       rs.getBoolean("mapping_poli_bpjs"),
-                                       rs.getBoolean("grafik_kunjungan_per_cacat"),
-                                       rs.getBoolean("barang_cssd"),
-                                       rs.getBoolean("skdp_bpjs"),
-                                       rs.getBoolean("booking_registrasi"),
-                                       rs.getBoolean("bpjs_cek_propinsi"),
-                                       rs.getBoolean("bpjs_cek_kabupaten"),
-                                       rs.getBoolean("bpjs_cek_kecamatan"),
-                                       rs.getBoolean("bpjs_cek_dokterdpjp"),
-                                       rs.getBoolean("bpjs_cek_riwayat_rujukanrs"),
-                                       rs.getBoolean("bpjs_cek_tanggal_rujukan"),
-                                       rs.getBoolean("permintaan_lab"),
-                                       rs.getBoolean("permintaan_radiologi"),
-                                       rs.getBoolean("surat_indeks"),
-                                       rs.getBoolean("surat_map"),
-                                       rs.getBoolean("surat_almari"),
-                                       rs.getBoolean("surat_rak"),
-                                       rs.getBoolean("surat_ruang"),
-                                       rs.getBoolean("surat_klasifikasi"),
-                                       rs.getBoolean("surat_status"),
-                                       rs.getBoolean("surat_sifat"),
-                                       rs.getBoolean("surat_balas"),
-                                       rs.getBoolean("surat_masuk"),
-                                       rs.getBoolean("pcare_cek_dokter"),
-                                       rs.getBoolean("pcare_cek_poli"),
-                                       rs.getBoolean("pcare_cek_provider"),
-                                       rs.getBoolean("pcare_cek_statuspulang"),
-                                       rs.getBoolean("pcare_cek_spesialis"),
-                                       rs.getBoolean("pcare_cek_subspesialis"),
-                                       rs.getBoolean("pcare_cek_sarana"),
-                                       rs.getBoolean("pcare_cek_khusus"),
-                                       rs.getBoolean("pcare_cek_obat"),
-                                       rs.getBoolean("pcare_cek_tindakan"),
-                                       rs.getBoolean("pcare_cek_faskessubspesialis"),
-                                       rs.getBoolean("pcare_cek_faskesalihrawat"),
-                                       rs.getBoolean("pcare_cek_faskesthalasemia"),
-                                       rs.getBoolean("pcare_mapping_obat"),
-                                       rs.getBoolean("pcare_mapping_tindakan"),
-                                       rs.getBoolean("pcare_club_prolanis"),
-                                       rs.getBoolean("pcare_mapping_poli"),
-                                       rs.getBoolean("pcare_kegiatan_kelompok"),
-                                       rs.getBoolean("pcare_mapping_tindakan_ranap"),
-                                       rs.getBoolean("pcare_peserta_kegiatan_kelompok"),
-                                       rs.getBoolean("sirkulasi_obat3"),
-                                       rs.getBoolean("bridging_pcare_daftar"),
-                                       rs.getBoolean("pcare_mapping_dokter"),
-                                       rs.getBoolean("ranap_per_ruang"),
-                                       rs.getBoolean("penyakit_ranap_cara_bayar"),
-                                       rs.getBoolean("anggota_militer_dirawat"),
-                                       rs.getBoolean("set_input_parsial"),
-                                       rs.getBoolean("lama_pelayanan_radiologi"),
-                                       rs.getBoolean("lama_pelayanan_lab"),
-                                       rs.getBoolean("bpjs_cek_sep"),
-                                       rs.getBoolean("catatan_perawatan"),
-                                       rs.getBoolean("surat_keluar"),
-                                       rs.getBoolean("kegiatan_farmasi"),
-                                       rs.getBoolean("stok_opname_logistik"),
-                                       rs.getBoolean("sirkulasi_non_medis"),
-                                       rs.getBoolean("rekap_lab_pertahun"),
-                                       rs.getBoolean("perujuk_lab_pertahun"),
-                                       rs.getBoolean("rekap_radiologi_pertahun"),
-                                       rs.getBoolean("perujuk_radiologi_pertahun"),
-                                       rs.getBoolean("jumlah_porsi_diet"),
-                                       rs.getBoolean("jumlah_macam_diet"),
-                                       rs.getBoolean("payment_point2"),
-                                       rs.getBoolean("pembayaran_akun_bayar2"),
-                                       rs.getBoolean("hapus_nota_salah"),
-                                       rs.getBoolean("pengkajian_askep"),
-                                       rs.getBoolean("hais_perbangsal"),
-                                       rs.getBoolean("ppn_obat"),
-                                       rs.getBoolean("saldo_akun_perbulan"),
-                                       rs.getBoolean("display_apotek"),
-                                       rs.getBoolean("sisrute_referensi_faskes"),
-                                       rs.getBoolean("sisrute_referensi_alasanrujuk"),
-                                       rs.getBoolean("sisrute_referensi_diagnosa"),
-                                       rs.getBoolean("sisrute_rujukan_masuk"),
-                                       rs.getBoolean("sisrute_rujukan_keluar"),
-                                       rs.getBoolean("bpjs_cek_skdp"),
-                                       rs.getBoolean("data_batch"),
-                                       rs.getBoolean("kunjungan_permintaan_lab"),
-                                       rs.getBoolean("kunjungan_permintaan_lab2"),
-                                       rs.getBoolean("kunjungan_permintaan_radiologi"),
-                                       rs.getBoolean("kunjungan_permintaan_radiologi2"),
-                                       rs.getBoolean("pcare_pemberian_obat"),
-                                       rs.getBoolean("pcare_pemberian_tindakan"),
-                                       rs.getBoolean("pembayaran_akun_bayar3"),
-                                       rs.getBoolean("password_asuransi"),
-                                       rs.getBoolean("kemenkes_sitt"),
-                                       rs.getBoolean("siranap_ketersediaan_kamar"),
-                                       rs.getBoolean("grafik_tb_periodelaporan"),
-                                       rs.getBoolean("grafik_tb_rujukan"),
-                                       rs.getBoolean("grafik_tb_riwayat"),
-                                       rs.getBoolean("grafik_tb_tipediagnosis"),
-                                       rs.getBoolean("grafik_tb_statushiv"),
-                                       rs.getBoolean("grafik_tb_skoringanak"),
-                                       rs.getBoolean("grafik_tb_konfirmasiskoring5"),
-                                       rs.getBoolean("grafik_tb_konfirmasiskoring6"),
-                                       rs.getBoolean("grafik_tb_sumberobat"),
-                                       rs.getBoolean("grafik_tb_hasilakhirpengobatan"),
-                                       rs.getBoolean("grafik_tb_hasilteshiv"),
-                                       rs.getBoolean("kadaluarsa_batch"),
-                                       rs.getBoolean("sisa_stok"),
-                                       rs.getBoolean("obat_per_resep"),
-                                       rs.getBoolean("pemakaian_air_pdam"),
-                                       rs.getBoolean("limbah_b3_medis"),
-                                       rs.getBoolean("grafik_air_pdam_pertanggal"),
-                                       rs.getBoolean("grafik_air_pdam_perbulan"),
-                                       rs.getBoolean("grafik_limbahb3_pertanggal"),
-                                       rs.getBoolean("grafik_limbahb3_perbulan"),
-                                       rs.getBoolean("limbah_domestik"),
-                                       rs.getBoolean("grafik_limbahdomestik_pertanggal"),
-                                       rs.getBoolean("grafik_limbahdomestik_perbulan"),
-                                       rs.getBoolean("mutu_air_limbah"),
-                                       rs.getBoolean("pest_control"),
-                                       rs.getBoolean("ruang_perpustakaan"),
-                                       rs.getBoolean("kategori_perpustakaan"),
-                                       rs.getBoolean("jenis_perpustakaan"),
-                                       rs.getBoolean("pengarang_perpustakaan"),
-                                       rs.getBoolean("penerbit_perpustakaan"),
-                                       rs.getBoolean("koleksi_perpustakaan"),
-                                       rs.getBoolean("inventaris_perpustakaan"),
-                                       rs.getBoolean("set_peminjaman_perpustakaan"),
-                                       rs.getBoolean("denda_perpustakaan"),
-                                       rs.getBoolean("anggota_perpustakaan"),
-                                       rs.getBoolean("peminjaman_perpustakaan"),
-                                       rs.getBoolean("bayar_denda_perpustakaan"),
-                                       rs.getBoolean("ebook_perpustakaan"),
-                                       rs.getBoolean("jenis_cidera_k3rs"),
-                                       rs.getBoolean("penyebab_k3rs"),
-                                       rs.getBoolean("jenis_luka_k3rs"),
-                                       rs.getBoolean("lokasi_kejadian_k3rs"),
-                                       rs.getBoolean("dampak_cidera_k3rs"),
-                                       rs.getBoolean("jenis_pekerjaan_k3rs"),
-                                       rs.getBoolean("bagian_tubuh_k3rs"),
-                                       rs.getBoolean("peristiwa_k3rs"),
-                                       rs.getBoolean("grafik_k3_pertahun"),
-                                       rs.getBoolean("grafik_k3_perbulan"),
-                                       rs.getBoolean("grafik_k3_pertanggal"),
-                                       rs.getBoolean("grafik_k3_perjeniscidera"),
-                                       rs.getBoolean("grafik_k3_perpenyebab"),
-                                       rs.getBoolean("grafik_k3_perjenisluka"),
-                                       rs.getBoolean("grafik_k3_lokasikejadian"),
-                                       rs.getBoolean("grafik_k3_dampakcidera"),
-                                       rs.getBoolean("grafik_k3_perjenispekerjaan"),
-                                       rs.getBoolean("grafik_k3_perbagiantubuh"),
-                                       rs.getBoolean("jenis_cidera_k3rstahun"),
-                                       rs.getBoolean("penyebab_k3rstahun"),
-                                       rs.getBoolean("jenis_luka_k3rstahun"),
-                                       rs.getBoolean("lokasi_kejadian_k3rstahun"),
-                                       rs.getBoolean("dampak_cidera_k3rstahun"),
-                                       rs.getBoolean("jenis_pekerjaan_k3rstahun"),
-                                       rs.getBoolean("bagian_tubuh_k3rstahun"),
-                                       rs.getBoolean("sekrining_rawat_jalan"),
-                                       rs.getBoolean("bpjs_histori_pelayanan"),
-                                       rs.getBoolean("rekap_mutasi_berkas"),
-                                       rs.getBoolean("skrining_ralan_pernapasan_pertahun"),
-                                       rs.getBoolean("pengajuan_barang_medis"),
-                                       rs.getBoolean("pengajuan_barang_nonmedis"),
-                                       rs.getBoolean("grafik_kunjungan_ranapbulan"),
-                                       rs.getBoolean("grafik_kunjungan_ranaptanggal"),
-                                       rs.getBoolean("grafik_kunjungan_ranap_peruang"),
-                                       rs.getBoolean("kunjungan_bangsal_pertahun"),
-                                       rs.getBoolean("grafik_jenjang_jabatanpegawai"),
-                                       rs.getBoolean("grafik_bidangpegawai"),
-                                       rs.getBoolean("grafik_departemenpegawai"),
-                                       rs.getBoolean("grafik_pendidikanpegawai"),
-                                       rs.getBoolean("grafik_sttswppegawai"),
-                                       rs.getBoolean("grafik_sttskerjapegawai"),
-                                       rs.getBoolean("grafik_sttspulangranap"),
-                                       rs.getBoolean("kip_pasien_ranap"),
-                                       rs.getBoolean("kip_pasien_ralan"),
-                                       rs.getBoolean("bpjs_mapping_dokterdpjp"),
-                                       rs.getBoolean("data_triase_igd"),
-                                       rs.getBoolean("master_triase_skala1"),
-                                       rs.getBoolean("master_triase_skala2"),
-                                       rs.getBoolean("master_triase_skala3"),
-                                       rs.getBoolean("master_triase_skala4"),
-                                       rs.getBoolean("master_triase_skala5"),
-                                       rs.getBoolean("master_triase_pemeriksaan"),
-                                       rs.getBoolean("master_triase_macamkasus"),
-                                       rs.getBoolean("rekap_permintaan_diet"),
-                                       rs.getBoolean("daftar_pasien_ranap"),
-                                       rs.getBoolean("daftar_pasien_ranaptni"),
-                                       rs.getBoolean("pengajuan_asetinventaris"),
-                                       rs.getBoolean("item_apotek_jenis"),
-                                       rs.getBoolean("item_apotek_kategori"),
-                                       rs.getBoolean("item_apotek_golongan"),
-                                       rs.getBoolean("item_apotek_industrifarmasi"),
-                                       rs.getBoolean("10_obat_terbanyak_poli"),
-                                       rs.getBoolean("grafik_pengajuan_aset_urgensi"),
-                                       rs.getBoolean("grafik_pengajuan_aset_status"),
-                                       rs.getBoolean("grafik_pengajuan_aset_departemen"),
-                                       rs.getBoolean("rekap_pengajuan_aset_departemen"),
-                                       rs.getBoolean("grafik_kelompok_jabatanpegawai"),
-                                       rs.getBoolean("grafik_resiko_kerjapegawai"),
-                                       rs.getBoolean("grafik_emergency_indexpegawai"),
-                                       rs.getBoolean("grafik_inventaris_ruang"),
-                                       rs.getBoolean("harian_HAIs2"),
-                                       rs.getBoolean("grafik_inventaris_jenis"),
-                                       rs.getBoolean("data_resume_pasien"),
-                                       rs.getBoolean("perkiraan_biaya_ranap"),
-                                       rs.getBoolean("rekap_obat_poli"),
-                                       rs.getBoolean("rekap_obat_pasien"),
-                                       rs.getBoolean("permintaan_perbaikan_inventaris"),
-                                       rs.getBoolean("grafik_HAIs_pasienbangsal"),
-                                       rs.getBoolean("grafik_HAIs_pasienbulan"),
-                                       rs.getBoolean("grafik_HAIs_laju_vap"),
-                                       rs.getBoolean("grafik_HAIs_laju_iad"),
-                                       rs.getBoolean("grafik_HAIs_laju_pleb"),
-                                       rs.getBoolean("grafik_HAIs_laju_isk"),
-                                       rs.getBoolean("grafik_HAIs_laju_ilo"),
-                                       rs.getBoolean("grafik_HAIs_laju_hap"),
-                                       rs.getBoolean("inhealth_mapping_poli"),
-                                       rs.getBoolean("inhealth_mapping_dokter"),
-                                       rs.getBoolean("inhealth_mapping_tindakan_ralan"),
-                                       rs.getBoolean("inhealth_mapping_tindakan_ranap"),
-                                       rs.getBoolean("inhealth_mapping_tindakan_radiologi"),
-                                       rs.getBoolean("inhealth_mapping_tindakan_laborat"),
-                                       rs.getBoolean("inhealth_mapping_tindakan_operasi"),
-                                       rs.getBoolean("hibah_obat_bhp"),
-                                       rs.getBoolean("asal_hibah"),
-                                       rs.getBoolean("asuhan_gizi"),
-                                       rs.getBoolean("inhealth_kirim_tagihan"),
-                                       rs.getBoolean("sirkulasi_obat4"),
-                                       rs.getBoolean("sirkulasi_obat5"),
-                                       rs.getBoolean("sirkulasi_non_medis2"),
-                                       rs.getBoolean("monitoring_asuhan_gizi"),
-                                       rs.getBoolean("penerimaan_obat_perbulan"),
-                                       rs.getBoolean("rekap_kunjungan"),
-                                       rs.getBoolean("surat_sakit"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_ralan"),
-                                       rs.getBoolean("permintaan_diet"),
-                                       rs.getBoolean("master_masalah_keperawatan"),
-                                       rs.getBoolean("pengajuan_cuti"),
-                                       rs.getBoolean("kedatangan_pasien"),
-                                       rs.getBoolean("utd_pendonor"),
-                                       rs.getBoolean("toko_suplier"),
-                                       rs.getBoolean("toko_jenis"),
-                                       rs.getBoolean("toko_set_harga"),
-                                       rs.getBoolean("toko_barang"),
-                                       rs.getBoolean("penagihan_piutang_pasien"),
-                                       rs.getBoolean("akun_penagihan_piutang"),
-                                       rs.getBoolean("stok_opname_toko"),
-                                       rs.getBoolean("toko_riwayat_barang"),
-                                       rs.getBoolean("toko_surat_pemesanan"),
-                                       rs.getBoolean("toko_pengajuan_barang"),
-                                       rs.getBoolean("toko_penerimaan_barang"),
-                                       rs.getBoolean("toko_pengadaan_barang"),
-                                       rs.getBoolean("toko_hutang"),
-                                       rs.getBoolean("toko_bayar_pemesanan"),
-                                       rs.getBoolean("toko_member"),
-                                       rs.getBoolean("toko_penjualan"),
-                                       rs.getBoolean("registrasi_poli_per_tanggal"),
-                                       rs.getBoolean("toko_piutang"),
-                                       rs.getBoolean("toko_retur_beli"),
-                                       rs.getBoolean("ipsrs_returbeli"),
-                                       rs.getBoolean("ipsrs_riwayat_barang"),
-                                       rs.getBoolean("pasien_corona"),
-                                       rs.getBoolean("toko_pendapatan_harian"),
-                                       rs.getBoolean("diagnosa_pasien_corona"),
-                                       rs.getBoolean("perawatan_pasien_corona"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_gigi"),
-                                       rs.getBoolean("master_masalah_keperawatan_gigi"),
-                                       rs.getBoolean("toko_bayar_piutang"),
-                                       rs.getBoolean("toko_piutang_harian"),
-                                       rs.getBoolean("toko_penjualan_harian"),
-                                       rs.getBoolean("deteksi_corona"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_kebidanan"),
-                                       rs.getBoolean("pengumuman_epasien"),
-                                       rs.getBoolean("surat_hamil"),
-                                       rs.getBoolean("set_tarif_online"),
-                                       rs.getBoolean("booking_periksa"),
-                                       rs.getBoolean("toko_sirkulasi"),
-                                       rs.getBoolean("toko_retur_jual"),
-                                       rs.getBoolean("toko_retur_piutang"),
-                                       rs.getBoolean("toko_sirkulasi2"),
-                                       rs.getBoolean("toko_keuntungan_barang"),
-                                       rs.getBoolean("zis_pengeluaran_penerima_dankes"),
-                                       rs.getBoolean("zis_penghasilan_penerima_dankes"),
-                                       rs.getBoolean("zis_ukuran_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_dinding_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_lantai_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_atap_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_kepemilikan_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_kamar_mandi_penerima_dankes"),
-                                       rs.getBoolean("zis_dapur_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_kursi_rumah_penerima_dankes"),
-                                       rs.getBoolean("zis_kategori_phbs_penerima_dankes"),
-                                       rs.getBoolean("zis_elektronik_penerima_dankes"),
-                                       rs.getBoolean("zis_ternak_penerima_dankes"),
-                                       rs.getBoolean("zis_jenis_simpanan_penerima_dankes"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_anak"),
-                                       rs.getBoolean("zis_kategori_asnaf_penerima_dankes"),
-                                       rs.getBoolean("master_masalah_keperawatan_anak"),
-                                       rs.getBoolean("master_imunisasi"),
-                                       rs.getBoolean("zis_patologis_penerima_dankes"),
-                                       rs.getBoolean("pcare_cek_kartu"),
-                                       rs.getBoolean("surat_bebas_narkoba"),
-                                       rs.getBoolean("surat_keterangan_covid"),
-                                       rs.getBoolean("pemakaian_air_tanah"),
-                                       rs.getBoolean("grafik_air_tanah_pertanggal"),
-                                       rs.getBoolean("grafik_air_tanah_perbulan"),
-                                       rs.getBoolean("lama_pelayanan_poli"),
-                                       rs.getBoolean("hemodialisa"),
-                                       rs.getBoolean("laporan_tahunan_irj"),
-                                       rs.getBoolean("grafik_harian_hemodialisa"),
-                                       rs.getBoolean("grafik_bulanan_hemodialisa"),
-                                       rs.getBoolean("grafik_tahunan_hemodialisa"),
-                                       rs.getBoolean("grafik_bulanan_meninggal"),
-                                       rs.getBoolean("perbaikan_inventaris"),
-                                       rs.getBoolean("surat_cuti_hamil"),
-                                       rs.getBoolean("permintaan_stok_obat_pasien"),
-                                       rs.getBoolean("pemeliharaan_inventaris"),
-                                       rs.getBoolean("klasifikasi_pasien_ranap"),
-                                       rs.getBoolean("bulanan_klasifikasi_pasien_ranap"),
-                                       rs.getBoolean("harian_klasifikasi_pasien_ranap"),
-                                       rs.getBoolean("klasifikasi_pasien_perbangsal"),
-                                       rs.getBoolean("soap_perawatan"),
-                                       rs.getBoolean("klaim_rawat_jalan"),
-                                       rs.getBoolean("skrining_gizi"),
-                                       rs.getBoolean("lama_penyiapan_rm"),
-                                       rs.getBoolean("dosis_radiologi"),
-                                       rs.getBoolean("demografi_umur_kunjungan"),
-                                       rs.getBoolean("jam_diet_pasien"),
-                                       rs.getBoolean("rvu_bpjs"),
-                                       rs.getBoolean("verifikasi_penerimaan_farmasi"),
-                                       rs.getBoolean("verifikasi_penerimaan_logistik"),
-                                       rs.getBoolean("pemeriksaan_lab_pa"),
-                                       rs.getBoolean("ringkasan_pengajuan_obat"),
-                                       rs.getBoolean("ringkasan_pemesanan_obat"),
-                                       rs.getBoolean("ringkasan_pengadaan_obat"),
-                                       rs.getBoolean("ringkasan_penerimaan_obat"),
-                                       rs.getBoolean("ringkasan_hibah_obat"),
-                                       rs.getBoolean("ringkasan_penjualan_obat"),
-                                       rs.getBoolean("ringkasan_beri_obat"),
-                                       rs.getBoolean("ringkasan_piutang_obat"),
-                                       rs.getBoolean("ringkasan_stok_keluar_obat"),
-                                       rs.getBoolean("ringkasan_retur_suplier_obat"),
-                                       rs.getBoolean("ringkasan_retur_pembeli_obat"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_ranapkebidanan"),
-                                       rs.getBoolean("ringkasan_pengajuan_nonmedis"),
-                                       rs.getBoolean("ringkasan_pemesanan_nonmedis"),
-                                       rs.getBoolean("ringkasan_pengadaan_nonmedis"),
-                                       rs.getBoolean("ringkasan_penerimaan_nonmedis"),
-                                       rs.getBoolean("ringkasan_stokkeluar_nonmedis"),
-                                       rs.getBoolean("ringkasan_returbeli_nonmedis"),
-                                       rs.getBoolean("omset_penerimaan"),
-                                       rs.getBoolean("validasi_penagihan_piutang"),
-                                       rs.getBoolean("permintaan_ranap"),
-                                       rs.getBoolean("bpjs_diagnosa_prb"),
-                                       rs.getBoolean("bpjs_obat_prb"),
-                                       rs.getBoolean("bpjs_surat_kontrol"),
-                                       rs.getBoolean("penggunaan_bhp_ok"),
-                                       rs.getBoolean("surat_keterangan_rawat_inap"),
-                                       rs.getBoolean("surat_keterangan_sehat"),
-                                       rs.getBoolean("pendapatan_per_carabayar"),
-                                       rs.getBoolean("akun_host_to_host_bank_jateng"),
-                                       rs.getBoolean("pembayaran_bank_jateng"),
-                                       rs.getBoolean("bpjs_surat_pri"),
-                                       rs.getBoolean("ringkasan_tindakan"),
-                                       rs.getBoolean("lama_pelayanan_pasien"),
-                                       rs.getBoolean("surat_sakit_pihak_2"),
-                                       rs.getBoolean("tagihan_hutang_obat"),
-                                       rs.getBoolean("referensi_mobilejkn_bpjs"),
-                                       rs.getBoolean("batal_pendaftaran_mobilejkn_bpjs"),
-                                       rs.getBoolean("lama_operasi"),
-                                       rs.getBoolean("grafik_inventaris_kategori"),
-                                       rs.getBoolean("grafik_inventaris_merk"),
-                                       rs.getBoolean("grafik_inventaris_produsen"),
-                                       rs.getBoolean("pengembalian_deposit_pasien"),
-                                       rs.getBoolean("validasi_tagihan_hutang_obat"),
-                                       rs.getBoolean("piutang_obat_belum_lunas"),
-                                       rs.getBoolean("integrasi_briapi"),
-                                       rs.getBoolean("pengadaan_aset_inventaris"),
-                                       rs.getBoolean("akun_aset_inventaris"),
-                                       rs.getBoolean("suplier_inventaris"),
-                                       rs.getBoolean("penerimaan_aset_inventaris"),
-                                       rs.getBoolean("bayar_pemesanan_iventaris"),
-                                       rs.getBoolean("hutang_aset_inventaris"),
-                                       rs.getBoolean("hibah_aset_inventaris"),
-                                       rs.getBoolean("titip_faktur_non_medis"),
-                                       rs.getBoolean("validasi_tagihan_non_medis"),
-                                       rs.getBoolean("titip_faktur_aset"),
-                                       rs.getBoolean("validasi_tagihan_aset"),
-                                       rs.getBoolean("hibah_non_medis"),
-                                       rs.getBoolean("pcare_alasan_tacc"),
-                                       rs.getBoolean("resep_luar"),
-                                       rs.getBoolean("surat_bebas_tbc"),
-                                       rs.getBoolean("surat_buta_warna"),
-                                       rs.getBoolean("surat_bebas_tato"),
-                                       rs.getBoolean("surat_kewaspadaan_kesehatan"),
-                                       rs.getBoolean("grafik_porsidiet_pertanggal"),
-                                       rs.getBoolean("grafik_porsidiet_perbulan"),
-                                       rs.getBoolean("grafik_porsidiet_pertahun"),
-                                       rs.getBoolean("grafik_porsidiet_perbangsal"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan"),
-                                       rs.getBoolean("master_masalah_keperawatan_mata"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_mata"),
-                                       rs.getBoolean("penilaian_awal_medis_ranap"),
-                                       rs.getBoolean("penilaian_awal_medis_ranap_kebidanan"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_kebidanan"),
-                                       rs.getBoolean("penilaian_awal_medis_igd"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_anak"),
-                                       rs.getBoolean("bpjs_referensi_poli_hfis"),
-                                       rs.getBoolean("bpjs_referensi_dokter_hfis"),
-                                       rs.getBoolean("bpjs_referensi_jadwal_hfis"),
-                                       rs.getBoolean("penilaian_fisioterapi"),
-                                       rs.getBoolean("bpjs_program_prb"),
-                                       rs.getBoolean("bpjs_suplesi_jasaraharja"),
-                                       rs.getBoolean("bpjs_data_induk_kecelakaan"),
-                                       rs.getBoolean("bpjs_sep_internal"),
-                                       rs.getBoolean("bpjs_klaim_jasa_raharja"),
-                                       rs.getBoolean("bpjs_daftar_finger_print"),
-                                       rs.getBoolean("bpjs_rujukan_khusus"),
-                                       rs.getBoolean("pemeliharaan_gedung"),
-                                       rs.getBoolean("grafik_perbaikan_inventaris_pertanggal"),
-                                       rs.getBoolean("grafik_perbaikan_inventaris_perbulan"),
-                                       rs.getBoolean("grafik_perbaikan_inventaris_pertahun"),
-                                       rs.getBoolean("grafik_perbaikan_inventaris_perpelaksana_status"),
-                                       rs.getBoolean("penilaian_mcu"),
-                                       rs.getBoolean("peminjam_piutang"),
-                                       rs.getBoolean("piutang_lainlain"),
-                                       rs.getBoolean("cara_bayar"),
-                                       rs.getBoolean("audit_kepatuhan_apd"),
-                                       rs.getBoolean("bpjs_task_id"),
-                                       rs.getBoolean("bayar_piutang_lain"),
-                                       rs.getBoolean("pembayaran_akun_bayar4"),
-                                       rs.getBoolean("stok_akhir_farmasi_pertanggal"),
-                                       rs.getBoolean("riwayat_kamar_pasien"),
-                                       rs.getBoolean("uji_fungsi_kfr"),
-                                       rs.getBoolean("hapus_berkas_digital_perawatan"),
-                                       rs.getBoolean("kategori_pengeluaran_harian"),
-                                       rs.getBoolean("kategori_pemasukan_lain"),
-                                       rs.getBoolean("pembayaran_akun_bayar5"),
-                                       rs.getBoolean("ruang_ok"),
-                                       rs.getBoolean("telaah_resep"),
-                                       rs.getBoolean("jasa_tindakan_pasien"),
-                                       rs.getBoolean("permintaan_resep_pulang"),
-                                       rs.getBoolean("rekap_jm_dokter"),
-                                       rs.getBoolean("status_data_rm"),
-                                       rs.getBoolean("ubah_petugas_lab_pk"),
-                                       rs.getBoolean("ubah_petugas_lab_pa"),
-                                       rs.getBoolean("ubah_petugas_radiologi"),
-                                       rs.getBoolean("gabung_norawat"),
-                                       rs.getBoolean("gabung_rm"),
-                                       rs.getBoolean("ringkasan_biaya_obat_pasien_pertanggal"),
-                                       rs.getBoolean("master_masalah_keperawatan_igd"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_igd"),
-                                       rs.getBoolean("bpjs_referensi_dpho_apotek"),
-                                       rs.getBoolean("bpjs_referensi_poli_apotek"),
-                                       rs.getBoolean("bayar_jm_dokter"),
-                                       rs.getBoolean("bpjs_referensi_faskes_apotek"),
-                                       rs.getBoolean("bpjs_referensi_spesialistik_apotek"),
-                                       rs.getBoolean("pembayaran_briva"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_ranap"),
-                                       rs.getBoolean("nilai_penerimaan_vendor_farmasi_perbulan"),
-                                       rs.getBoolean("akun_bayar_hutang"),
-                                       rs.getBoolean("master_rencana_keperawatan"),
-                                       rs.getBoolean("laporan_tahunan_igd"),
-                                       rs.getBoolean("obat_bhp_tidakbergerak"),
-                                       rs.getBoolean("ringkasan_hutang_vendor_farmasi"),
-                                       rs.getBoolean("nilai_penerimaan_vendor_nonmedis_perbulan"),
-                                       rs.getBoolean("ringkasan_hutang_vendor_nonmedis"),
-                                       rs.getBoolean("master_rencana_keperawatan_anak"),
-                                       rs.getBoolean("anggota_polri_dirawat"),
-                                       rs.getBoolean("daftar_pasien_ranap_polri"),
-                                       rs.getBoolean("soap_ralan_polri"),
-                                       rs.getBoolean("soap_ranap_polri"),
-                                       rs.getBoolean("laporan_penyakit_polri"),
-                                       rs.getBoolean("jumlah_pengunjung_ralan_polri"),
-                                       rs.getBoolean("catatan_observasi_igd"),
-                                       rs.getBoolean("catatan_observasi_ranap"),
-                                       rs.getBoolean("catatan_observasi_ranap_kebidanan"),
-                                       rs.getBoolean("catatan_observasi_ranap_postpartum"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_tht"),
-                                       rs.getBoolean("penilaian_psikologi"),
-                                       rs.getBoolean("audit_cuci_tangan_medis"),
-                                       rs.getBoolean("audit_pembuangan_limbah"),
-                                       rs.getBoolean("ruang_audit_kepatuhan"),
-                                       rs.getBoolean("audit_pembuangan_benda_tajam"),
-                                       rs.getBoolean("audit_penanganan_darah"),
-                                       rs.getBoolean("audit_pengelolaan_linen_kotor"),
-                                       rs.getBoolean("audit_penempatan_pasien"),
-                                       rs.getBoolean("audit_kamar_jenazah"),
-                                       rs.getBoolean("audit_bundle_iadp"),
-                                       rs.getBoolean("audit_bundle_ido"),
-                                       rs.getBoolean("audit_fasilitas_kebersihan_tangan"),
-                                       rs.getBoolean("audit_fasilitas_apd"),
-                                       rs.getBoolean("audit_pembuangan_limbah_cair_infeksius"),
-                                       rs.getBoolean("audit_sterilisasi_alat"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_psikiatri"),
-                                       rs.getBoolean("persetujuan_penolakan_tindakan"),
-                                       rs.getBoolean("audit_bundle_isk"),
-                                       rs.getBoolean("audit_bundle_plabsi"),
-                                       rs.getBoolean("audit_bundle_vap"),
-                                       rs.getBoolean("akun_host_to_host_bank_papua"),
-                                       rs.getBoolean("pembayaran_bank_papua"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_penyakit_dalam"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_mata"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_neurologi"),
-                                       rs.getBoolean("sirkulasi_obat6"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_orthopedi"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_bedah"),
-                                       rs.getBoolean("integrasi_khanza_health_services"),
-                                       rs.getBoolean("soap_ralan_tni"),
-                                       rs.getBoolean("soap_ranap_tni"),
-                                       rs.getBoolean("jumlah_pengunjung_ralan_tni"),
-                                       rs.getBoolean("laporan_penyakit_tni"),
-                                       rs.getBoolean("catatan_keperawatan_ranap"),
-                                       rs.getBoolean("master_rencana_keperawatan_gigi"),
-                                       rs.getBoolean("master_rencana_keperawatan_mata"),
-                                       rs.getBoolean("master_rencana_keperawatan_igd"),
-                                       rs.getBoolean("master_masalah_keperawatan_psikiatri"),
-                                       rs.getBoolean("master_rencana_keperawatan_psikiatri"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_psikiatri"),
-                                       rs.getBoolean("pemantauan_pews_anak"),
-                                       rs.getBoolean("surat_pulang_atas_permintaan_sendiri"),
-                                       rs.getBoolean("template_hasil_radiologi"),
-                                       rs.getBoolean("laporan_bulanan_irj"),
-                                       rs.getBoolean("template_pemeriksaan"),
-                                       rs.getBoolean("pemeriksaan_lab_mb"),
-                                       rs.getBoolean("ubah_petugas_lab_mb"),
-                                       rs.getBoolean("penilaian_pre_operasi"),
-                                       rs.getBoolean("penilaian_pre_anestesi"),
-                                       rs.getBoolean("perencanaan_pemulangan"),
-                                       rs.getBoolean("penilaian_lanjutan_resiko_jatuh_dewasa"),
-                                       rs.getBoolean("penilaian_lanjutan_resiko_jatuh_anak"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_geriatri"),
-                                       rs.getBoolean("penilaian_tambahan_pasien_geriatri"),
-                                       rs.getBoolean("skrining_nutrisi_dewasa"),
-                                       rs.getBoolean("skrining_nutrisi_lansia"),
-                                       rs.getBoolean("hasil_pemeriksaan_usg"),
-                                       rs.getBoolean("skrining_nutrisi_anak"),
-                                       rs.getBoolean("akun_host_to_host_bank_jabar"),
-                                       rs.getBoolean("pembayaran_bank_jabar"),
-                                       rs.getBoolean("surat_pernyataan_pasien_umum"),
-                                       rs.getBoolean("konseling_farmasi"),
-                                       rs.getBoolean("pelayanan_informasi_obat"),
-                                       rs.getBoolean("jawaban_pio_apoteker"),
-                                       rs.getBoolean("surat_persetujuan_umum"),
-                                       rs.getBoolean("transfer_pasien_antar_ruang"),
-                                       rs.getBoolean("satu_sehat_referensi_dokter"),
-                                       rs.getBoolean("satu_sehat_referensi_pasien"),
-                                       rs.getBoolean("satu_sehat_mapping_departemen"),
-                                       rs.getBoolean("satu_sehat_mapping_lokasi"),
-                                       rs.getBoolean("satu_sehat_kirim_encounter"),
-                                       rs.getBoolean("catatan_cek_gds"),
-                                       rs.getBoolean("satu_sehat_kirim_condition"),
-                                       rs.getBoolean("checklist_pre_operasi"),
-                                       rs.getBoolean("satu_sehat_kirim_observationttv"),
-                                       rs.getBoolean("signin_sebelum_anestesi"),
-                                       rs.getBoolean("satu_sehat_kirim_procedure"),
-                                       rs.getBoolean("operasi_per_bulan"),
-                                       rs.getBoolean("timeout_sebelum_insisi"),
-                                       rs.getBoolean("signout_sebelum_menutup_luka"),
-                                       rs.getBoolean("dapur_barang"),
-                                       rs.getBoolean("dapur_opname"),
-                                       rs.getBoolean("satu_sehat_mapping_vaksin"),
-                                       rs.getBoolean("dapur_suplier"),
-                                       rs.getBoolean("satu_sehat_kirim_Immunization"),
-                                       rs.getBoolean("checklist_post_operasi"),
-                                       rs.getBoolean("dapur_pembelian"),
-                                       rs.getBoolean("dapur_stok_keluar"),
-                                       rs.getBoolean("dapur_riwayat_barang"),
-                                       rs.getBoolean("permintaan_dapur"),
-                                       rs.getBoolean("rekonsiliasi_obat"),
-                                       rs.getBoolean("biaya_pengadaan_dapur"),
-                                       rs.getBoolean("rekap_pengadaan_dapur"),
-                                       rs.getBoolean("kesling_limbah_b3medis_cair"),
-                                       rs.getBoolean("grafik_limbahb3cair_pertanggal"),
-                                       rs.getBoolean("grafik_limbahb3cair_perbulan"),
-                                       rs.getBoolean("rekap_biaya_registrasi"),
-                                       rs.getBoolean("konfirmasi_rekonsiliasi_obat"),
-                                       rs.getBoolean("satu_sehat_kirim_clinicalimpression"),
-                                       rs.getBoolean("penilaian_pasien_terminal"),
-                                       rs.getBoolean("surat_persetujuan_rawat_inap"),
-                                       rs.getBoolean("monitoring_reaksi_tranfusi"),
-                                       rs.getBoolean("penilaian_korban_kekerasan"),
-                                       rs.getBoolean("penilaian_lanjutan_resiko_jatuh_lansia"),
-                                       rs.getBoolean("penilaian_pasien_penyakit_menular"),
-                                       rs.getBoolean("mpp_skrining"),
-                                       rs.getBoolean("edukasi_pasien_keluarga_rj"),
-                                       rs.getBoolean("pemantauan_pews_dewasa"),
-                                       rs.getBoolean("penilaian_tambahan_bunuh_diri"),
-                                       rs.getBoolean("bpjs_antrean_pertanggal"),
-                                       rs.getBoolean("penilaian_tambahan_perilaku_kekerasan"),
-                                       rs.getBoolean("penilaian_tambahan_beresiko_melarikan_diri"),
-                                       rs.getBoolean("persetujuan_penundaan_pelayanan"),
-                                       rs.getBoolean("sisa_diet_pasien"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_bedah_mulut"),
-                                       rs.getBoolean("penilaian_pasien_keracunan"),
-                                       rs.getBoolean("pemantauan_meows_obstetri"),
-                                       rs.getBoolean("catatan_adime_gizi"),
-                                       rs.getBoolean("pengajuan_biaya"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_ralan_geriatri"),
-                                       rs.getBoolean("master_masalah_keperawatan_geriatri"),
-                                       rs.getBoolean("master_rencana_keperawatan_geriatri"),
-                                       rs.getBoolean("checklist_kriteria_masuk_hcu"),
-                                       rs.getBoolean("checklist_kriteria_keluar_hcu"),
-                                       rs.getBoolean("penilaian_risiko_dekubitus"),
-                                       rs.getBoolean("master_menolak_anjuran_medis"),
-                                       rs.getBoolean("penolakan_anjuran_medis"),
-                                       rs.getBoolean("laporan_tahunan_penolakan_anjuran_medis"),
-                                       rs.getBoolean("template_laporan_operasi"),
-                                       rs.getBoolean("hasil_tindakan_eswl"),
-                                       rs.getBoolean("checklist_kriteria_masuk_icu"),
-                                       rs.getBoolean("checklist_kriteria_keluar_icu"),
-                                       rs.getBoolean("akses_dokter_lain_rawat_jalan"),
-                                       rs.getBoolean("follow_up_dbd"),
-                                       rs.getBoolean("penilaian_risiko_jatuh_neonatus"),
-                                       rs.getBoolean("persetujuan_pengajuan_biaya"),
-                                       rs.getBoolean("pemeriksaan_fisik_ralan_per_penyakit"),
-                                       rs.getBoolean("penilaian_lanjutan_resiko_jatuh_geriatri"),
-                                       rs.getBoolean("pemantauan_ews_neonatus"),
-                                       rs.getBoolean("validasi_persetujuan_pengajuan_biaya"),
-                                       rs.getBoolean("riwayat_perawatan_icare_bpjs"),
-                                       rs.getBoolean("rekap_pengajuan_biaya"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_kulit_kelamin"),
-                                       rs.getBoolean("akun_host_to_host_bank_mandiri"),
-                                       rs.getBoolean("penilaian_medis_hemodialisa"),
-                                       rs.getBoolean("penilaian_level_kecemasan_ranap_anak"),
-                                       rs.getBoolean("penilaian_lanjutan_resiko_jatuh_psikiatri"),
-                                       rs.getBoolean("penilaian_lanjutan_skrining_fungsional"),
-                                       rs.getBoolean("penilaian_medis_ralan_rehab_medik"),
-                                       rs.getBoolean("laporan_anestesi"),
-                                       rs.getBoolean("template_persetujuan_penolakan_tindakan"),
-                                       rs.getBoolean("penilaian_medis_ralan_gawat_darurat_psikiatri"),
-                                       rs.getBoolean("bpjs_referensi_setting_apotek"),
-                                       rs.getBoolean("bpjs_referensi_obat_apotek"),
-                                       rs.getBoolean("bpjs_mapping_obat_apotek"),
-                                       rs.getBoolean("pembayaran_bank_mandiri"),
-                                       rs.getBoolean("penilaian_ulang_nyeri"),
-                                       rs.getBoolean("penilaian_terapi_wicara"),
-                                       rs.getBoolean("bpjs_obat_23hari_apotek"),
-                                       rs.getBoolean("pengkajian_restrain"),
-                                       rs.getBoolean("bpjs_kunjungan_sep_apotek"),
-                                       rs.getBoolean("bpjs_monitoring_klaim_apotek"),
-                                       rs.getBoolean("bpjs_daftar_pelayanan_obat_apotek"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_paru"),
-                                       rs.getBoolean("catatan_keperawatan_ralan"),
-                                       rs.getBoolean("catatan_persalinan"),
-                                       rs.getBoolean("skor_aldrette_pasca_anestesi"),
-                                       rs.getBoolean("skor_steward_pasca_anestesi"),
-                                       rs.getBoolean("skor_bromage_pasca_anestesi"),
-                                       rs.getBoolean("penilaian_pre_induksi"),
-                                       rs.getBoolean("hasil_usg_urologi"),
-                                       rs.getBoolean("hasil_usg_gynecologi"),
-                                       rs.getBoolean("hasil_pemeriksaan_ekg"),
-                                       rs.getBoolean("hapus_edit_sep_bpjs"),
-                                       rs.getBoolean("satu_sehat_kirim_diet"),
-                                       rs.getBoolean("satu_sehat_mapping_obat"),
-                                       rs.getBoolean("dapur_ringkasan_pembelian"),
-                                       rs.getBoolean("satu_sehat_kirim_medication"),
-                                       rs.getBoolean("satu_sehat_kirim_medicationrequest"),
-                                       rs.getBoolean("penatalaksanaan_terapi_okupasi"),
-                                       rs.getBoolean("satu_sehat_kirim_medicationdispense"),
-                                       rs.getBoolean("hasil_usg_neonatus"),
-                                       rs.getBoolean("hasil_endoskopi_faring_laring"),
-                                       rs.getBoolean("satu_sehat_mapping_radiologi"),
-                                       rs.getBoolean("satu_sehat_kirim_servicerequest_radiologi"),
-                                       rs.getBoolean("hasil_endoskopi_hidung"),
-                                       rs.getBoolean("satu_sehat_kirim_specimen_radiologi"),
-                                       rs.getBoolean("master_masalah_keperawatan_neonatus"),
-                                       rs.getBoolean("master_rencana_keperawatan_neonatus"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_ranap_neonatus"),
-                                       rs.getBoolean("satu_sehat_kirim_observation_radiologi"),
-                                       rs.getBoolean("satu_sehat_kirim_diagnosticreport_radiologi"),
-                                       rs.getBoolean("hasil_endoskopi_telinga"),
-                                       rs.getBoolean("satu_sehat_mapping_lab"),
-                                       rs.getBoolean("satu_sehat_kirim_servicerequest_lab"),
-                                       rs.getBoolean("satu_sehat_kirim_servicerequest_labmb"),
-                                       rs.getBoolean("satu_sehat_kirim_specimen_lab"),
-                                       rs.getBoolean("satu_sehat_kirim_specimen_labmb"),
-                                       rs.getBoolean("satu_sehat_kirim_observation_lab"),
-                                       rs.getBoolean("satu_sehat_kirim_observation_labmb"),
-                                       rs.getBoolean("satu_sehat_kirim_diagnosticreport_lab"),
-                                       rs.getBoolean("satu_sehat_kirim_diagnosticreport_labmb"),
-                                       rs.getBoolean("kepatuhan_kelengkapan_keselamatan_bedah"),
-                                       rs.getBoolean("nilai_piutang_perjenis_bayar_per_bulan"),
-                                       rs.getBoolean("ringkasan_piutang_jenis_bayar"),
-                                       rs.getBoolean("penilaian_pasien_imunitas_rendah"),
-                                       rs.getBoolean("balance_cairan"),
-                                       rs.getBoolean("catatan_observasi_chbp"),
-                                       rs.getBoolean("catatan_observasi_induksi_persalinan"),
-                                       rs.getBoolean("skp_kategori_penilaian"),
-                                       rs.getBoolean("skp_kriteria_penilaian"),
-                                       rs.getBoolean("skp_penilaian"),
-                                       rs.getBoolean("referensi_poli_mobilejknfktp"),
-                                       rs.getBoolean("referensi_dokter_mobilejknfktp"),
-                                       rs.getBoolean("skp_rekapitulasi_penilaian"),
-                                       rs.getBoolean("pembayaran_pihak_ke3_bankmandiri"),
-                                       rs.getBoolean("metode_pembayaran_bankmandiri"),
-                                       rs.getBoolean("bank_tujuan_transfer_bankmandiri"),
-                                       rs.getBoolean("kodetransaksi_tujuan_transfer_bankmandiri"),
-                                       rs.getBoolean("konsultasi_medik"),
-                                       rs.getBoolean("jawaban_konsultasi_medik"),
-                                       rs.getBoolean("pcare_cek_alergi"),
-                                       rs.getBoolean("pcare_cek_prognosa"),
-                                       rs.getBoolean("data_sasaran_usiaproduktif"),
-                                       rs.getBoolean("data_sasaran_usialansia"),
-                                       rs.getBoolean("skrining_perilaku_merokok_sekolah_remaja"),
-                                       rs.getBoolean("skrining_kekerasan_pada_perempuan"),
-                                       rs.getBoolean("skrining_obesitas"),
-                                       rs.getBoolean("skrining_risiko_kanker_payudara"),
-                                       rs.getBoolean("skrining_risiko_kanker_paru"),
-                                       rs.getBoolean("skrining_tbc"),
-                                       rs.getBoolean("skrining_kesehatan_gigi_mulut_remaja"),
-                                       rs.getBoolean("penilaian_awal_keperawatan_ranap_bayi"),
-                                       rs.getBoolean("booking_mcu_perusahaan"),
-                                       rs.getBoolean("catatan_observasi_restrain_nonfarma"),
-                                       rs.getBoolean("catatan_observasi_ventilator"),
-                                       rs.getBoolean("catatan_anestesi_sedasi"),
-                                       rs.getBoolean("skrining_puma"),
-                                       rs.getBoolean("satu_sehat_kirim_careplan"),
-                                       rs.getBoolean("satu_sehat_kirim_medicationstatement"),
-                                       rs.getBoolean("skrining_adiksi_nikotin"),
-                                       rs.getBoolean("skrining_thalassemia"),
-                                       rs.getBoolean("skrining_instrumen_sdq"),
-                                       rs.getBoolean("skrining_instrumen_srq"),
-                                       rs.getBoolean("checklist_pemberian_fibrinolitik"),
-                                       rs.getBoolean("skrining_kanker_kolorektal"),
-                                       rs.getBoolean("dapur_pemesanan"),
-                                       rs.getBoolean("bayar_pesan_dapur"),
-                                       rs.getBoolean("hutang_dapur"),
-                                       rs.getBoolean("titip_faktur_dapur"),
-                                       rs.getBoolean("validasi_tagihan_dapur"),
-                                       rs.getBoolean("surat_pemesanan_dapur"),
-                                       rs.getBoolean("pengajuan_barang_dapur"),
-                                       rs.getBoolean("dapur_returbeli"),
-                                       rs.getBoolean("hibah_dapur"),
-                                       rs.getBoolean("ringkasan_penerimaan_dapur"),
-                                       rs.getBoolean("ringkasan_pengajuan_dapur"),
-                                       rs.getBoolean("ringkasan_pemesanan_dapur"),
-                                       rs.getBoolean("ringkasan_returbeli_dapur"),
-                                       rs.getBoolean("ringkasan_stokkeluar_dapur"),
-                                       rs.getBoolean("dapur_stokkeluar_pertanggal"),
-                                       rs.getBoolean("sirkulasi_dapur"),
-                                       rs.getBoolean("sirkulasi_dapur2"),
-                                       rs.getBoolean("verifikasi_penerimaan_dapur"),
-                                       rs.getBoolean("nilai_penerimaan_vendor_dapur_perbulan"),
-                                       rs.getBoolean("ringkasan_hutang_vendor_dapur"),
-                                       rs.getBoolean("penilaian_psikologi_klinis"),
-                                       rs.getBoolean("penilaian_awal_medis_ranap_neonatus"),
-                                       rs.getBoolean("penilaian_derajat_dehidrasi"),
-                                       rs.getBoolean("ringkasan_jasa_tindakan_medis"),
-                                       rs.getBoolean("pendapatan_per_akun"),                                       
-                                       rs.getBoolean("berkas_klaim_ralan"),
-                                       rs.getBoolean("berkas_klaim_ranap"),
-                                       rs.getBoolean("hasil_pemeriksaan_echo"),
-                                       rs.getBoolean("penilaian_bayi_baru_lahir"),
-                                       rs.getBoolean("rl1_3_ketersediaan_kamar"),
-                                       rs.getBoolean("pendapatan_per_akun_closing"),
-                                       rs.getBoolean("pengeluaran_pengeluaran"),
-                                       rs.getBoolean("skrining_diabetes_melitus"),
-                                       rs.getBoolean("laporan_tindakan"),
-                                       rs.getBoolean("pelaksanaan_informasi_edukasi"),
-                                       rs.getBoolean("layanan_kedokteran_fisik_rehabilitasi"),
-                                       rs.getBoolean("skrining_kesehatan_gigi_mulut_balita"),
-                                       rs.getBoolean("skrining_anemia"),
-                                       rs.getBoolean("layanan_program_kfr"),
-                                       rs.getBoolean("skrining_hipertensi"),
-                                       rs.getBoolean("skrining_kesehatan_penglihatan"),
-                                       rs.getBoolean("catatan_observasi_hemodialisa"),
-                                       rs.getBoolean("skrining_kesehatan_gigi_mulut_dewasa"),
-                                       rs.getBoolean("skrining_risiko_kanker_serviks"),
-                                       rs.getBoolean("catatan_cairan_hemodialisa"),
-                                       rs.getBoolean("skrining_kesehatan_gigi_mulut_lansia"),
-                                       rs.getBoolean("skrining_indra_pendengaran"),
-                                       rs.getBoolean("catatan_pengkajian_paska_operasi"),
-                                       rs.getBoolean("skrining_frailty_syndrome"),
-                                       rs.getBoolean("sirkulasi_cssd"),
-                                       rs.getBoolean("lama_pelayanan_cssd"),
-                                       rs.getBoolean("catatan_observasi_bayi"),
-                                       rs.getBoolean("riwayat_surat_peringatan"),
-                                       rs.getBoolean("master_kesimpulan_anjuran_mcu"),
-                                       rs.getBoolean("kategori_piutang_jasa_perusahaan"),
-                                       rs.getBoolean("piutang_jasa_perusahaan"),
-                                       rs.getBoolean("bayar_piutang_jasa_perusahaan"),
-                                       rs.getBoolean("piutang_jasa_perusahaan_belum_lunas"),
-                                       rs.getBoolean("checklist_kesiapan_anestesi"),
-                                       rs.getBoolean("piutang_peminjaman_uang_belum_lunas"),
-                                       rs.getBoolean("hasil_pemeriksaan_slit_lamp"),
-                                       rs.getBoolean("hasil_pemeriksaan_oct"),
-                                       rs.getBoolean("beban_hutang_lain"),
-                                       rs.getBoolean("poli_asal_pasien_ranap"),
-                                       rs.getBoolean("pemberi_hutang_lain"),
-                                       rs.getBoolean("dokter_asal_pasien_ranap"),
-                                       rs.getBoolean("duta_parkir_rekap_keluar"),
-                                       rs.getBoolean("surat_keterangan_layak_terbang"),
-                                       rs.getBoolean("bayar_beban_hutang_lain"),
-                                       rs.getBoolean("surat_persetujuan_pemeriksaan_hiv"),
-                                       rs.getBoolean("skrining_instrumen_acrs"),
-                                       rs.getBoolean("surat_pernyataan_memilih_dpjp"),
-                                       rs.getBoolean("skrining_instrumen_mental_emosional"),
-                                       rs.getBoolean("pelanggan_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("kriteria_masuk_nicu"),
-                                       rs.getBoolean("kriteria_keluar_nicu"),
-                                       rs.getBoolean("penilaian_medis_ranap_psikiatrik"),
-                                       rs.getBoolean("kriteria_masuk_picu"),
-                                       rs.getBoolean("kriteria_keluar_picu"),
-                                       rs.getBoolean("master_sampel_bakumutu"),
-                                       rs.getBoolean("skrining_instrumen_amt"),
-                                       rs.getBoolean("parameter_pengujian_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("nilai_normal_baku_mutu_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("skrining_pneumonia_severity_index"),
-                                       rs.getBoolean("permintaan_pengujian_sampel_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_jantung"),
-                                       rs.getBoolean("penilaian_awal_medis_ralan_urologi"),
-                                       rs.getBoolean("hasil_pemeriksaan_treadmill"),
-                                       rs.getBoolean("hasil_pemeriksaan_echo_pediatrik"),
-                                       rs.getBoolean("template_pelaksanaan_informasi_edukasi"),
-                                       rs.getBoolean("skrining_instrumen_esat"),
-                                       rs.getBoolean("penilaian_awal_medis_ranap_jantung"),
-                                       rs.getBoolean("penugasan_pengujian_sampel_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("hasil_pengujian_sampel_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("verifikasi_pengujian_sampel_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("validasi_pengujian_sampel_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("rekap_pelayanan_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("pembayaran_pengujian_sampel_lab_kesehatan_lingkungan"),
-                                       rs.getBoolean("skrining_curb65"),
-                                       rs.getBoolean("bpjs_potensi_prb"),
-                                       rs.getBoolean("bpjs_riwayat_pelayanan_obat"),
-                                       rs.getBoolean("skrining_gizi_kehamilan"),
-                                       rs.getBoolean("bpjs_rekap_peserta_prb_apotek"),
-                                       rs.getBoolean("serah_terima_anggota_tubuh_barang"),
-                                       rs.getBoolean("pcra_icra_jenis_aktivitas_proyek"),
-                                       rs.getBoolean("pcra_icra_lokasi_kelompok_risiko_area"),
-                                       rs.getBoolean("pcra_icra_kelas_risiko_pencegahan"),
-                                       rs.getBoolean("pcra_icra_tindakan_pengendalian"),
-                                       rs.getBoolean("pcra_icra_identifkasi_risiko_infeksi"),
-                                       rs.getBoolean("pcra_icra_identifkasi_risiko_keselamatan"),
-                                       rs.getBoolean("pcra_icra_identifkasi_risiko_kebakaran"),
-                                       rs.getBoolean("pcra_icra_identifkasi_risiko_utilitas"),
-                                       rs.getBoolean("bpjs_daftar_resep_apotek"),
-                                       rs.getBoolean("daftar_permintaan_resep_iterasi_bpjs"),
-                                       rs.getBoolean("pcra_icra_pengkajian_risiko_prakonstruksi"),
-                                       rs.getBoolean("pcra_icra_persyaratan_harus_dipenuhi"),
-                                       rs.getBoolean("satu_sehat_kirim_questionresponse_telaah_farmasi"),
-                                       rs.getBoolean("satu_sehat_kirim_allergy_intolerance"),
-                                       rs.getBoolean("satu_sehat_kirim_episode_of_care"),
-                                       rs.getBoolean("satu_sehat_kirim_image_study")
-                                    });
+                                    throw e;
                                 }                                             
                              }
-                        } catch (Exception e) {
-                            System.out.println(e);
-                        } finally{
-                            if(rs!=null){
-                                rs.close();
-                            }
-                            if(ps!=null){
-                                ps.close();
-                            }
-                        }
+                            } finally { rs.close(); }
+                        } finally { ps.close(); }
                         return null;
                     }
                     
@@ -9607,12 +8727,21 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
 
                     @Override
                     protected void done() {
-                        LCount.setText(""+i);
                         ceksukses = false;
+                        try {
+                            get();
+                            LCount.setText(""+tabMode.getRowCount());
+                        } catch (Exception e) {
+                            Throwable cause = e.getCause() == null ? e : e.getCause();
+                            JOptionPane.showMessageDialog(DlgUser.this, "Gagal memuat user: " + cause.getMessage(),
+                                    "Kesalahan database", JOptionPane.ERROR_MESSAGE);
+                        }
+                        if (muatUlang) { muatUlang=false; tampil(); }
                     }
                 }.execute();
             }catch(Exception e){
-                System.out.println("Notifikasi : "+e);
+                ceksukses=false;
+                JOptionPane.showMessageDialog(this, "Gagal memuat user: " + e.getMessage());
             }
         }
     }
@@ -9634,3 +8763,4 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_
     }
 
 }
+

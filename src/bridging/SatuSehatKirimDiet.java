@@ -50,6 +50,9 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
     private PreparedStatement ps;
     private ResultSet rs;   
     private int i=0;
+    /* Sekali per pengiriman: kalau NIK tidak menemukan Practitioner, cari
+     * lewat nama supaya kelihatan apakah orangnya ada dengan identifier lain. */
+    private boolean diagnosaPraktisiSudah=false;
     private String link="",json="",idpasien="",idpraktisi="";
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers ;
@@ -167,9 +170,9 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPopupMenu1 = new javax.swing.JPopupMenu();
-        ppPilihSemua = new javax.swing.JMenuItem();
-        ppBersihkan = new javax.swing.JMenuItem();
+        jPopupMenu1 = new widget.PopupMenu();
+        ppPilihSemua = new widget.MenuItem();
+        ppBersihkan = new widget.MenuItem();
         LoadHTML = new widget.editorpane();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
@@ -188,6 +191,8 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         DTPCari1 = new widget.Tanggal();
         jLabel17 = new widget.Label();
         DTPCari2 = new widget.Tanggal();
+        jLabel12 = new widget.Label();
+        cmbStatus = new widget.ComboBox();
         jLabel16 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -276,7 +281,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         panelGlass8.add(LCount);
 
         BtnAll.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Search-16x16.png"))); // NOI18N
-        BtnAll.setMnemonic('M');
         BtnAll.setText("Semua");
         BtnAll.setToolTipText("Alt+M");
         BtnAll.setName("BtnAll"); // NOI18N
@@ -294,7 +298,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         panelGlass8.add(BtnAll);
 
         BtnKirim.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/34.png"))); // NOI18N
-        BtnKirim.setMnemonic('K');
         BtnKirim.setText("Kirim");
         BtnKirim.setToolTipText("Alt+K");
         BtnKirim.setName("BtnKirim"); // NOI18N
@@ -307,7 +310,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         panelGlass8.add(BtnKirim);
 
         BtnUpdate.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/edit_f2.png"))); // NOI18N
-        BtnUpdate.setMnemonic('U');
         BtnUpdate.setText("Update");
         BtnUpdate.setToolTipText("Alt+U");
         BtnUpdate.setName("BtnUpdate"); // NOI18N
@@ -320,7 +322,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         panelGlass8.add(BtnUpdate);
 
         BtnPrint.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/b_print.png"))); // NOI18N
-        BtnPrint.setMnemonic('T');
         BtnPrint.setText("Cetak");
         BtnPrint.setToolTipText("Alt+T");
         BtnPrint.setName("BtnPrint"); // NOI18N
@@ -333,7 +334,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         panelGlass8.add(BtnPrint);
 
         BtnKeluar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
-        BtnKeluar.setMnemonic('K');
         BtnKeluar.setText("Keluar");
         BtnKeluar.setToolTipText("Alt+K");
         BtnKeluar.setName("BtnKeluar"); // NOI18N
@@ -364,7 +364,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-02-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
-        DTPCari1.setOpaque(false);
         DTPCari1.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari1);
 
@@ -377,9 +376,23 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-02-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
-        DTPCari2.setOpaque(false);
         DTPCari2.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari2);
+
+        jLabel12.setText("Status Kirim :");
+        jLabel12.setName("jLabel12"); // NOI18N
+        jLabel12.setPreferredSize(new java.awt.Dimension(70, 23));
+        panelGlass9.add(jLabel12);
+
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Terkirim", "Belum Terkirim" }));
+        cmbStatus.setName("cmbStatus"); // NOI18N
+        cmbStatus.setPreferredSize(new java.awt.Dimension(150, 23));
+        cmbStatus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbStatusActionPerformed(evt);
+            }
+        });
+        panelGlass9.add(cmbStatus);
 
         jLabel16.setText("Key Word :");
         jLabel16.setName("jLabel16"); // NOI18N
@@ -396,7 +409,6 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         panelGlass9.add(TCari);
 
         BtnCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/accept.png"))); // NOI18N
-        BtnCari.setMnemonic('6');
         BtnCari.setToolTipText("Alt+6");
         BtnCari.setName("BtnCari"); // NOI18N
         BtnCari.setPreferredSize(new java.awt.Dimension(28, 23));
@@ -540,11 +552,54 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
+        int berhasil=0,dilewati=0,sudahAda=0;
+        /* Satu catatan gizi dikenali dari no_rawat + tanggal. Kalau tabel
+         * tampil memuat baris yang sama dua kali (misal satu no_rawat punya
+         * lebih dari satu baris satu_sehat_encounter), dulu keduanya dikirim
+         * dan kiriman kedua ditolak 400 karena identifier-nya sama. */
+        java.util.HashMap<String,String> sudahKirim=new java.util.HashMap<String,String>();
+        diagnosaPraktisiSudah=false;
+        System.out.println("=== Kirim Composition Diet | mulai "+new java.util.Date()+" ===");
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&tbObat.getValueAt(i,11).toString().equals("")){
+            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))){
+                if(!tbObat.getValueAt(i,11).toString().equals("")){
+                    sudahAda++;
+                    continue;
+                }
+                String kunciDiet=nzDiet(tbObat.getValueAt(i,2))+"|"+nzDiet(tbObat.getValueAt(i,10));
+                if(sudahKirim.containsKey(kunciDiet)){
+                    tbObat.setValueAt(sudahKirim.get(kunciDiet),i,11);
+                    tbObat.setValueAt(false,i,0);
+                    sudahAda++;
+                    continue;
+                }
                 try {
-                    idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
+                    idpraktisi=bersihIhsDiet(cekViaSatuSehat.tampilIDParktisi(nzDiet(tbObat.getValueAt(i,9))));
+                    idpasien=bersihIhsDiet(cekViaSatuSehat.tampilIDPasien(nzDiet(tbObat.getValueAt(i,5))));
+                    if(idpasien.equals("")){
+                        dilewati++;
+                        System.out.println("Dilewati "+nzDiet(tbObat.getValueAt(i,2))
+                                +" : pasien tanpa ID IHS (NIK "+nzDiet(tbObat.getValueAt(i,5))+")");
+                        continue;
+                    }
+                    String kunciAuthor="Practitioner/"+idpraktisi;
+                    String namaAuthor=nzDiet(tbObat.getValueAt(i,8));
+                    if(idpraktisi.equals("")){
+                        if(AUTHOR_ORGANISASI_JIKA_PRAKTISI_KOSONG){
+                            kunciAuthor="Organization/"+koneksiDB.IDSATUSEHAT();
+                            namaAuthor=akses.getnamars();
+                            System.out.println("Peringatan "+nzDiet(tbObat.getValueAt(i,2))
+                                    +" : praktisi NIK "+nzDiet(tbObat.getValueAt(i,9))
+                                    +" belum punya ID IHS, author memakai Organization");
+                            diagnosaPraktisiDiet(nzDiet(tbObat.getValueAt(i,9)),
+                                    nzDiet(tbObat.getValueAt(i,8)));
+                        }else{
+                            dilewati++;
+                            System.out.println("Dilewati "+nzDiet(tbObat.getValueAt(i,2))
+                                    +" : praktisi tanpa ID IHS (NIK "+nzDiet(tbObat.getValueAt(i,9))+")");
+                            continue;
+                        }
+                    }
                     try{
                         headers = new HttpHeaders();
                         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -553,7 +608,8 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                     "\"resourceType\" : \"Composition\"," +
                                     "\"identifier\" : {" +
                                         "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                        "\"value\" : \""+tbObat.getValueAt(i,2).toString()+"\"" +
+                                        "\"use\" : \"official\"," +
+                                        "\"value\" : \""+escDiet(nzDiet(tbObat.getValueAt(i,2))+"-"+nzDiet(tbObat.getValueAt(i,10)))+"\"" +
                                     "}," +
                                     "\"status\" : \"final\"," +
                                     "\"type\" : {" +
@@ -561,7 +617,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                             "{" +
                                                 "\"system\" : \"http://loinc.org\"," +
                                                 "\"code\" : \"18842-5\"," +
-                                                "\"display\" : \"Discharge summary\"" +
+                                                "\"display\" : \"Discharge Summary\"" +
                                             "}" +
                                         "]" +
                                     "}," +
@@ -578,17 +634,17 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                     "]," +
                                     "\"subject\" : {" +
                                         "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                        "\"display\" : \""+escDiet(nzDiet(tbObat.getValueAt(i,4)))+"\"" +
                                     "}," +
                                     "\"encounter\" : {" +
-                                        "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,6).toString()+"\","+
-                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
+                                        "\"reference\" : \"Encounter/"+escDiet(nzDiet(tbObat.getValueAt(i,6)))+"\"," +
+                                        "\"display\" : \"Kunjungan "+escDiet(nzDiet(tbObat.getValueAt(i,1)))+" nomor "+escDiet(nzDiet(tbObat.getValueAt(i,2)))+"\"" +
                                     "}," +
-                                    "\"date\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"01+07:00\" ," +
+                                    "\"date\" : \""+tanggalDiet(nzDiet(tbObat.getValueAt(i,10)))+"\"," +
                                     "\"author\" : [" +
                                         "{" +
-                                            "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                            "\"display\" : \""+tbObat.getValueAt(i,8).toString()+"\"" +
+                                            "\"reference\" : \""+kunciAuthor+"\"," +
+                                            "\"display\" : \""+escDiet(namaAuthor)+"\"" +
                                         "}" +
                                     "]," +
                                     "\"title\" : \"Modul Gizi\"," +
@@ -597,6 +653,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                     "}," +
                                     "\"section\" : [" +
                                         "{" +
+                                            "\"title\" : \"Diet\"," +
                                             "\"code\" : {" +
                                                 "\"coding\" : [" +
                                                     "{" +
@@ -606,9 +663,10 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                                     "}" +
                                                 "]" +
                                             "}," +
+                                            "\"author\" : [{\"reference\" : \""+kunciAuthor+"\"}]," +
                                             "\"text\" : {" +
                                                 "\"status\" : \"additional\"," +
-                                                "\"div\" : \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                "\"div\" : \""+escDiet(divDiet(nzDiet(tbObat.getValueAt(i,7))))+"\"" +
                                             "}" +
                                         "}" +
                                     "]" +
@@ -621,21 +679,31 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                         root = mapper.readTree(json);
                         response = root.path("id");
                         if(!response.asText().equals("")){
+                            String tglSimpan=nzDiet(tbObat.getValueAt(i,10));
+                            if(tglSimpan.length()>19){
+                                tglSimpan=tglSimpan.substring(0,19);
+                            }
                             if(Sequel.menyimpantf2("satu_sehat_diet","?,?,?","Diet/Gizi",3,new String[]{
-                                tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,10).toString().substring(0,19),response.asText()
+                                nzDiet(tbObat.getValueAt(i,2)),tglSimpan,response.asText()
                             })==true){
                                 tbObat.setValueAt(response.asText(),i,11);
                                 tbObat.setValueAt(false,i,0);
+                                sudahKirim.put(kunciDiet,response.asText());
+                                berhasil++;
                             }
                         }
                     }catch(Exception e){
-                        System.out.println("Notifikasi Bridging : "+e);
+                        System.out.println("Notifikasi Bridging : "+pesanGalatDiet(e));
                     }
                 } catch (Exception e) {
                     System.out.println("Notifikasi : "+e);
                 }
             }
         }
+        System.out.println("=== Kirim Composition Diet | terkirim="+berhasil
+                +" dilewati="+dilewati
+                +" sudah_ada="+sudahAda
+                +", sisanya gagal (lihat Notifikasi di atas) ===");
     }//GEN-LAST:event_BtnKirimActionPerformed
 
     private void ppPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppPilihSemuaActionPerformed
@@ -650,30 +718,216 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_ppBersihkanActionPerformed
 
+    /* =====================================================================
+     * HELPER COMPOSITION
+     * ---------------------------------------------------------------------
+     * 1. nzDiet        : null -> ""
+     * 2. escDiet       : escape JSON (nama/instruksi sering memuat kutip)
+     * 3. tanggalDiet   : yyyy-MM-ddThh:mm:ss+07:00, format dateTime FHIR.
+     *                    Bawaan menempel "01+07:00" pada tanggal sehingga
+     *                    menjadi "2026-11-0401+07:00" yang selalu ditolak.
+     * 4. divDiet       : narasi dibungkus XHTML + namespace, bukan teks
+     *                    telanjang.
+     * 5. bersihIhsDiet : tolak ID IHS kosong/spasi -> sumber error
+     *                    "Wrong reference ID format: Practitioner/".
+     * ================================================================== */
+    /* Kalau ahli gizi belum punya ID IHS sama sekali (hasil pencarian
+       Practitioner = total 0), dokumen tetap bisa dikirim dengan author =
+       Organization. Set false kalau ingin baris seperti itu dilewati. */
+    private static final boolean AUTHOR_ORGANISASI_JIKA_PRAKTISI_KOSONG=true;
+
+    /**
+     * Menjawab satu pertanyaan: orangnya tidak ada di SATUSEHAT, atau ada
+     * tetapi NIK-nya tidak tersimpan sebagai identifier?
+     *
+     * Hanya dijalankan sekali per pengiriman, pada baris pertama yang
+     * praktisinya tidak ditemukan lewat NIK. Hasilnya dicetak ke konsol:
+     * jumlah temuan lewat nama, lalu seluruh identifier yang dimiliki.
+     */
+    private void diagnosaPraktisiDiet(String nik,String nama){
+        if(diagnosaPraktisiSudah){
+            return;
+        }
+        diagnosaPraktisiSudah=true;
+        String cariNama=nzDiet(nama).replace(" ","%20");
+        if(cariNama.equals("")){
+            System.out.println("Diagnosa praktisi : nama kosong, pencarian lewat nama dilewati");
+            return;
+        }
+        try{
+            HttpHeaders h=new HttpHeaders();
+            h.setContentType(MediaType.APPLICATION_JSON);
+            h.add("Authorization","Bearer "+api.TokenSatuSehat());
+            String url=link+"/Practitioner?name="+cariNama;
+            String hasil=api.getRest().exchange(url,HttpMethod.GET,
+                    new HttpEntity(h),String.class).getBody();
+            System.out.println("Diagnosa praktisi | URL : "+url);
+            JsonNode akar=mapper.readTree(hasil==null?"{}":hasil);
+            String total=nzDiet(akar.path("total").asText());
+            System.out.println("Diagnosa praktisi | NIK "+nik+" tidak ditemukan, "
+                    +"pencarian lewat nama total="+(total.equals("")?"0":total));
+            JsonNode daftar=akar.path("entry");
+            for(int k=0;k<daftar.size()&&k<5;k++){
+                JsonNode res=daftar.get(k).path("resource");
+                StringBuilder idn=new StringBuilder();
+                JsonNode ids=res.path("identifier");
+                for(int m=0;m<ids.size();m++){
+                    if(m>0){
+                        idn.append(", ");
+                    }
+                    idn.append(nzDiet(ids.get(m).path("system").asText()))
+                       .append("=")
+                       .append(nzDiet(ids.get(m).path("value").asText()));
+                }
+                System.out.println("   id="+nzDiet(res.path("id").asText())
+                        +" | identifier=["+idn+"]");
+            }
+            if(daftar.size()==0){
+                System.out.println("   -> tidak ada Practitioner dengan nama itu di SATUSEHAT. "
+                        +"NIK ini belum terdaftar sebagai tenaga kesehatan.");
+            }
+        }catch(Exception e){
+            System.out.println("Diagnosa praktisi gagal : "+pesanGalatDiet(e));
+        }
+    }
+
+    /**
+     * Pesan galat lengkap dengan BODY respons SATUSEHAT.
+     *
+     * "400 Bad Request" saja tidak memberi tahu apa-apa. Body-nya berisi
+     * OperationOutcome dengan kode dan penjelasan sebenarnya. Kelas exception
+     * Spring berbeda antarversi, jadi metodenya dipanggil lewat reflection.
+     */
+    private String pesanGalatDiet(Exception e){
+        String isi="";
+        try{
+            java.lang.reflect.Method m=e.getClass().getMethod("getResponseBodyAsString");
+            Object o=m.invoke(e);
+            if(o!=null){
+                isi=o.toString();
+            }
+        }catch(Exception x){
+            isi="";
+        }
+        if(isi.length()>700){
+            isi=isi.substring(0,700);
+        }
+        return e.toString()+(isi.equals("")?"":" | "+isi);
+    }
+
+    private String nzDiet(Object nilai){
+        return (nilai==null)?"":nilai.toString();
+    }
+
+    private String escDiet(String teks){
+        if(teks==null){
+            return "";
+        }
+        StringBuilder sb=new StringBuilder(teks.length()+16);
+        for(int k=0;k<teks.length();k++){
+            char c=teks.charAt(k);
+            switch(c){
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if(c<0x20){
+                        sb.append(String.format("\\u%04x",(int)c));
+                    }else{
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    private String tanggalDiet(String tanggal){
+        String t=nzDiet(tanggal).trim();
+        java.util.regex.Matcher m=java.util.regex.Pattern
+                .compile("(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?)?")
+                .matcher(t);
+        if(m.find()){
+            String jam=(m.group(4)==null)?"00":m.group(4);
+            String menit=(m.group(5)==null)?"00":m.group(5);
+            String detik=(m.group(6)==null)?"00":m.group(6);
+            return m.group(1)+"-"+m.group(2)+"-"+m.group(3)+"T"+jam+":"+menit+":"+detik+"+07:00";
+        }
+        return "1970-01-01T00:00:00+07:00";
+    }
+
+    private String divDiet(String teks){
+        String isi=nzDiet(teks);
+        isi=isi.replace("&","&amp;");
+        isi=isi.replace("<","&lt;");
+        isi=isi.replace(">","&gt;");
+        isi=isi.replaceAll("\\r\\n|\\r|\\n","<br/>");
+        isi=isi.replaceAll("\\t"," ");
+        if(isi.trim().equals("")){
+            isi="-";
+        }
+        return "<div xmlns=\"http://www.w3.org/1999/xhtml\">"+isi+"</div>";
+    }
+
+    private String bersihIhsDiet(String id){
+        String t=nzDiet(id).trim();
+        if(t.equals("")){
+            return "";
+        }
+        if(t.indexOf('/')>=0||t.indexOf(' ')>=0||t.length()<4){
+            return "";
+        }
+        return t;
+    }
+
     private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
             if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&(!tbObat.getValueAt(i,11).toString().equals(""))){
                 try {
-                    idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
+                    idpraktisi=bersihIhsDiet(cekViaSatuSehat.tampilIDParktisi(nzDiet(tbObat.getValueAt(i,9))));
+                    idpasien=bersihIhsDiet(cekViaSatuSehat.tampilIDPasien(nzDiet(tbObat.getValueAt(i,5))));
+                    String kunciAuthor="Practitioner/"+idpraktisi;
+                    String namaAuthor=nzDiet(tbObat.getValueAt(i,8));
+                    if(idpasien.equals("")){
+                        System.out.println("Dilewati "+nzDiet(tbObat.getValueAt(i,2))
+                                +" : pasien tanpa ID IHS");
+                        continue;
+                    }
+                    if(idpraktisi.equals("")){
+                        if(AUTHOR_ORGANISASI_JIKA_PRAKTISI_KOSONG){
+                            kunciAuthor="Organization/"+koneksiDB.IDSATUSEHAT();
+                            namaAuthor=akses.getnamars();
+                            System.out.println("Peringatan "+nzDiet(tbObat.getValueAt(i,2))
+                                    +" : praktisi NIK "+nzDiet(tbObat.getValueAt(i,9))
+                                    +" belum punya ID IHS, author memakai Organization");
+                            diagnosaPraktisiDiet(nzDiet(tbObat.getValueAt(i,9)),
+                                    nzDiet(tbObat.getValueAt(i,8)));
+                        }else{
+                            System.out.println("Dilewati "+nzDiet(tbObat.getValueAt(i,2))
+                                    +" : praktisi tanpa ID IHS");
+                            continue;
+                        }
+                    }
                     try{
                         headers = new HttpHeaders();
                         headers.setContentType(MediaType.APPLICATION_JSON);
                         headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
                         json = "{" +
                                     "\"resourceType\" : \"Composition\"," +
-                                    "\"id\": \""+tbObat.getValueAt(i,11).toString()+"\"," +
+                                    "\"id\": \""+nzDiet(tbObat.getValueAt(i,11))+"\"," +
                                     "\"identifier\" : {" +
                                         "\"system\" : \"http://sys-ids.kemkes.go.id/composition/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                        "\"value\" : \""+tbObat.getValueAt(i,2).toString()+"\"" +
+                                        "\"use\" : \"official\"," +
+                                        "\"value\" : \""+escDiet(nzDiet(tbObat.getValueAt(i,2))+"-"+nzDiet(tbObat.getValueAt(i,10)))+"\"" +
                                     "}," +
                                     "\"status\" : \"final\"," +
                                     "\"type\" : {" +
                                         "\"coding\" : [" +
                                             "{" +
-                                                "\"system\" : \"http://loinc.org\" ," +
-                                                "\"code\" : \"18842-5\" ," +
-                                                "\"display\" : \"Discharge summary\"" +
+                                                "\"system\" : \"http://loinc.org\"," +
+                                                "\"code\" : \"18842-5\"," +
+                                                "\"display\" : \"Discharge Summary\"" +
                                             "}" +
                                         "]" +
                                     "}," +
@@ -681,46 +935,48 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                                         "{" +
                                             "\"coding\" : [" +
                                                 "{" +
-                                                    "\"system\" : \"http://loinc.org\" ," +
-                                                    "\"code\" : \"LP173421-1\" ," +
+                                                    "\"system\" : \"http://loinc.org\"," +
+                                                    "\"code\" : \"LP173421-1\"," +
                                                     "\"display\" : \"Report\"" +
                                                 "}" +
                                             "]" +
                                         "}" +
                                     "]," +
                                     "\"subject\" : {" +
-                                        "\"reference\" : \"Patient/"+idpasien+"\" ," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                        "\"reference\" : \"Patient/"+idpasien+"\"," +
+                                        "\"display\" : \""+escDiet(nzDiet(tbObat.getValueAt(i,4)))+"\"" +
                                     "}," +
                                     "\"encounter\" : {" +
-                                        "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,6).toString()+"\","+
-                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
+                                        "\"reference\" : \"Encounter/"+escDiet(nzDiet(tbObat.getValueAt(i,6)))+"\"," +
+                                        "\"display\" : \"Kunjungan "+escDiet(nzDiet(tbObat.getValueAt(i,1)))+" nomor "+escDiet(nzDiet(tbObat.getValueAt(i,2)))+"\"" +
                                     "}," +
-                                    "\"date\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"+07:00\" ," +
+                                    "\"date\" : \""+tanggalDiet(nzDiet(tbObat.getValueAt(i,10)))+"\"," +
                                     "\"author\" : [" +
                                         "{" +
-                                            "\"reference\" : \"Practitioner/"+idpraktisi+"\" ," +
-                                            "\"display\" : \""+tbObat.getValueAt(i,8).toString()+"\"" +
+                                            "\"reference\" : \""+kunciAuthor+"\"," +
+                                            "\"display\" : \""+escDiet(namaAuthor)+"\"" +
                                         "}" +
                                     "]," +
-                                    "\"title\" : \"Modul Gizi\" ," +
+                                    "\"title\" : \"Modul Gizi\"," +
                                     "\"custodian\" : {" +
                                         "\"reference\" : \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
                                     "}," +
                                     "\"section\" : [" +
                                         "{" +
+                                            "\"title\" : \"Diet\"," +
                                             "\"code\" : {" +
                                                 "\"coding\" : [" +
                                                     "{" +
-                                                        "\"system\" : \"http://loinc.org\" ," +
-                                                        "\"code\" : \"42344-2\" ," +
+                                                        "\"system\" : \"http://loinc.org\"," +
+                                                        "\"code\" : \"42344-2\"," +
                                                         "\"display\" : \"Discharge diet (narrative)\"" +
                                                     "}" +
                                                 "]" +
                                             "}," +
+                                            "\"author\" : [{\"reference\" : \""+kunciAuthor+"\"}]," +
                                             "\"text\" : {" +
-                                                "\"status\" : \"additional\" ," +
-                                                "\"div\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"" +
+                                                "\"status\" : \"additional\"," +
+                                                "\"div\" : \""+escDiet(divDiet(nzDiet(tbObat.getValueAt(i,7))))+"\"" +
                                             "}" +
                                         "}" +
                                     "]" +
@@ -732,7 +988,7 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                         System.out.println("Result JSON : "+json);
                         tbObat.setValueAt(false,i,0);
                     }catch(Exception e){
-                        System.out.println("Notifikasi Bridging : "+e);
+                        System.out.println("Notifikasi Bridging : "+pesanGalatDiet(e));
                     }
                 } catch (Exception e) {
                     System.out.println("Notifikasi : "+e);
@@ -780,6 +1036,10 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_formWindowOpened
 
+    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbStatusActionPerformed
+
     /**
     * @param args the command line arguments
     */
@@ -809,37 +1069,72 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
     private widget.editorpane LoadHTML;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
+    private widget.ComboBox cmbStatus;
     private widget.InternalFrame internalFrame1;
+    private widget.Label jLabel12;
     private widget.Label jLabel15;
     private widget.Label jLabel16;
     private widget.Label jLabel17;
     private widget.Label jLabel7;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPopupMenu jPopupMenu1;
+    private widget.PopupMenu jPopupMenu1;
     private widget.panelisi panelGlass8;
     private widget.panelisi panelGlass9;
-    private javax.swing.JMenuItem ppBersihkan;
-    private javax.swing.JMenuItem ppPilihSemua;
+    private widget.MenuItem ppBersihkan;
+    private widget.MenuItem ppPilihSemua;
     private widget.Table tbObat;
     // End of variables declaration//GEN-END:variables
     
     private void tampil() {
         Valid.tabelKosong(tabMode);
         try{
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
+            String queryRalan = "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
                    "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,catatan_adime_gizi.instruksi,"+
                    "pegawai.nama,pegawai.no_ktp as ktppraktisi,catatan_adime_gizi.tanggal,"+
                    "ifnull(satu_sehat_diet.id_diet,'') as satu_sehat_diet "+
                    "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
+                   "inner join (select no_rawat,max(id_encounter) as id_encounter from satu_sehat_encounter "+
+                   "group by no_rawat) satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
                    "inner join catatan_adime_gizi on catatan_adime_gizi.no_rawat=reg_periksa.no_rawat "+
                    "inner join pegawai on catatan_adime_gizi.nip=pegawai.nik "+
-                   "left join satu_sehat_diet on satu_sehat_diet.no_rawat=catatan_adime_gizi.no_rawat "+
+                   "left join (select no_rawat,tanggal,ifnull(max(id_diet),'') as id_diet "+
+                   "from satu_sehat_diet group by no_rawat,tanggal) satu_sehat_diet "+
+                   "on satu_sehat_diet.no_rawat=catatan_adime_gizi.no_rawat "+
                    "and satu_sehat_diet.tanggal=catatan_adime_gizi.tanggal "+
                    "where catatan_adime_gizi.instruksi<>'' and reg_periksa.tgl_registrasi between ? and ? "+
                    (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) "));
+                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) ");
+            
+            String queryRanap = "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
+                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,catatan_adime_gizi.instruksi,"+
+                   "pegawai.nama,pegawai.no_ktp as ktppraktisi,catatan_adime_gizi.tanggal,"+
+                   "ifnull(satu_sehat_diet.id_diet,'') as satu_sehat_diet "+
+                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                   "inner join (select no_rawat,max(id_encounter) as id_encounter from satu_sehat_encounter "+
+                   "group by no_rawat) satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
+                   "inner join catatan_adime_gizi on catatan_adime_gizi.no_rawat=reg_periksa.no_rawat "+
+                   "inner join pegawai on catatan_adime_gizi.nip=pegawai.nik "+
+                   "left join (select no_rawat,tanggal,ifnull(max(id_diet),'') as id_diet "+
+                   "from satu_sehat_diet group by no_rawat,tanggal) satu_sehat_diet "+
+                   "on satu_sehat_diet.no_rawat=catatan_adime_gizi.no_rawat "+
+                   "and satu_sehat_diet.tanggal=catatan_adime_gizi.tanggal "+
+                   "where catatan_adime_gizi.instruksi<>'' and reg_periksa.tgl_registrasi between ? and ? "+
+                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
+                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) ");
+            
+            // Add conditions based on cmbStatus selection
+            if (cmbStatus.getSelectedItem().toString().equals("Terkirim")) {
+                queryRalan += " and ifnull(satu_sehat_diet.id_diet,'')<>''";
+                queryRanap += " and ifnull(satu_sehat_diet.id_diet,'')<>''";
+            }
+
+            if (cmbStatus.getSelectedItem().toString().equals("Belum Terkirim")) {
+                queryRalan += " and ifnull(satu_sehat_diet.id_diet,'')=''";
+                queryRanap += " and ifnull(satu_sehat_diet.id_diet,'')=''";
+            }
+
+            // Prepare and execute the query for Ralan
+            ps = koneksi.prepareStatement(queryRalan);
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                 ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
@@ -868,22 +1163,9 @@ public final class SatuSehatKirimDiet extends javax.swing.JDialog {
                 if(ps!=null){
                     ps.close();
                 }
-            }
+            }            
             
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
-                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,catatan_adime_gizi.instruksi,"+
-                   "pegawai.nama,pegawai.no_ktp as ktppraktisi,catatan_adime_gizi.tanggal,"+
-                   "ifnull(satu_sehat_diet.id_diet,'') as satu_sehat_diet "+
-                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join catatan_adime_gizi on catatan_adime_gizi.no_rawat=reg_periksa.no_rawat "+
-                   "inner join pegawai on catatan_adime_gizi.nip=pegawai.nik "+
-                   "left join satu_sehat_diet on satu_sehat_diet.no_rawat=catatan_adime_gizi.no_rawat "+
-                   "and satu_sehat_diet.tanggal=catatan_adime_gizi.tanggal "+
-                   "where catatan_adime_gizi.instruksi<>'' and reg_periksa.tgl_registrasi between ? and ? "+
-                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) "));
+            ps = koneksi.prepareStatement(queryRanap);
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                 ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));

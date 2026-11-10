@@ -51,6 +51,13 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
     private ResultSet rs;   
     private int i=0;
     private String link="",json="",idpasien="",idpraktisi="";
+
+    /**
+     * false = log terminal PERSIS bawaan SIMRS Khanza:
+     *         URL : ... / Request JSON : ... / Result JSON : ... / Notifikasi Bridging : <galat>
+     * true  = khusus menelusuri masalah: galat HTTP ikut mencetak status + OperationOutcome.
+     */
+    private static final boolean LOG_VERBOSE = false;
     private ApiSatuSehat api=new ApiSatuSehat();
     private HttpHeaders headers ;
     private HttpEntity requestEntity;
@@ -171,9 +178,9 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPopupMenu1 = new javax.swing.JPopupMenu();
-        ppPilihSemua = new javax.swing.JMenuItem();
-        ppBersihkan = new javax.swing.JMenuItem();
+        jPopupMenu1 = new widget.PopupMenu();
+        ppPilihSemua = new widget.MenuItem();
+        ppBersihkan = new widget.MenuItem();
         LoadHTML = new widget.editorpane();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
@@ -192,6 +199,8 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
         DTPCari1 = new widget.Tanggal();
         jLabel17 = new widget.Label();
         DTPCari2 = new widget.Tanggal();
+        jLabel12 = new widget.Label();
+        cmbStatus = new widget.ComboBox();
         jLabel16 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -365,10 +374,9 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
         jLabel15.setPreferredSize(new java.awt.Dimension(85, 23));
         panelGlass9.add(jLabel15);
 
-        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-02-2026" }));
+        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "06-11-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
-        DTPCari1.setOpaque(false);
         DTPCari1.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari1);
 
@@ -378,12 +386,26 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
         jLabel17.setPreferredSize(new java.awt.Dimension(24, 23));
         panelGlass9.add(jLabel17);
 
-        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-02-2026" }));
+        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "06-11-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
-        DTPCari2.setOpaque(false);
         DTPCari2.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari2);
+
+        jLabel12.setText("Status Kirim :");
+        jLabel12.setName("jLabel12"); // NOI18N
+        jLabel12.setPreferredSize(new java.awt.Dimension(70, 23));
+        panelGlass9.add(jLabel12);
+
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Terkirim", "Belum Terkirim" }));
+        cmbStatus.setName("cmbStatus"); // NOI18N
+        cmbStatus.setPreferredSize(new java.awt.Dimension(150, 23));
+        cmbStatus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbStatusActionPerformed(evt);
+            }
+        });
+        panelGlass9.add(cmbStatus);
 
         jLabel16.setText("Key Word :");
         jLabel16.setName("jLabel16"); // NOI18N
@@ -543,88 +565,183 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_BtnCariKeyPressed
 
-    private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
-        for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&tbObat.getValueAt(i,11).toString().equals("")){
-                try {
-                    idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
-                    try{
-                        headers = new HttpHeaders();
-                        headers.setContentType(MediaType.APPLICATION_JSON);
-                        headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                        json = "{" +
-                                    "\"resourceType\" : \"CarePlan\"," +
-                                    "\"identifier\" : {" +
-                                        "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                        "\"value\" : \""+tbObat.getValueAt(i,2).toString()+"\"" +
-                                    "}," +
-                                    "\"title\" : \"Instruksi Medik dan Keperawatan Pasien\"," +
-                                    "\"status\" : \"active\"," +
-                                    (tbObat.getValueAt(i,12).toString().equals("Ralan")?
-                                        "\"category\" : [" +
-                                            "{" +
-                                                "\"coding\" : [" +
-                                                    "{" +
-                                                        "\"system\" : \"http://snomed.info/sct\"," +
-                                                        "\"code\" : \"736271009\"," +
-                                                        "\"display\" : \"Outpatient care plan\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}" +
-                                        "],":
-                                        "\"category\" : [" +
-                                            "{" +
-                                                "\"coding\" : [" +
-                                                    "{" +
-                                                        "\"system\" : \"http://snomed.info/sct\"," +
-                                                        "\"code\" : \"736353004\"," +
-                                                        "\"display\" : \"Inpatient care plan\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}" +
-                                        "],"
-                                    )+
-                                    "\"intent\" : \"plan\"," +
-                                    "\"description\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
-                                    "\"subject\" : {" +
-                                        "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\"" +
-                                    "}," +
-                                    "\"encounter\" : {" +
-                                        "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,6).toString()+"\","+
-                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
-                                    "}," +
-                                    "\"created\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"+07:00\"," +
-                                    "\"author\" : {" +
-                                        "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,8).toString()+"\"" +
-                                    "}" +
-                                "}";
-                        System.out.println("URL : "+link+"/CarePlan");
-                        System.out.println("Request JSON : "+json);
-                        requestEntity = new HttpEntity(json,headers);
-                        json=api.getRest().exchange(link+"/CarePlan", HttpMethod.POST, requestEntity, String.class).getBody();
-                        System.out.println("Result JSON : "+json);
-                        root = mapper.readTree(json);
-                        response = root.path("id");
-                        if(!response.asText().equals("")){
-                            if(Sequel.menyimpantf2("satu_sehat_careplan","?,?,?,?,?","Rencana Perawatan",5,new String[]{
-                                tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,10).toString().substring(0,10),tbObat.getValueAt(i,10).toString().substring(11,19),tbObat.getValueAt(i,12).toString(),response.asText()
-                            })==true){
-                                tbObat.setValueAt(response.asText(),i,11);
-                                tbObat.setValueAt(false,i,0);
-                            }
-                        }
-                    }catch(Exception e){
-                        System.out.println("Notifikasi Bridging : "+e);
-                    }
-                } catch (Exception e) {
-                    System.out.println("Notifikasi : "+e);
-                }
+    /**
+     * Escape string agar aman dimasukkan ke dalam JSON yang dirakit manual.
+     * Tanpa ini, newline mentah / tanda kutip di dalam teks dokter membuat
+     * body menjadi JSON tidak valid (HAPI: "unparseable_resource").
+     */
+    private static String jsonEsc(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length() + 16);
+        for (int k = 0; k < s.length(); k++) {
+            char c = s.charAt(k);
+            switch (c) {
+                case '"':  sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n");  break;
+                case '\r': sb.append("\\r");  break;
+                case '\t': sb.append(" ");      break;
+                case '\b': sb.append("\\b");  break;
+                case '\f': sb.append("\\f");  break;
+                default:
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
             }
         }
-    }//GEN-LAST:event_BtnKirimActionPerformed
+        return sb.toString();
+    }
+
+private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
+    for(i=0;i<tbObat.getRowCount();i++){
+        if(tbObat.getValueAt(i,0).toString().equals("true")
+                &&(!tbObat.getValueAt(i,5).toString().equals(""))      // No.KTP Pasien   != kosong
+                &&(!tbObat.getValueAt(i,6).toString().equals(""))      // ID Encounter    != kosong
+                &&(!tbObat.getValueAt(i,9).toString().equals(""))      // No.KTP Praktisi != kosong
+                &&tbObat.getValueAt(i,11).toString().equals("")){      // ID Care Plan    == kosong (belum terkirim)
+
+            // ---- ambil nilai tabel SEKALI saja, pakai variabel lokal ------------------
+            final String noRawat      = tbObat.getValueAt(i,2).toString();
+            final String namaPasien   = tbObat.getValueAt(i,4).toString();
+            final String nikPasien    = tbObat.getValueAt(i,5).toString().trim();
+            final String idEncounter  = tbObat.getValueAt(i,6).toString().trim();
+            final String isiCarePlan  = tbObat.getValueAt(i,7).toString();
+            final String namaPetugas  = tbObat.getValueAt(i,8).toString();
+            final String nikPraktisi  = tbObat.getValueAt(i,9).toString().trim();
+            final String tglCarePlan  = tbObat.getValueAt(i,10).toString();
+            final Object oStatus      = tbObat.getValueAt(i,12);
+            final String statusRawat  = (oStatus==null?"":oStatus.toString());
+
+            try {
+                // ---- lookup ID ke SATUSEHAT (variabel LOKAL, bukan field bersama) ----
+                final String idPraktisi = cekViaSatuSehat.tampilIDParktisi(nikPraktisi);
+                final String idPasien   = cekViaSatuSehat.tampilIDPasien(nikPasien);
+
+                // GUARD (tanpa output ke terminal - format log tetap bawaan Khanza).
+                // Baris yang dilewati guard TIDAK dikirim, kolom ID CarePlan-nya tetap
+                // kosong, dan statusnya tetap "Belum Terkirim" di grid.
+
+                // ---- GUARD 1: ID praktisi kosong -> JANGAN kirim ----------------------
+                if(idPraktisi==null || idPraktisi.trim().isEmpty()){
+                    continue;
+                }
+
+                // ---- GUARD 2: ID pasien / encounter kosong ----------------------------
+                if(idPasien==null || idPasien.trim().isEmpty()){
+                    continue;
+                }
+                if(idEncounter.isEmpty()){
+                    continue;
+                }
+
+                // ---- GUARD 2b: tanggal/jam harus cukup panjang untuk di-substring -----
+                // (upstream memakai substring(0,10) & substring(11,19); kalau kolom 10
+                //  hanya berisi tanggal, itu melempar StringIndexOutOfBounds)
+                final String tglSimpan = (tglCarePlan.length()>=10 ? tglCarePlan.substring(0,10) : tglCarePlan);
+                final String jamSimpan = (tglCarePlan.length()>=19 ? tglCarePlan.substring(11,19) : "00:00:00");
+
+                // ---- rakit payload ----------------------------------------------------
+                headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
+
+                json = "{" +
+                            "\"resourceType\" : \"CarePlan\"," +
+                            "\"identifier\" : [" +                       // <-- FIX: WAJIB array (dulu object)
+                                "{" +
+                                    "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                    "\"use\" : \"official\"," +
+                                    "\"value\" : \""+noRawat+"\"" +
+                                "}" +
+                            "]," +
+                            "\"title\" : \"Instruksi Medik dan Keperawatan Pasien\"," +
+                            "\"status\" : \"active\"," +
+                            (statusRawat.equals("Ralan")?
+                                "\"category\" : [" +
+                                    "{" +
+                                        "\"coding\" : [" +
+                                            "{" +
+                                                "\"system\" : \"http://snomed.info/sct\"," +
+                                                "\"code\" : \"736271009\"," +
+                                                "\"display\" : \"Outpatient care plan\"" +
+                                            "}" +
+                                        "]" +
+                                    "}" +
+                                "],":
+                                "\"category\" : [" +
+                                    "{" +
+                                        "\"coding\" : [" +
+                                            "{" +
+                                                "\"system\" : \"http://snomed.info/sct\"," +
+                                                "\"code\" : \"736353004\"," +
+                                                "\"display\" : \"Inpatient care plan\"" +
+                                            "}" +
+                                        "]" +
+                                    "}" +
+                                "],"
+                            )+
+                            "\"intent\" : \"plan\"," +
+                            "\"description\" : \""+jsonEsc(isiCarePlan)+"\"," +   // <-- FIX: newline mentah = JSON tidak valid
+                            "\"subject\" : {" +
+                                "\"reference\" : \"Patient/"+idPasien+"\"," +
+                                "\"display\" : \""+jsonEsc(namaPasien)+"\"" +
+                            "}," +
+                            "\"encounter\" : {" +
+                                "\"reference\" : \"Encounter/"+idEncounter+"\"," +
+                                "\"display\" : \""+jsonEsc("Kunjungan "+namaPasien+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+noRawat)+"\"" +
+                            "}," +
+                            "\"created\" : \""+tglCarePlan.replaceAll(" ","T")+"+07:00\"," +
+                            "\"author\" : {" +
+                                "\"reference\" : \"Practitioner/"+idPraktisi+"\"," +
+                                "\"display\" : \""+jsonEsc(namaPetugas)+"\"" +
+                            "}" +
+                        "}";
+
+                // ---- GUARD 3: jaring pengaman terakhir, body tak boleh punya
+                //      referensi kosong seperti "Practitioner/" / "Patient/" / "Encounter/"
+                if(json.contains("\"Practitioner/\"") || json.contains("\"Patient/\"") || json.contains("\"Encounter/\"")){
+                    System.out.println("Notifikasi Bridging : CarePlan "+noRawat+" dilewati, referensi kosong di body.");
+                    continue;
+                }
+
+                System.out.println("URL : "+link+"/CarePlan");
+                System.out.println("Request JSON : "+json);
+
+                requestEntity = new HttpEntity(json,headers);
+                try{
+                    json = api.getRest().exchange(link+"/CarePlan", HttpMethod.POST, requestEntity, String.class).getBody();
+                    System.out.println("Result JSON : "+json);
+
+                    root = mapper.readTree(json);
+                    response = root.path("id");
+                    if(!response.asText().equals("")){
+                        if(Sequel.menyimpantf2("satu_sehat_careplan","?,?,?,?,?","Rencana Perawatan",5,new String[]{
+                            noRawat,
+                            tglSimpan,
+                            jamSimpan,
+                            statusRawat,
+                            response.asText()
+                        })==true){
+                            tbObat.setValueAt(response.asText(),i,11);
+                            tbObat.setValueAt(false,i,0);
+                        }
+                    }
+                }catch(org.springframework.web.client.HttpStatusCodeException e){
+                    // LOG_VERBOSE=false -> tercetak persis seperti bawaan Khanza.
+                    // LOG_VERBOSE=true  -> ikut menampilkan OperationOutcome dari server.
+                    if(LOG_VERBOSE){
+                        System.out.println("Notifikasi Bridging : "+e.getStatusCode()+" "+e.getResponseBodyAsString());
+                    }else{
+                        System.out.println("Notifikasi Bridging : "+e);
+                    }
+                }catch(Exception e){
+                    System.out.println("Notifikasi Bridging : "+e);
+                }
+            } catch (Exception e) {
+                System.out.println("Notifikasi : "+e);
+            }
+        }
+    }
+}//GEN-LAST:event_BtnKirimActionPerformed
 
     private void ppPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppPilihSemuaActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
@@ -638,80 +755,127 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_ppBersihkanActionPerformed
 
-    private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
-        for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&(!tbObat.getValueAt(i,11).toString().equals(""))){
-                try {
-                    idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
-                    try{
-                        headers = new HttpHeaders();
-                        headers.setContentType(MediaType.APPLICATION_JSON);
-                        headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                        json = "{" +
-                                    "\"resourceType\" : \"CarePlan\"," +
-                                    "\"id\": \""+tbObat.getValueAt(i,11).toString()+"\"," +
-                                    "\"identifier\" : {" +
-                                        "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                        "\"value\" : \""+tbObat.getValueAt(i,2).toString()+"\"" +
-                                    "}," +
-                                    "\"title\" : \"Instruksi Medik dan Keperawatan Pasien\"," +
-                                    "\"status\" : \"active\"," +
-                                    (tbObat.getValueAt(i,12).toString().equals("Ralan")?
-                                        "\"category\" : [" +
+private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
+    for(i=0;i<tbObat.getRowCount();i++){
+        if(tbObat.getValueAt(i,0).toString().equals("true")
+                &&(!tbObat.getValueAt(i,5).toString().equals(""))      // No.KTP Pasien   != kosong
+                &&(!tbObat.getValueAt(i,6).toString().equals(""))      // ID Encounter    != kosong
+                &&(!tbObat.getValueAt(i,9).toString().equals(""))      // No.KTP Praktisi != kosong
+                &&(!tbObat.getValueAt(i,11).toString().equals(""))){   // ID Care Plan    != kosong (sudah pernah terkirim)
+
+            final String noRawat      = tbObat.getValueAt(i,2).toString();
+            final String namaPasien   = tbObat.getValueAt(i,4).toString();
+            final String nikPasien    = tbObat.getValueAt(i,5).toString().trim();
+            final String idEncounter  = tbObat.getValueAt(i,6).toString().trim();
+            final String isiCarePlan  = tbObat.getValueAt(i,7).toString();
+            final String namaPetugas  = tbObat.getValueAt(i,8).toString();
+            final String nikPraktisi  = tbObat.getValueAt(i,9).toString().trim();
+            final String tglCarePlan  = tbObat.getValueAt(i,10).toString();
+            final String idCarePlan   = tbObat.getValueAt(i,11).toString().trim();
+            final Object oStatus      = tbObat.getValueAt(i,12);
+            final String statusRawat  = (oStatus==null?"":oStatus.toString());
+
+            try {
+                final String idPraktisi = cekViaSatuSehat.tampilIDParktisi(nikPraktisi);
+                final String idPasien   = cekViaSatuSehat.tampilIDPasien(nikPasien);
+
+                // GUARD (tanpa output ke terminal - format log tetap bawaan Khanza).
+
+                if(idPraktisi==null || idPraktisi.trim().isEmpty()){
+                    continue;
+                }
+                if(idPasien==null || idPasien.trim().isEmpty()){
+                    continue;
+                }
+                if(idEncounter.isEmpty() || idCarePlan.isEmpty()){
+                    continue;
+                }
+
+                headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
+
+                json = "{" +
+                            "\"resourceType\" : \"CarePlan\"," +
+                            "\"id\": \""+idCarePlan+"\"," +
+                            "\"identifier\" : [" +                       // <-- FIX: WAJIB array (dulu object)
+                                "{" +
+                                    "\"system\" : \"http://sys-ids.kemkes.go.id/careplan/"+koneksiDB.IDSATUSEHAT()+"\"," +
+                                    "\"use\" : \"official\"," +
+                                    "\"value\" : \""+noRawat+"\"" +
+                                "}" +
+                            "]," +
+                            "\"title\" : \"Instruksi Medik dan Keperawatan Pasien\"," +
+                            "\"status\" : \"active\"," +
+                            (statusRawat.equals("Ralan")?
+                                "\"category\" : [" +
+                                    "{" +
+                                        "\"coding\" : [" +
                                             "{" +
-                                                "\"coding\" : [" +
-                                                    "{" +
-                                                        "\"system\" : \"http://snomed.info/sct\"," +
-                                                        "\"code\" : \"736271009\"," +
-                                                        "\"display\" : \"Outpatient care plan\"" +
-                                                    "}" +
-                                                "]" +
+                                                "\"system\" : \"http://snomed.info/sct\"," +
+                                                "\"code\" : \"736271009\"," +
+                                                "\"display\" : \"Outpatient care plan\"" +
                                             "}" +
-                                        "],":
-                                        "\"category\" : [" +
-                                            "{" +
-                                                "\"coding\" : [" +
-                                                    "{" +
-                                                        "\"system\" : \"http://snomed.info/sct\"," +
-                                                        "\"code\" : \"736353004\"," +
-                                                        "\"display\" : \"Inpatient care plan\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}" +
-                                        "],"
-                                    )+
-                                    "\"intent\" : \"plan\"," +
-                                    "\"description\" : \""+tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","<br>").replaceAll("\t", " ")+"\"," +
-                                    "\"subject\" : {" +
-                                        "\"reference\" : \"Patient/"+idpasien+"\"," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,4).toString()+"\"" +
-                                    "}," +
-                                    "\"encounter\" : {" +
-                                        "\"reference\" : \"Encounter/"+tbObat.getValueAt(i,6).toString()+"\","+
-                                        "\"display\" : \"Kunjungan "+tbObat.getValueAt(i,4).toString()+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+tbObat.getValueAt(i,2).toString()+"\""+
-                                    "}," +
-                                    "\"created\" : \""+tbObat.getValueAt(i,10).toString().replaceAll(" ","T")+"+07:00\"," +
-                                    "\"author\" : {" +
-                                        "\"reference\" : \"Practitioner/"+idpraktisi+"\"," +
-                                        "\"display\" : \""+tbObat.getValueAt(i,8).toString()+"\"" +
+                                        "]" +
                                     "}" +
-                                "}";
-                        System.out.println("URL : "+link+"/CarePlan/"+tbObat.getValueAt(i,11).toString());
-                        System.out.println("Request JSON : "+json);
-                        requestEntity = new HttpEntity(json,headers);
-                        json=api.getRest().exchange(link+"/CarePlan/"+tbObat.getValueAt(i,11).toString(), HttpMethod.PUT, requestEntity, String.class).getBody();
-                        System.out.println("Result JSON : "+json);
-                        tbObat.setValueAt(false,i,0);
-                    }catch(Exception e){
+                                "],":
+                                "\"category\" : [" +
+                                    "{" +
+                                        "\"coding\" : [" +
+                                            "{" +
+                                                "\"system\" : \"http://snomed.info/sct\"," +
+                                                "\"code\" : \"736353004\"," +
+                                                "\"display\" : \"Inpatient care plan\"" +
+                                            "}" +
+                                        "]" +
+                                    "}" +
+                                "],"
+                            )+
+                            "\"intent\" : \"plan\"," +
+                            "\"description\" : \""+jsonEsc(isiCarePlan)+"\"," +   // <-- FIX: newline mentah = JSON tidak valid
+                            "\"subject\" : {" +
+                                "\"reference\" : \"Patient/"+idPasien+"\"," +
+                                "\"display\" : \""+jsonEsc(namaPasien)+"\"" +
+                            "}," +
+                            "\"encounter\" : {" +
+                                "\"reference\" : \"Encounter/"+idEncounter+"\"," +
+                                "\"display\" : \""+jsonEsc("Kunjungan "+namaPasien+" pada tanggal "+tbObat.getValueAt(i,1).toString()+" dengan nomor kunjungan "+noRawat)+"\"" +
+                            "}," +
+                            "\"created\" : \""+tglCarePlan.replaceAll(" ","T")+"+07:00\"," +
+                            "\"author\" : {" +
+                                "\"reference\" : \"Practitioner/"+idPraktisi+"\"," +
+                                "\"display\" : \""+jsonEsc(namaPetugas)+"\"" +
+                            "}" +
+                        "}";
+
+                if(json.contains("\"Practitioner/\"") || json.contains("\"Patient/\"") || json.contains("\"Encounter/\"")){
+                    System.out.println("Notifikasi Bridging : CarePlan "+noRawat+" dilewati, referensi kosong di body.");
+                    continue;
+                }
+
+                System.out.println("URL : "+link+"/CarePlan/"+idCarePlan);
+                System.out.println("Request JSON : "+json);
+
+                requestEntity = new HttpEntity(json,headers);
+                try{
+                    json=api.getRest().exchange(link+"/CarePlan/"+idCarePlan, HttpMethod.PUT, requestEntity, String.class).getBody();
+                    System.out.println("Result JSON : "+json);
+                    tbObat.setValueAt(false,i,0);
+                }catch(org.springframework.web.client.HttpStatusCodeException e){
+                    if(LOG_VERBOSE){
+                        System.out.println("Notifikasi Bridging : "+e.getStatusCode()+" "+e.getResponseBodyAsString());
+                    }else{
                         System.out.println("Notifikasi Bridging : "+e);
                     }
-                } catch (Exception e) {
-                    System.out.println("Notifikasi : "+e);
+                }catch(Exception e){
+                    System.out.println("Notifikasi Bridging : "+e);
                 }
+            } catch (Exception e) {
+                System.out.println("Notifikasi : "+e);
             }
         }
-    }//GEN-LAST:event_BtnUpdateActionPerformed
+    }
+}//GEN-LAST:event_BtnUpdateActionPerformed
 
     private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAllActionPerformed
         TCari.setText("");
@@ -752,6 +916,10 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
         } 
     }//GEN-LAST:event_formWindowOpened
 
+    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbStatusActionPerformed
+
     /**
     * @param args the command line arguments
     */
@@ -781,25 +949,26 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
     private widget.editorpane LoadHTML;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
+    private widget.ComboBox cmbStatus;
     private widget.InternalFrame internalFrame1;
+    private widget.Label jLabel12;
     private widget.Label jLabel15;
     private widget.Label jLabel16;
     private widget.Label jLabel17;
     private widget.Label jLabel7;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPopupMenu jPopupMenu1;
+    private widget.PopupMenu jPopupMenu1;
     private widget.panelisi panelGlass8;
     private widget.panelisi panelGlass9;
-    private javax.swing.JMenuItem ppBersihkan;
-    private javax.swing.JMenuItem ppPilihSemua;
+    private widget.MenuItem ppBersihkan;
+    private widget.MenuItem ppPilihSemua;
     private widget.Table tbObat;
     // End of variables declaration//GEN-END:variables
     
     private void tampil() {
         Valid.tabelKosong(tabMode);
         try{
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
+            String queryRalan = "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
                    "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ralan.rtl,"+
                    "pegawai.nama,pegawai.no_ktp as ktppraktisi,pemeriksaan_ralan.tgl_perawatan,pemeriksaan_ralan.jam_rawat,"+
                    "ifnull(satu_sehat_careplan.id_careplan,'') as satu_sehat_careplan "+
@@ -811,7 +980,36 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
                    "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ralan.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ralan.jam_rawat "+
                    "where pemeriksaan_ralan.rtl<>'' and reg_periksa.tgl_registrasi between ? and ? "+
                    (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) "));
+                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) ");
+            
+            
+            String queryRanap = "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
+                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ranap.rtl,"+
+                   "pegawai.nama,pegawai.no_ktp as ktppraktisi,pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat,"+
+                   "ifnull(satu_sehat_careplan.id_careplan,'') as satu_sehat_careplan "+
+                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
+                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
+                   "inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
+                   "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik "+
+                   "left join satu_sehat_careplan on satu_sehat_careplan.no_rawat=pemeriksaan_ranap.no_rawat "+
+                   "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ranap.jam_rawat "+
+                   "where pemeriksaan_ranap.rtl<>'' and reg_periksa.tgl_registrasi between ? and ? "+
+                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
+                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) ");
+            
+            // Add conditions based on cmbStatus selection
+            if (cmbStatus.getSelectedItem().toString().equals("Terkirim")) {
+                queryRalan += " and satu_sehat_careplan.id_careplan IS NOT NULL";
+                queryRanap += " and satu_sehat_careplan.id_careplan IS NOT NULL";
+            }
+
+            if (cmbStatus.getSelectedItem().toString().equals("Belum Terkirim")) {
+                queryRalan += " and satu_sehat_careplan.id_careplan IS NULL";
+                queryRanap += " and satu_sehat_careplan.id_careplan IS NULL";
+            }
+
+            // Prepare and execute the query for Ralan
+            ps = koneksi.prepareStatement(queryRalan); 
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                 ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
@@ -842,20 +1040,7 @@ public final class SatuSehatKirimCarePlan extends javax.swing.JDialog {
                 }
             }
             
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
-                   "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ranap.rtl,"+
-                   "pegawai.nama,pegawai.no_ktp as ktppraktisi,pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat,"+
-                   "ifnull(satu_sehat_careplan.id_careplan,'') as satu_sehat_careplan "+
-                   "from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join pemeriksaan_ranap on pemeriksaan_ranap.no_rawat=reg_periksa.no_rawat "+
-                   "inner join pegawai on pemeriksaan_ranap.nip=pegawai.nik "+
-                   "left join satu_sehat_careplan on satu_sehat_careplan.no_rawat=pemeriksaan_ranap.no_rawat "+
-                   "and satu_sehat_careplan.tgl_perawatan=pemeriksaan_ranap.tgl_perawatan and satu_sehat_careplan.jam_rawat=pemeriksaan_ranap.jam_rawat "+
-                   "where pemeriksaan_ranap.rtl<>'' and reg_periksa.tgl_registrasi between ? and ? "+
-                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) "));
+            ps = koneksi.prepareStatement(queryRanap);
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                 ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));

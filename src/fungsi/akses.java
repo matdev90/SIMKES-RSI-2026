@@ -18,7 +18,7 @@ public final class akses {
     private static final Connection koneksi=koneksiDB.condb();
     private static PreparedStatement ps,ps2;
     private static ResultSet rs,rs2;
-    private static String kode="",kdbangsal="",alamatip="",namars="",alamatrs="",kabupatenrs="",propinsirs="",kontakrs="",emailrs="",form="",namauser="",kode_ppk=""; 
+    private static String kode="",kdbangsal="",alamatip="",namars="",alamatrs="",kabupatenrs="",propinsirs="",kontakrs="",emailrs="",form="",namauser="",kode_ppk="",kode_ppk_kemenkes=""; 
     private static int jml1=0,jml2=0,lebar=0,tinggi=0;
     private static boolean aktif=false,admin=false,user=false,vakum=false,aplikasi=false,penyakit=false,obat_penyakit=false,dokter=false,jadwal_praktek=false,petugas=false,pasien=false,registrasi=false,
             tindakan_ralan=false,kamar_inap=false,tindakan_ranap=false,operasi=false,rujukan_keluar=false,rujukan_masuk=false,beri_obat=false,
@@ -259,7 +259,10 @@ public final class akses {
             pcra_icra_lokasi_kelompok_risiko_area=false,pcra_icra_kelas_risiko_pencegahan=false,pcra_icra_tindakan_pengendalian=false,pcra_icra_identifkasi_risiko_infeksi=false,
             pcra_icra_identifkasi_risiko_keselamatan=false,pcra_icra_identifkasi_risiko_kebakaran=false,pcra_icra_identifkasi_risiko_utilitas=false,bpjs_daftar_resep_apotek=false,
             daftar_permintaan_resep_iterasi_bpjs=false,pcra_icra_pengkajian_risiko_prakonstruksi=false,pcra_icra_persyaratan_harus_dipenuhi=false,satu_sehat_kirim_questionresponse_telaah_farmasi=false,
-            satu_sehat_kirim_allergy_intolerance=false,satu_sehat_kirim_episode_of_care=false,satu_sehat_kirim_image_study=false,berkas_klaim_ralan=false,berkas_klaim_ranap=false;
+            satu_sehat_kirim_allergy_intolerance=false,satu_sehat_kirim_episode_of_care=false,satu_sehat_kirim_image_study=false,berkas_klaim_ralan=false,berkas_klaim_ranap=false,
+            satu_sehat_tanda_tangan_elektronik=false,satu_sehat_mapping_kptl_tarif_kamar=false,satu_sehat_kirim_composition=false,satu_sehat_mapping_kptl_tindakan_laborat=false,
+            satu_sehat_mapping_kptl_tindakan_operasi=false,satu_sehat_mapping_kptl_tindakan_radiologi=false,satu_sehat_mapping_kptl_tindakan_ralan=false,
+            satu_sehat_mapping_kptl_tindakan_ranap=false,bridging_smart_klaim_bpjs=false,mapping_prosedur_smart_klaim_bpjs=false,mapping_penyakit_smart_klaim_bpjs=false;
     
     public static void setData(String user, String pass) {
         try {        
@@ -1475,6 +1478,17 @@ public final class akses {
                         akses.satu_sehat_kirim_allergy_intolerance=true;
                         akses.satu_sehat_kirim_episode_of_care=true;
                         akses.satu_sehat_kirim_image_study=true;
+                        akses.satu_sehat_tanda_tangan_elektronik=true;
+                        akses.satu_sehat_mapping_kptl_tarif_kamar=true;
+                        akses.satu_sehat_kirim_composition=true;
+                        akses.satu_sehat_mapping_kptl_tindakan_laborat=true;
+                        akses.satu_sehat_mapping_kptl_tindakan_operasi=true;
+                        akses.satu_sehat_mapping_kptl_tindakan_radiologi=true;
+                        akses.satu_sehat_mapping_kptl_tindakan_ralan=true;
+                        akses.satu_sehat_mapping_kptl_tindakan_ranap=true;
+                        akses.bridging_smart_klaim_bpjs=true;
+                        akses.mapping_prosedur_smart_klaim_bpjs=true;
+                        akses.mapping_penyakit_smart_klaim_bpjs=true;
                     }else if(rs2.getRow()>=1){   
                         rs2.beforeFirst();
                         rs2.next();
@@ -2674,6 +2688,17 @@ public final class akses {
                         akses.satu_sehat_kirim_allergy_intolerance=rs2.getBoolean("satu_sehat_kirim_allergy_intolerance");
                         akses.satu_sehat_kirim_episode_of_care=rs2.getBoolean("satu_sehat_kirim_episode_of_care");
                         akses.satu_sehat_kirim_image_study=rs2.getBoolean("satu_sehat_kirim_image_study");
+                        akses.satu_sehat_tanda_tangan_elektronik=rs2.getBoolean("satu_sehat_tanda_tangan_elektronik");
+                        akses.satu_sehat_mapping_kptl_tarif_kamar=rs2.getBoolean("satu_sehat_mapping_kptl_tarif_kamar");
+                        akses.satu_sehat_kirim_composition=rs2.getBoolean("satu_sehat_kirim_composition");
+                        akses.satu_sehat_mapping_kptl_tindakan_laborat=rs2.getBoolean("satu_sehat_mapping_kptl_tindakan_laborat");
+                        akses.satu_sehat_mapping_kptl_tindakan_operasi=rs2.getBoolean("satu_sehat_mapping_kptl_tindakan_operasi");
+                        akses.satu_sehat_mapping_kptl_tindakan_radiologi=rs2.getBoolean("satu_sehat_mapping_kptl_tindakan_radiologi");
+                        akses.satu_sehat_mapping_kptl_tindakan_ralan=rs2.getBoolean("satu_sehat_mapping_kptl_tindakan_ralan");
+                        akses.satu_sehat_mapping_kptl_tindakan_ranap=rs2.getBoolean("satu_sehat_mapping_kptl_tindakan_ranap");
+                        akses.bridging_smart_klaim_bpjs=rs2.getBoolean("bridging_smart_klaim_bpjs");
+                        akses.mapping_prosedur_smart_klaim_bpjs=rs2.getBoolean("mapping_prosedur_smart_klaim_bpjs");
+                        akses.mapping_penyakit_smart_klaim_bpjs=rs2.getBoolean("mapping_penyakit_smart_klaim_bpjs");
                     }else if((rs.getRow()==0)&&(rs2.getRow()==0)){
                         setLogOut();
                     }
@@ -3896,6 +3921,17 @@ public final class akses {
         akses.satu_sehat_kirim_allergy_intolerance=false;
         akses.satu_sehat_kirim_episode_of_care=false;
         akses.satu_sehat_kirim_image_study=false;
+        akses.satu_sehat_tanda_tangan_elektronik=false;
+        akses.satu_sehat_mapping_kptl_tarif_kamar=false;
+        akses.satu_sehat_kirim_composition=false;
+        akses.satu_sehat_mapping_kptl_tindakan_laborat=false;
+        akses.satu_sehat_mapping_kptl_tindakan_operasi=false;
+        akses.satu_sehat_mapping_kptl_tindakan_radiologi=false;
+        akses.satu_sehat_mapping_kptl_tindakan_ralan=false;
+        akses.satu_sehat_mapping_kptl_tindakan_ranap=false;
+        akses.bridging_smart_klaim_bpjs=false;
+        akses.mapping_prosedur_smart_klaim_bpjs=false;
+        akses.mapping_penyakit_smart_klaim_bpjs=false;        
     }
     
     public static int getjml1() {return akses.jml1;}    
@@ -4052,6 +4088,7 @@ public final class akses {
     public static void setkontakrs(String kontakrs){akses.kontakrs=kontakrs;}
     public static void setemailrs(String emailrs){akses.emailrs=emailrs;}
     public static void setkodeppkbpjs(String kode_ppk){akses.kode_ppk=kode_ppk;}
+    public static void setkodeppkkemenkes(String kode_ppk){akses.kode_ppk_kemenkes=kode_ppk;}
     public static String getnamars(){return akses.namars;}
     public static String getalamatrs(){return akses.alamatrs;}
     public static String getkabupatenrs(){return akses.kabupatenrs;}
@@ -4059,6 +4096,7 @@ public final class akses {
     public static String getkontakrs(){return akses.kontakrs;}
     public static String getemailrs(){return akses.emailrs;}
     public static String getkodeppkbpjs(){return akses.kode_ppk;}
+    public static String getkodeppkkemenkes(){return akses.kode_ppk_kemenkes;}
     public static boolean getkunjungan_ralan(){return akses.kunjungan_ralan;}
     public static boolean getrl32(){return akses.rl32;}
     public static boolean getrl33(){return akses.rl33;}
@@ -5132,4 +5170,15 @@ public final class akses {
     public static boolean getsatu_sehat_kirim_allergy_intolerance(){return akses.satu_sehat_kirim_allergy_intolerance;}
     public static boolean getsatu_sehat_kirim_episode_of_care(){return akses.satu_sehat_kirim_episode_of_care;}
     public static boolean getsatu_sehat_kirim_image_study(){return akses.satu_sehat_kirim_image_study;}
+    public static boolean getsatu_sehat_tanda_tangan_elektronik(){return akses.satu_sehat_tanda_tangan_elektronik;}
+    public static boolean getsatu_sehat_mapping_kptl_tarif_kamar(){return akses.satu_sehat_mapping_kptl_tarif_kamar;}
+    public static boolean getsatu_sehat_kirim_composition(){return akses.satu_sehat_kirim_composition;}
+    public static boolean getsatu_sehat_mapping_kptl_tindakan_laborat(){return akses.satu_sehat_mapping_kptl_tindakan_laborat;}
+    public static boolean getsatu_sehat_mapping_kptl_tindakan_operasi(){return akses.satu_sehat_mapping_kptl_tindakan_operasi;}
+    public static boolean getsatu_sehat_mapping_kptl_tindakan_radiologi(){return akses.satu_sehat_mapping_kptl_tindakan_radiologi;}    
+    public static boolean getsatu_sehat_mapping_kptl_tindakan_ralan(){return akses.satu_sehat_mapping_kptl_tindakan_ralan;}   
+    public static boolean getsatu_sehat_mapping_kptl_tindakan_ranap(){return akses.satu_sehat_mapping_kptl_tindakan_ranap;}    
+    public static boolean getbridging_smart_klaim_bpjs(){return akses.bridging_smart_klaim_bpjs;}
+    public static boolean getmapping_prosedur_smart_klaim_bpjs(){return akses.mapping_prosedur_smart_klaim_bpjs;}
+    public static boolean getmapping_penyakit_smart_klaim_bpjs(){return akses.mapping_penyakit_smart_klaim_bpjs;}
 }   

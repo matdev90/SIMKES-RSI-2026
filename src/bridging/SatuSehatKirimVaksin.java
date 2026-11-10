@@ -16,6 +16,8 @@ import javax.swing.table.TableColumn;
 import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
+import java.util.ArrayList;
+import java.util.List;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.event.KeyEvent;
@@ -25,7 +27,11 @@ import java.io.FileWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.text.Document;
 import javax.swing.text.html.HTMLEditorKit;
@@ -55,7 +61,9 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
     private JsonNode root;
     private JsonNode response;
     private SatuSehatCekNIK cekViaSatuSehat=new SatuSehatCekNIK();   
-    private StringBuilder htmlContent;   
+    private StringBuilder htmlContent; 
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private volatile boolean ceksukses = false;  
     
     /** Creates new form DlgKamar
      * @param parent
@@ -72,7 +80,7 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
                 "ID Encounter","Vaksin Code","Vaksin System","Kode Vaksin","Vaksin Display","Route Code","Route System",
                 "Route Display","Dose Code","Dose System","Dose Unit","No.Batch","Tanggal & Jam Beri","Jml/Kps","Dosis/No",
                 "ID Lokasi Satu Sehat","Nama Unit/Poli","Dokter Penanggung Jawab","No.KTP Praktisi","ID Imunisasi Satu Sehat",
-                "No.Faktur","Tgl.Kadaluarsa"
+                "No.Faktur"
             }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){
                 boolean a = false;
@@ -87,7 +95,7 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
                  java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,
                  java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,
                  java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,
-                 java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class
+                 java.lang.String.class,java.lang.String.class,java.lang.String.class,java.lang.String.class
              };
              @Override
              public Class getColumnClass(int columnIndex) {
@@ -167,29 +175,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));
         
-        if(koneksiDB.CARICEPAT().equals("aktif")){
-            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
-                @Override
-                public void insertUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void removeUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-                @Override
-                public void changedUpdate(DocumentEvent e) {
-                    if(TCari.getText().length()>2){
-                        tampil();
-                    }
-                }
-            });
-        } 
-        
         try {
             link=koneksiDB.URLFHIRSATUSEHAT();
         } catch (Exception e) {
@@ -226,9 +211,9 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPopupMenu1 = new javax.swing.JPopupMenu();
-        ppPilihSemua = new javax.swing.JMenuItem();
-        ppBersihkan = new javax.swing.JMenuItem();
+        jPopupMenu1 = new widget.PopupMenu();
+        ppPilihSemua = new widget.MenuItem();
+        ppBersihkan = new widget.MenuItem();
         LoadHTML = new widget.editorpane();
         internalFrame1 = new widget.InternalFrame();
         Scroll = new widget.ScrollPane();
@@ -247,10 +232,11 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         DTPCari1 = new widget.Tanggal();
         jLabel17 = new widget.Label();
         DTPCari2 = new widget.Tanggal();
+        jLabel12 = new widget.Label();
+        cmbStatus = new widget.ComboBox();
         jLabel16 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
-        CmbStatus = new widget.ComboBox();
 
         jPopupMenu1.setName("jPopupMenu1"); // NOI18N
 
@@ -294,6 +280,11 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         setIconImages(null);
         setUndecorated(true);
         setResizable(false);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         internalFrame1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(240, 245, 235)), "::[ Pengiriman Data Imunisasi Satu Sehat ]::", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Tahoma", 0, 11), new java.awt.Color(50, 50, 50))); // NOI18N
         internalFrame1.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
@@ -331,7 +322,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         panelGlass8.add(LCount);
 
         BtnAll.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Search-16x16.png"))); // NOI18N
-        BtnAll.setMnemonic('M');
         BtnAll.setText("Semua");
         BtnAll.setToolTipText("Alt+M");
         BtnAll.setName("BtnAll"); // NOI18N
@@ -349,7 +339,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         panelGlass8.add(BtnAll);
 
         BtnKirim.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/34.png"))); // NOI18N
-        BtnKirim.setMnemonic('K');
         BtnKirim.setText("Kirim");
         BtnKirim.setToolTipText("Alt+K");
         BtnKirim.setName("BtnKirim"); // NOI18N
@@ -362,7 +351,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         panelGlass8.add(BtnKirim);
 
         BtnUpdate.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/edit_f2.png"))); // NOI18N
-        BtnUpdate.setMnemonic('U');
         BtnUpdate.setText("Update");
         BtnUpdate.setToolTipText("Alt+U");
         BtnUpdate.setName("BtnUpdate"); // NOI18N
@@ -375,7 +363,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         panelGlass8.add(BtnUpdate);
 
         BtnPrint.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/b_print.png"))); // NOI18N
-        BtnPrint.setMnemonic('T');
         BtnPrint.setText("Cetak");
         BtnPrint.setToolTipText("Alt+T");
         BtnPrint.setName("BtnPrint"); // NOI18N
@@ -388,7 +375,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         panelGlass8.add(BtnPrint);
 
         BtnKeluar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
-        BtnKeluar.setMnemonic('K');
         BtnKeluar.setText("Keluar");
         BtnKeluar.setToolTipText("Alt+K");
         BtnKeluar.setName("BtnKeluar"); // NOI18N
@@ -416,10 +402,9 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         jLabel15.setPreferredSize(new java.awt.Dimension(85, 23));
         panelGlass9.add(jLabel15);
 
-        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "14-06-2023" }));
+        DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-02-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
-        DTPCari1.setOpaque(false);
         DTPCari1.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari1);
 
@@ -429,12 +414,26 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         jLabel17.setPreferredSize(new java.awt.Dimension(24, 23));
         panelGlass9.add(jLabel17);
 
-        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "14-06-2023" }));
+        DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "09-02-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
-        DTPCari2.setOpaque(false);
         DTPCari2.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari2);
+
+        jLabel12.setText("Status Kirim :");
+        jLabel12.setName("jLabel12"); // NOI18N
+        jLabel12.setPreferredSize(new java.awt.Dimension(70, 23));
+        panelGlass9.add(jLabel12);
+
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Terkirim", "Belum Terkirim", "Belum Lengkap" }));
+        cmbStatus.setName("cmbStatus"); // NOI18N
+        cmbStatus.setPreferredSize(new java.awt.Dimension(150, 23));
+        cmbStatus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbStatusActionPerformed(evt);
+            }
+        });
+        panelGlass9.add(cmbStatus);
 
         jLabel16.setText("Key Word :");
         jLabel16.setName("jLabel16"); // NOI18N
@@ -451,7 +450,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         panelGlass9.add(TCari);
 
         BtnCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/accept.png"))); // NOI18N
-        BtnCari.setMnemonic('6');
         BtnCari.setToolTipText("Alt+6");
         BtnCari.setName("BtnCari"); // NOI18N
         BtnCari.setPreferredSize(new java.awt.Dimension(28, 23));
@@ -466,22 +464,6 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
             }
         });
         panelGlass9.add(BtnCari);
-
-        jLabel18 = new widget.Label();
-        jLabel18.setText("Status :");
-        jLabel18.setName("jLabel18");
-        jLabel18.setPreferredSize(new java.awt.Dimension(50, 23));
-        panelGlass9.add(jLabel18);
-
-        CmbStatus.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Belum Terkirim", "Sudah Terkirim" }));
-        CmbStatus.setName("CmbStatus");
-        CmbStatus.setPreferredSize(new java.awt.Dimension(110, 23));
-        CmbStatus.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                CmbStatusActionPerformed(evt);
-            }
-        });
-        panelGlass9.add(CmbStatus);
 
         jPanel3.add(panelGlass9, java.awt.BorderLayout.PAGE_START);
 
@@ -581,6 +563,7 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
                       "</table>"+
                     "</html>"
                 );
+                htmlContent=null;
 
                 File g = new File("file2.css");            
                 BufferedWriter bg = new BufferedWriter(new FileWriter(g));
@@ -635,7 +618,7 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
 
     private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnCariActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        tampil();
+        runBackground(() ->tampil());
         this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_BtnCariActionPerformed
 
@@ -648,140 +631,174 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
-       for(i=0;i<tbObat.getRowCount();i++){
-        if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,8).toString().equals(""))&&tbObat.getValueAt(i,27).toString().equals("")){
-            try {
-                // PERBAIKAN 1: Tambahkan retry untuk handle HTTP 429
-                idpasien = "";
-                int maxRetry = 3;
-                int retryCount = 0;
-                while(idpasien.equals("") && retryCount < maxRetry) {
-                    try {
-                        idpasien = cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
-                    } catch(Exception e) {
-                        retryCount++;
-                        System.out.println("Retry ke-"+retryCount+" untuk Patient (kemungkinan rate limit 429)");
-                        Thread.sleep(2000); // Delay 2 detik sebelum retry
-                    }
-                }
-                
-                // PERBAIKAN 2: Validasi idpasien sebelum lanjut
-                if(idpasien.equals("") || idpasien.equals("null")) {
-                    System.out.println("Gagal mendapatkan ID Patient untuk NIK: "+tbObat.getValueAt(i,5).toString());
-                    continue; // Skip ke data berikutnya
-                }
-                
-                iddokter = cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,26).toString());
-                if(iddokter.equals("") || iddokter.equals("null")) {
-                    System.out.println("Gagal mendapatkan ID Practitioner untuk NIK: "+tbObat.getValueAt(i,26).toString());
-                    continue;
-                }
-                
-                try{
-                    headers = new HttpHeaders();
-                    headers.setContentType(MediaType.APPLICATION_JSON);
-                    headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                    String vaccineSystem = tbObat.getValueAt(i,10).toString();
-                    String doseStr = tbObat.getValueAt(i,22).toString().toLowerCase().replaceAll("dosis","").replaceAll(" ","");
-                    boolean validDose = false;
-                    try { int d = Integer.parseInt(doseStr); validDose = d > 0; } catch(Exception ex){}
-                    if(!validDose){ doseStr="1"; validDose=true; }
-                    
-                    // PERBAIKAN 3: expirationDate WAJIB - jika kosong, gunakan default
-                    String expDate = tbObat.getValueAt(i,29).toString().trim();
-                    if(expDate.equals("") || expDate.equals("null")) {
-                        // Default: occurrenceDate + 2 tahun (format YYYY-MM-DD)
-                        String occDate = tbObat.getValueAt(i,20).toString().substring(0,10);
-                        java.time.LocalDate date = java.time.LocalDate.parse(occDate);
-                        expDate = date.plusYears(2).toString();
-                        System.out.println("expirationDate kosong, menggunakan default: "+expDate);
-                    } else {
-                        // Pastikan format YYYY-MM-DD (ambil 10 karakter pertama)
-                        if(expDate.length() >= 10) {
-                            expDate = expDate.substring(0,10);
-                        }
-                    }
-                    
-                    json = "{" +
-                                "\"resourceType\": \"Immunization\"," +
-                                "\"status\": \"completed\"," +
-                                "\"vaccineCode\": {" +
-                                    "\"coding\": [" +
-                                        "{" +
-                                            "\"system\": \""+vaccineSystem+"\"," +
-                                            "\"code\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
-                                        "}" +
-                                    "]" +
-                                "}," +
-                                "\"patient\": {" +
-                                    "\"reference\": \"Patient/"+idpasien+"\"" +
-                                "}," +
-                                "\"encounter\": {" +
-                                    "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"" +
-                                "}," +
-                                "\"occurrenceDateTime\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
-                                "\"recorded\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
-                                "\"primarySource\": true," +
-                                "\"reasonCode\": [{\"coding\": [{\"system\": \"http://snomed.info/sct\",\"code\": \"281657000\",\"display\": \"Vaccination needed\"}]}]," +
-                                "\"location\": {" +
-                                    "\"reference\": \"Location/"+tbObat.getValueAt(i,23).toString()+"\"" +
-                                "}," +
-                                "\"lotNumber\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
-                                "\"expirationDate\": \""+expDate+"\"," +  // PERBAIKAN: Selalu ada nilai
-                                "\"route\": {" +
-                                    "\"coding\": [" +
-                                        "{" +
-                                            "\"system\": \""+tbObat.getValueAt(i,14).toString()+"\"," +
-                                            "\"code\": \""+tbObat.getValueAt(i,13).toString()+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,15).toString()+"\"" +
-                                        "}" +
-                                    "]" +
-                                "}," +
-                                "\"doseQuantity\": {" +
-                                    "\"value\": "+tbObat.getValueAt(i,21).toString()+"," +
-                                    "\"unit\": \""+tbObat.getValueAt(i,18).toString()+"\"," +
-                                    "\"system\": \""+tbObat.getValueAt(i,17).toString()+"\"," +
-                                    "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\"" +
-                                "}," +
-                                "\"performer\": [" +
-                                    "{" +
-                                        "\"function\": {\"coding\": [{\"system\": \"http://terminology.hl7.org/CodeSystem/v2-0443\",\"code\": \"AP\",\"display\": \"Administering Provider\"}]}," +
-                                        "\"actor\": {" +
-                                            "\"reference\": \"Practitioner/"+iddokter+"\"" +
-                                        "}" +
-                                    "}" +
-                                "]" +
-                                (validDose?",\"protocolApplied\" : [{\"doseNumberPositiveInt\" : "+doseStr+"}]":"")+
-                            "}";
-                    System.out.println("URL : "+link+"/Immunization");
-                    System.out.println("Request JSON : "+json);
-                    requestEntity = new HttpEntity(json,headers);
-                    json=api.getRest().exchange(link+"/Immunization", HttpMethod.POST, requestEntity, String.class).getBody();
-                    System.out.println("Result JSON : "+json);
-                    root = mapper.readTree(json);
-                    response = root.path("id");
-                    if(!response.asText().equals("")){
-                        if(Sequel.menyimpantf2("satu_sehat_immunization","?,?,?,?,?,?,?","Imunisasi/Vaksin",7,new String[]{
-                            tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,20).toString().substring(0,10),tbObat.getValueAt(i,20).toString().substring(11,19), 
-                            tbObat.getValueAt(i,11).toString(),tbObat.getValueAt(i,19).toString(),tbObat.getValueAt(i,28).toString(),response.asText()
-                        })==true){
-                            tbObat.setValueAt(response.asText(),i,27);
-                            tbObat.setValueAt(false,i,0);
-                        }
-                    }
-                }catch(org.springframework.web.client.HttpClientErrorException e){
-                    System.out.println("Notifikasi Bridging : "+e);
-                    System.out.println("Response Body : "+e.getResponseBodyAsString());
-                }catch(Exception e){
-                    System.out.println("Notifikasi Bridging : "+e);
-                }
-            } catch (Exception e) {
-                System.out.println("Notifikasi : "+e);
+        /* ---------------------------------------------------------------
+         *  Tahap 1 (di thread tampilan): kumpulkan nomor baris yang dicentang.
+         *  Tahap 2 (di latar belakang): kirim satu per satu.
+         *
+         *  Sebelumnya seluruh pengiriman berjalan di thread tampilan, jadi
+         *  jendela membeku selama proses. Untuk puluhan baris - masing-masing
+         *  2 kali pencarian IHS ditambah 1 kali POST - itu bisa berjalan
+         *  beberapa menit dan terlihat seperti macet.
+         * --------------------------------------------------------------- */
+        final List<Integer> dipilih = new ArrayList<Integer>();
+        for (i = 0; i < tbObat.getRowCount(); i++) {
+            if (nz(tbObat.getValueAt(i, 0)).equals("true")
+                    && nz(tbObat.getValueAt(i, 27)).equals("")) {
+                dipilih.add(Integer.valueOf(i));
             }
         }
-    }
+
+        if (dipilih.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Tidak ada baris yang dicentang.\n\n"
+                    + "Baris yang sudah terkirim tidak perlu dicentang lagi. "
+                    + "Untuk melihat baris yang datanya belum lengkap, pakai filter "
+                    + "Status Kirim -> \"Belum Lengkap\".");
+            return;
+        }
+
+        /* Tanpa dialog konfirmasi, sama seperti form kirim SATUSEHAT lain di
+         * Khanza. Jumlah baris yang diproses tetap terlihat di console. */
+        System.out.println("=== KIRIM Imunisasi | " + dipilih.size()
+                + " baris dipilih | mulai " + new java.util.Date() + " ===");
+
+        runBackground(() -> kirimTerpilih(dipilih));
     }//GEN-LAST:event_BtnKirimActionPerformed
+
+    /**
+     * Mengirim baris-baris terpilih. Dijalankan di latar belakang supaya
+     * jendela tetap bisa digeser dan tidak terlihat macet.
+     */
+    private void kirimTerpilih(List<Integer> dipilih) {
+        int sukses = 0, gagal = 0, dilewati = 0;
+        StringBuilder alasanLewat = new StringBuilder();
+        StringBuilder alasanGagal = new StringBuilder();
+
+        for (int urut = 0; urut < dipilih.size(); urut++) {
+            int r = dipilih.get(urut).intValue();
+            String noRawat = nz(tbObat.getValueAt(r, 2));
+            String nikPasien = nz(tbObat.getValueAt(r, 5));
+            String idEncounter = nz(tbObat.getValueAt(r, 8));
+            String kodeVaksin = nz(tbObat.getValueAt(r, 9));
+            String nikDokter = nz(tbObat.getValueAt(r, 26));
+
+            System.out.println("[Imunisasi " + (urut + 1) + "/" + dipilih.size() + "] " + noRawat);
+
+            if (nikPasien.length() != 16) {
+                dilewati++;
+                alasanLewat.append("- ").append(noRawat).append(" : NIK pasien bukan 16 digit\n");
+                continue;
+            }
+            if (nikDokter.length() != 16) {
+                dilewati++;
+                alasanLewat.append("- ").append(noRawat).append(" : NIK dokter bukan 16 digit\n");
+                continue;
+            }
+            if (idEncounter.equals("")) {
+                dilewati++;
+                alasanLewat.append("- ").append(noRawat).append(" : Encounter belum terkirim\n");
+                continue;
+            }
+            if (kodeVaksin.equals("")) {
+                dilewati++;
+                alasanLewat.append("- ").append(noRawat).append(" : mapping vaksin tanpa kode KFA\n");
+                continue;
+            }
+            String sebabBatch = alasanBatch(r);
+            if (!sebabBatch.equals("")) {
+                dilewati++;
+                alasanLewat.append("- ").append(noRawat).append(" : ").append(sebabBatch).append("\n");
+                System.out.println("    DILEWATI: " + sebabBatch);
+                continue;
+            }
+
+            try {
+                String idPasien = cekViaSatuSehat.tampilIDPasien(nikPasien);
+                if (idPasien.equals("")) {
+                    gagal++;
+                    alasanGagal.append("- ").append(noRawat).append(" : IHS pasien tidak ditemukan\n");
+                    System.out.println("    GAGAL: IHS pasien tidak ditemukan");
+                    continue;
+                }
+                String idPraktisi = cekViaSatuSehat.tampilIDParktisi(nikDokter);
+                if (idPraktisi.equals("")) {
+                    gagal++;
+                    alasanGagal.append("- ").append(noRawat).append(" : IHS praktisi tidak ditemukan\n");
+                    System.out.println("    GAGAL: IHS praktisi tidak ditemukan");
+                    continue;
+                }
+
+                String jsonKirim = payloadImmunization(r, idPasien, idPraktisi, "");
+                System.out.println("    Request : " + jsonKirim);
+
+                headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.add("Authorization", "Bearer " + api.TokenSatuSehat());
+                requestEntity = new HttpEntity(jsonKirim, headers);
+
+                String hasilKirim;
+                try {
+                    hasilKirim = api.getRest().exchange(link + "/Immunization",
+                            HttpMethod.POST, requestEntity, String.class).getBody();
+                } catch (Exception e) {
+                    gagal++;
+                    String sebab = potong(pesanGalat(e), 800);
+                    alasanGagal.append("- ").append(noRawat).append(" : ").append(sebab).append("\n");
+                    System.out.println("    GAGAL: " + sebab);
+                    continue;
+                }
+                System.out.println("    Result  : " + hasilKirim);
+
+                root = mapper.readTree(hasilKirim == null ? "{}" : hasilKirim);
+                String idImmunization = root.path("id").asText();
+                if (idImmunization.equals("")) {
+                    gagal++;
+                    alasanGagal.append("- ").append(noRawat).append(" : respons tanpa id : ")
+                               .append(potong(hasilKirim, 300)).append("\n");
+                    continue;
+                }
+
+                String waktu = nz(tbObat.getValueAt(r, 20));
+                String tglBeri = (waktu.length() >= 10) ? waktu.substring(0, 10) : "";
+                String jamBeri = (waktu.length() >= 19) ? waktu.substring(11, 19) : "00:00:00";
+
+                if (Sequel.menyimpantf2("satu_sehat_immunization", "?,?,?,?,?,?,?", "Imunisasi/Vaksin", 7,
+                        new String[]{noRawat, tglBeri, jamBeri,
+                            nz(tbObat.getValueAt(r, 11)),
+                            nz(tbObat.getValueAt(r, 19)),
+                            nz(tbObat.getValueAt(r, 28)),
+                            idImmunization})) {
+                    tbObat.setValueAt(idImmunization, r, 27);
+                    tbObat.setValueAt(false, r, 0);
+                    sukses++;
+                    System.out.println("    TERKIRIM: " + idImmunization);
+                } else {
+                    gagal++;
+                    alasanGagal.append("- ").append(noRawat)
+                               .append(" : terkirim tapi gagal menyimpan ID lokal\n");
+                }
+            } catch (Exception e) {
+                gagal++;
+                alasanGagal.append("- ").append(noRawat).append(" : ")
+                           .append(potong(e.toString(), 300)).append("\n");
+                System.out.println("    GAGAL: " + e);
+            }
+        }
+
+        /* Hasil lengkap dicetak ke console (cmd), tanpa jendela dialog,
+         * sama seperti form kirim SATUSEHAT lain di Khanza. */
+        System.out.println("=== SELESAI Imunisasi | terkirim=" + sukses
+                + " gagal=" + gagal + " dilewati=" + dilewati + " ===");
+        if (alasanLewat.length() > 0) {
+            System.out.println("--- Dilewati (data belum lengkap) ---");
+            System.out.print(alasanLewat);
+        }
+        if (alasanGagal.length() > 0) {
+            System.out.println("--- Ditolak SATUSEHAT ---");
+            System.out.print(alasanGagal);
+        }
+
+        tampil();
+    }
 
     private void ppPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppPilihSemuaActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
@@ -796,98 +813,125 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
     }//GEN-LAST:event_ppBersihkanActionPerformed
 
     private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
-        for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,8).toString().equals(""))&&(!tbObat.getValueAt(i,27).toString().equals(""))){
-                try {
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
-                    iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,26).toString());
-                    try{
-                        headers = new HttpHeaders();
-                        headers.setContentType(MediaType.APPLICATION_JSON);
-                        headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                        json = "{" +
-                                    "\"resourceType\": \"Immunization\"," +
-                                    "\"id\": \""+tbObat.getValueAt(i,27).toString()+"\"," +
-                                    "\"status\": \"completed\"," +
-                                    "\"vaccineCode\": {" +
-                                        "\"coding\": [" +
-                                            "{" +
-                                                "\"system\": \""+tbObat.getValueAt(i,10).toString()+"\"," +
-                                                "\"code\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,12).toString()+"\"" +
-                                            "}" +
-                                        "]" +
-                                    "}," +
-                                    "\"patient\": {" +
-                                        "\"reference\": \"Patient/"+idpasien+"\"" +
-                                    "}," +
-                                    "\"encounter\": {" +
-                                        "\"reference\": \"Encounter/"+tbObat.getValueAt(i,8).toString()+"\"" +
-                                    "}," +
-                                    "\"occurrenceDateTime\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
-                                    "\"recorded\": \""+tbObat.getValueAt(i,20).toString()+"\"," +
-                                    "\"primarySource\": true," +
-                                    "\"location\": {" +
-                                        "\"reference\": \"Location/"+tbObat.getValueAt(i,23).toString()+"\"" +
-                                    "}," +
-                                    "\"lotNumber\": \""+tbObat.getValueAt(i,19).toString()+"\"," +
-                                    "\"route\": {" +
-                                        "\"coding\": [" +
-                                            "{" +
-                                                "\"system\": \""+tbObat.getValueAt(i,14).toString()+"\"," +
-                                                "\"code\": \""+tbObat.getValueAt(i,13).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,15).toString()+"\"" +
-                                            "}" +
-                                        "]" +
-                                    "}," +
-                                    "\"doseQuantity\": {" +
-                                        "\"value\": "+tbObat.getValueAt(i,21).toString()+"," +
-                                        "\"unit\": \""+tbObat.getValueAt(i,18).toString()+"\"," +
-                                        "\"system\": \""+tbObat.getValueAt(i,17).toString()+"\"," +
-                                        "\"code\": \""+tbObat.getValueAt(i,16).toString()+"\"" +
-                                    "}," +
-                                    "\"performer\": [" +
-                                        "{" +
-                                            "\"actor\": {" +
-                                                "\"reference\": \"Practitioner/"+iddokter+"\"" +
-                                            "}" +
-                                        "}" +
-                                    "]" +
-                                    ",\"protocolApplied\" : [{\"doseNumberPositiveInt\" : "+(tbObat.getValueAt(i,22).toString().equals("")?"1":tbObat.getValueAt(i,22).toString().toLowerCase().replaceAll("dosis","").replaceAll(" ",""))+"}]"+
-                                "}";
-                        System.out.println("URL : "+link+"/Immunization/"+tbObat.getValueAt(i,27).toString());
-                        System.out.println("Request JSON : "+json);
-                        requestEntity = new HttpEntity(json,headers);
-                        json=api.getRest().exchange(link+"/Immunization/"+tbObat.getValueAt(i,27).toString(), HttpMethod.PUT, requestEntity, String.class).getBody();
-                        System.out.println("Result JSON : "+json);
-                        tbObat.setValueAt(false,i,0);
-                    }catch(Exception e){
-                        System.out.println("Notifikasi Bridging : "+e);
-                    }
-                } catch (Exception e) {
-                    System.out.println("Notifikasi : "+e);
-                }
+        final List<Integer> dipilih = new ArrayList<Integer>();
+        for (i = 0; i < tbObat.getRowCount(); i++) {
+            if (nz(tbObat.getValueAt(i, 0)).equals("true")
+                    && !nz(tbObat.getValueAt(i, 27)).equals("")) {
+                dipilih.add(Integer.valueOf(i));
             }
         }
+        if (dipilih.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Centang baris yang sudah terkirim dan ingin diperbarui.");
+            return;
+        }
+        runBackground(() -> updateTerpilih(dipilih));
     }//GEN-LAST:event_BtnUpdateActionPerformed
+
+    /** Memperbarui (PUT) resource Immunization yang sudah ada. */
+    private void updateTerpilih(List<Integer> dipilih) {
+        int sukses = 0, gagal = 0;
+        StringBuilder alasanGagal = new StringBuilder();
+
+        for (int urut = 0; urut < dipilih.size(); urut++) {
+            int r = dipilih.get(urut).intValue();
+            String noRawat = nz(tbObat.getValueAt(r, 2));
+            String idImmunization = nz(tbObat.getValueAt(r, 27));
+            String sebabBatch = alasanBatch(r);
+            if (!sebabBatch.equals("")) {
+                gagal++;
+                alasanGagal.append("- ").append(noRawat).append(" : ").append(sebabBatch).append("\n");
+                System.out.println("[Update Imunisasi] " + noRawat + " GAGAL: " + sebabBatch);
+                continue;
+            }
+            try {
+                String idPasien = cekViaSatuSehat.tampilIDPasien(nz(tbObat.getValueAt(r, 5)));
+                String idPraktisi = cekViaSatuSehat.tampilIDParktisi(nz(tbObat.getValueAt(r, 26)));
+                if (idPasien.equals("") || idPraktisi.equals("")) {
+                    gagal++;
+                    alasanGagal.append("- ").append(noRawat).append(" : IHS pasien/praktisi tidak ditemukan\n");
+                    continue;
+                }
+
+                String jsonKirim = payloadImmunization(r, idPasien, idPraktisi, idImmunization);
+
+                headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                headers.add("Authorization", "Bearer " + api.TokenSatuSehat());
+                requestEntity = new HttpEntity(jsonKirim, headers);
+
+                try {
+                    api.getRest().exchange(link + "/Immunization/" + idImmunization,
+                            HttpMethod.PUT, requestEntity, String.class).getBody();
+                    tbObat.setValueAt(false, r, 0);
+                    sukses++;
+                    System.out.println("[Update Imunisasi] " + noRawat + " OK");
+                } catch (Exception e) {
+                    gagal++;
+                    String sebab = potong(pesanGalat(e), 800);
+                    alasanGagal.append("- ").append(noRawat).append(" : ").append(sebab).append("\n");
+                    System.out.println("[Update Imunisasi] " + noRawat + " GAGAL: " + sebab);
+                }
+            } catch (Exception e) {
+                gagal++;
+                alasanGagal.append("- ").append(noRawat).append(" : ")
+                           .append(potong(e.toString(), 300)).append("\n");
+            }
+        }
+
+        System.out.println("=== SELESAI Update Imunisasi | diperbarui=" + sukses
+                + " gagal=" + gagal + " ===");
+        if (alasanGagal.length() > 0) {
+            System.out.println("--- Ditolak SATUSEHAT ---");
+            System.out.print(alasanGagal);
+        }
+
+        tampil();
+    }
 
     private void BtnAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAllActionPerformed
         TCari.setText("");
-        tampil();
+        runBackground(() ->tampil());
     }//GEN-LAST:event_BtnAllActionPerformed
 
     private void BtnAllKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnAllKeyPressed
         if(evt.getKeyCode()==KeyEvent.VK_SPACE){
             TCari.setText("");
-            tampil();
+            runBackground(() ->tampil());
         }else{
             Valid.pindah(evt, BtnPrint, BtnKeluar);
         }
     }//GEN-LAST:event_BtnAllKeyPressed
 
-    private void CmbStatusActionPerformed(java.awt.event.ActionEvent evt) {
-        tampil();
-    }
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        if(koneksiDB.CARICEPAT().equals("aktif")){
+            TCari.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        runBackground(() ->tampil());
+                    }
+                }
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        runBackground(() ->tampil());
+                    }
+                }
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                    if(TCari.getText().length()>2){
+                        runBackground(() ->tampil());
+                    }
+                }
+            });
+        }
+    }//GEN-LAST:event_formWindowOpened
+
+    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        if (isDisplayable()) {
+            runBackground(() -> tampil());
+        }
+    }//GEN-LAST:event_cmbStatusActionPerformed
 
     /**
     * @param args the command line arguments
@@ -918,209 +962,523 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
     private widget.editorpane LoadHTML;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
+    private widget.ComboBox cmbStatus;
     private widget.InternalFrame internalFrame1;
+    private widget.Label jLabel12;
     private widget.Label jLabel15;
     private widget.Label jLabel16;
     private widget.Label jLabel17;
     private widget.Label jLabel7;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPopupMenu jPopupMenu1;
+    private widget.PopupMenu jPopupMenu1;
     private widget.panelisi panelGlass8;
     private widget.panelisi panelGlass9;
-    private javax.swing.JMenuItem ppBersihkan;
-    private javax.swing.JMenuItem ppPilihSemua;
+    private widget.MenuItem ppBersihkan;
+    private widget.MenuItem ppPilihSemua;
     private widget.Table tbObat;
-    private widget.ComboBox CmbStatus;
-    private widget.Label jLabel18;
     // End of variables declaration//GEN-END:variables
     
+    /* =====================================================================
+     *  Helper: perakit payload + pembersih teks.
+     *  Diletakkan di file yang sama supaya tidak ada file/folder baru.
+     * ===================================================================== */
+
+    /** Ubah nilai sel tabel jadi String yang aman (null -> ""). */
+    private String nz(Object o) {
+        return (o == null) ? "" : o.toString();
+    }
+
+    /** Escape supaya teks tidak merusak JSON. */
+    private String esc(String teks) {
+        if (teks == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(teks.length() + 16);
+        for (int k = 0; k < teks.length(); k++) {
+            char c = teks.charAt(k);
+            switch (c) {
+                case '"':  sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                case '\b': sb.append("\\b"); break;
+                case '\f': sb.append("\\f"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    /** Ambil angka saja dari teks; kosong kalau tidak ada angka. */
+    private String angka(String teks) {
+        if (teks == null) {
+            return "";
+        }
+        String bersih = teks.replaceAll("[^0-9.]", "");
+        if (bersih.equals("")) {
+            return "";
+        }
+        try {
+            double d = Double.parseDouble(bersih);
+            if (d == Math.rint(d)) {
+                return String.valueOf((long) d);
+            }
+            return String.valueOf(d);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /**
+     * Ambil hanya teks pesan dari OperationOutcome.
+     *
+     * Respons 400 SATUSEHAT berisi beberapa issue; yang penting cuma
+     * "details.text", mis. "Element not found: Immunization.lotNumber
+     * (RuleNumber: 10306)". Tanpa ini pesan di layar penuh dengan JSON.
+     */
+    private String ringkasGalat(String body) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("\"text\"\\s*:\\s*\"([^\"]*)\"").matcher(body);
+            while (m.find()) {
+                String t = m.group(1);
+                if (t.equalsIgnoreCase("generated") || t.length() < 8) {
+                    continue;
+                }
+                if (sb.length() > 0) {
+                    sb.append(" | ");
+                }
+                sb.append(t);
+            }
+        } catch (Exception e) {
+            // biarkan kosong, body dipakai apa adanya
+        }
+        if (sb.length() == 0) {
+            return potong(body, 400);
+        }
+        return sb.toString();
+    }
+
+    private String potong(String teks, int maks) {
+        if (teks == null) {
+            return "";
+        }
+        return (teks.length() <= maks) ? teks : teks.substring(0, maks);
+    }
+
+    /**
+     * Ambil pesan galat HTTP beserta isi OperationOutcome-nya.
+     *
+     * Memakai refleksi dan TIDAK menyebut kelas Spring apa pun, supaya tidak
+     * error di semua versi library:
+     *   - Spring lama : kelas HttpStatusCodeException belum ada
+     *   - Spring baru : method getRawStatusCode() sudah dihapus
+     */
+    private String pesanGalat(Exception e) {
+        if (e == null) {
+            return "";
+        }
+        String status = "";
+        String body = "";
+
+        try {
+            java.lang.reflect.Method m = e.getClass().getMethod("getStatusCode");
+            Object v = m.invoke(e);
+            if (v != null) {
+                status = v.toString();
+            }
+        } catch (Exception abaikan) {
+            // bukan exception Spring, atau versi berbeda
+        }
+        if (status.equals("")) {
+            try {
+                java.lang.reflect.Method m = e.getClass().getMethod("getRawStatusCode");
+                Object v = m.invoke(e);
+                if (v != null) {
+                    status = v.toString();
+                }
+            } catch (Exception abaikan) {
+                // tidak tersedia
+            }
+        }
+        try {
+            java.lang.reflect.Method m = e.getClass().getMethod("getResponseBodyAsString");
+            Object v = m.invoke(e);
+            if (v != null) {
+                body = v.toString();
+            }
+        } catch (Exception abaikan) {
+            // tidak tersedia
+        }
+
+        StringBuilder sb = new StringBuilder();
+        if (!status.equals("")) {
+            sb.append("HTTP ").append(status);
+        }
+        if (!body.equals("")) {
+            if (sb.length() > 0) {
+                sb.append(" ");
+            }
+            sb.append(ringkasGalat(body));
+        }
+        if (sb.length() == 0) {
+            sb.append(e.getClass().getSimpleName()).append(": ")
+              .append(e.getMessage() == null ? "" : e.getMessage());
+        }
+        return sb.toString();
+    }
+
+    /* ==================================================================
+     * CADANGAN LOT & TANGGAL KADALUARSA
+     * ------------------------------------------------------------------
+     * Hasil cek database: SELURUH baris vaksin (175 baris) tidak punya
+     * no_batch, dan data_batch tidak menyimpan tanggal kadaluarsa untuk
+     * obat-obat itu. Padahal SATUSEHAT WAJIB menerima:
+     *   - Immunization.lotNumber      (RuleNumber 10306)
+     *   - Immunization.expirationDate (RuleNumber 10307)
+     *
+     * Solusinya BERTINGKAT, jadi kalau data batch hanya diisi sekali saja
+     * untuk obat vaksin, semua baris lama ikut terpakai:
+     *
+     *   1. no_batch pada baris itu, dicocokkan persis ke data_batch
+     *   2. kalau kosong / tidak ketemu: ambil baris data_batch untuk
+     *      kode_brng yang sama (yang tanggal kadaluarsanya paling akhir).
+     *      Cukup isi satu baris batch per obat vaksin, selesai.
+     *   3. kalau data_batch tetap kosong: BATCH_CADANGAN / ED_CADANGAN
+     * ================================================================== */
+    private static final String BATCH_CADANGAN = "TIDAK-DICATAT";
+
+    /**
+     * Pengganti bila tanggal kadaluarsa tidak ada di data_batch.
+     *
+     * KOSONG ("") = baris seperti itu DILEWATI dan dicatat alasannya.
+     * Isi mis. "2030-12-31" kalau Anda memutuskan tetap mengirim walau
+     * tanggalnya bukan tanggal sebenarnya. Kosongkan lagi kapan saja.
+     */
+    private static final String ED_CADANGAN = "";
+
+    /**
+     * true kalau teks berbentuk tanggal MySQL yang sah (yyyy-MM-dd).
+     *
+     * Data lama sering menyimpan "0000-00-00"; kalau itu dikirim sebagai
+     * expirationDate, SATUSEHAT membalas 400 karena bukan tanggal FHIR.
+     */
+    private boolean validTanggal(String teks) {
+        if (teks == null || teks.length() != 10) {
+            return false;
+        }
+        if (!teks.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return false;
+        }
+        return !teks.startsWith("0000") && !teks.startsWith("1000");
+    }
+
+    /**
+     * Alasan satu baris belum bisa dikirim sebagai Immunization.
+     *
+     * SATUSEHAT mewajibkan Immunization.lotNumber (RuleNumber 10306) dan
+     * Immunization.expirationDate (RuleNumber 10307) untuk dosis yang benar
+     * benar diberikan di fasyankes ini. Kalau salah satunya tidak ada,
+     * request pasti ditolak 400 - jadi baris seperti ini DILEWATI lebih awal
+     * supaya tidak membuang kuota panggilan API.
+     *
+     * @return string kosong kalau baris siap dikirim
+     */
+    private String alasanBatch(int r) {
+        String[] batch = batchKirim(r);
+        if (batch[0].equals("")) {
+            return "lotNumber tidak bisa diisi (obat tanpa kode barang)";
+        }
+        if (batch[1].equals("")) {
+            return "obat ini belum punya batch di data_batch, isi satu baris "
+                    + "batch untuk obat vaksin tersebut (RuleNumber 10307)";
+        }
+        return "";
+    }
+
+    /**
+     * Pasangan lotNumber + expirationDate yang akan dikirim untuk satu baris.
+     *
+     * @return array 2 elemen: [0] lotNumber, [1] expirationDate
+     */
+    private String[] batchKirim(int r) {
+        String noBatch = nz(tbObat.getValueAt(r, 19)).trim();
+        String kodeBrng = nz(tbObat.getValueAt(r, 11)).trim();
+        String noFaktur = nz(tbObat.getValueAt(r, 28)).trim();
+
+        String lot = "";
+        String ed = "";
+
+        if (!noBatch.equals("")) {
+            lot = noBatch;
+            ed = nz(Sequel.cariIsi("SELECT data_batch.tgl_kadaluarsa FROM data_batch "
+                    + "WHERE data_batch.no_batch='" + noBatch + "' and data_batch.kode_brng='"
+                    + kodeBrng + "' and data_batch.no_faktur='" + noFaktur + "'"));
+            if (!validTanggal(ed)) {
+                ed = "";
+            }
+        }
+
+        if ((lot.equals("") || ed.equals("")) && !kodeBrng.equals("")) {
+            String[] cadangan = batchDariDataBatch(kodeBrng, tanggalBaris(r));
+            if (lot.equals("")) {
+                lot = cadangan[0];
+            }
+            if (ed.equals("")) {
+                ed = cadangan[1];
+            }
+        }
+
+        if (lot.equals("") && !kodeBrng.equals("")) {
+            lot = BATCH_CADANGAN;
+        }
+        if (!validTanggal(ed)) {
+            ed = validTanggal(ED_CADANGAN) ? ED_CADANGAN : "";
+        }
+        return new String[]{lot, ed};
+    }
+
+    /** Tanggal pemberian obat pada satu baris tabel, format yyyy-MM-dd. */
+    private String tanggalBaris(int r) {
+        String waktu = nz(tbObat.getValueAt(r, 20));
+        return (waktu.length() >= 10) ? waktu.substring(0, 10) : "";
+    }
+
+    /**
+     * Perkirakan batch yang dipakai untuk sebuah kode barang pada tanggal
+     * tertentu, kalau detail_pemberian_obat tidak menyimpan no_batch.
+     *
+     * Aturannya FEFO (First Expired First Out), sama dengan cara farmasi
+     * mengambil obat dari rak:
+     *   1. batch yang TANGGAL KADALUARSANYA PALING AWAL dan masih berlaku
+     *      pada tanggal pemberian  -> batch yang seharusnya terpakai
+     *   2. kalau tidak ada yang mencakup tanggal itu, batch yang tanggal
+     *      kadaluarsanya paling dekat dengan tanggal pemberian
+     *
+     * Batas 1000-01-01 membuang tanggal "0000-00-00" yang banyak terdapat
+     * di data lama, supaya tidak terpilih sebagai batch.
+     *
+     * concat() dipakai karena Sequel.cariIsi() hanya mengembalikan satu
+     * kolom; hasilnya "no_batch|tgl_kadaluarsa".
+     *
+     * @return array 2 elemen: [0] no_batch, [1] tgl_kadaluarsa (bisa kosong)
+     */
+    private String[] batchDariDataBatch(String kodeBrng, String tanggal) {
+        String isi = "";
+        if (kodeBrng.equals("")) {
+            return new String[]{"", ""};
+        }
+        String kolom = "SELECT concat(ifnull(data_batch.no_batch,''),'|',"
+                + "ifnull(data_batch.tgl_kadaluarsa,'')) FROM data_batch "
+                + "WHERE data_batch.kode_brng='" + kodeBrng + "' "
+                + "and data_batch.tgl_kadaluarsa>='1000-01-01' ";
+        try {
+            if (validTanggal(tanggal)) {
+                isi = nz(Sequel.cariIsi(kolom + "and data_batch.tgl_kadaluarsa>='"
+                        + tanggal + "' ORDER BY data_batch.tgl_kadaluarsa ASC LIMIT 1"));
+            }
+            if (isi.equals("") && validTanggal(tanggal)) {
+                isi = nz(Sequel.cariIsi(kolom + "ORDER BY abs(datediff(data_batch.tgl_kadaluarsa,'"
+                        + tanggal + "')) ASC LIMIT 1"));
+            }
+            if (isi.equals("")) {
+                isi = nz(Sequel.cariIsi(kolom + "ORDER BY data_batch.tgl_kadaluarsa ASC LIMIT 1"));
+            }
+        } catch (Exception e) {
+            isi = "";
+        }
+        int batas = isi.indexOf('|');
+        if (batas < 0) {
+            return new String[]{"", ""};
+        }
+        String lot = isi.substring(0, batas).trim();
+        String ed = isi.substring(batas + 1).trim();
+        if (!validTanggal(ed)) {
+            ed = "";
+        }
+        return new String[]{lot, ed};
+    }
+
+    /**
+     * Rakit payload Immunization dari satu baris tabel.
+     *
+     * Field opsional hanya disertakan kalau datanya memang ada, sehingga tidak
+     * ada lagi "expirationDate": "" yang membuat SATUSEHAT menolak dengan 400.
+     *
+     * @param idImmunization kosongkan untuk POST, isi untuk PUT (update)
+     */
+    private String payloadImmunization(int r, String idPasien, String idPraktisi,
+            String idImmunization) {
+
+        String waktu = nz(tbObat.getValueAt(r, 20));
+        String[] batch = batchKirim(r);
+        String lotKirim = batch[0];
+        String tglKadaluarsa = batch[1];
+
+        StringBuilder j = new StringBuilder();
+        j.append("{");
+        j.append("\"resourceType\":\"Immunization\",");
+        if (!idImmunization.equals("")) {
+            j.append("\"id\":\"").append(esc(idImmunization)).append("\",");
+        }
+        j.append("\"status\":\"completed\",");
+
+        j.append("\"vaccineCode\":{\"coding\":[{");
+        j.append("\"system\":\"").append(esc(nz(tbObat.getValueAt(r, 10)))).append("\",");
+        j.append("\"code\":\"").append(esc(nz(tbObat.getValueAt(r, 9)))).append("\",");
+        j.append("\"display\":\"").append(esc(nz(tbObat.getValueAt(r, 12)))).append("\"");
+        j.append("}]},");
+
+        j.append("\"patient\":{\"reference\":\"Patient/").append(esc(idPasien)).append("\"},");
+        j.append("\"encounter\":{\"reference\":\"Encounter/")
+         .append(esc(nz(tbObat.getValueAt(r, 8)))).append("\"},");
+        j.append("\"occurrenceDateTime\":\"").append(esc(waktu)).append("\",");
+        j.append("\"recorded\":\"").append(esc(waktu)).append("\",");
+        j.append("\"primarySource\":true,");
+
+        /* Dua field ini WAJIB (RuleNumber 10306 dan 10307). Selalu ditulis. */
+        j.append("\"lotNumber\":\"").append(esc(lotKirim)).append("\",");
+        j.append("\"expirationDate\":\"").append(esc(tglKadaluarsa)).append("\",");
+
+        String idLokasi = nz(tbObat.getValueAt(r, 23));
+        if (!idLokasi.equals("")) {
+            j.append("\"location\":{\"reference\":\"Location/").append(esc(idLokasi));
+            j.append("\",\"display\":\"").append(esc(nz(tbObat.getValueAt(r, 24)))).append("\"},");
+        }
+
+        String routeCode = nz(tbObat.getValueAt(r, 13));
+        if (!routeCode.equals("")) {
+            j.append("\"route\":{\"coding\":[{");
+            j.append("\"system\":\"").append(esc(nz(tbObat.getValueAt(r, 14)))).append("\",");
+            j.append("\"code\":\"").append(esc(routeCode)).append("\",");
+            j.append("\"display\":\"").append(esc(nz(tbObat.getValueAt(r, 15)))).append("\"");
+            j.append("}]},");
+        }
+
+        String jml = angka(nz(tbObat.getValueAt(r, 21)));
+        String doseCode = nz(tbObat.getValueAt(r, 16));
+        if (!jml.equals("") && !doseCode.equals("")) {
+            j.append("\"doseQuantity\":{");
+            j.append("\"value\":").append(jml).append(",");
+            j.append("\"unit\":\"").append(esc(nz(tbObat.getValueAt(r, 18)))).append("\",");
+            j.append("\"system\":\"").append(esc(nz(tbObat.getValueAt(r, 17)))).append("\",");
+            j.append("\"code\":\"").append(esc(doseCode)).append("\"");
+            j.append("},");
+        }
+
+        j.append("\"performer\":[{\"function\":{\"coding\":[{");
+        j.append("\"system\":\"http://terminology.hl7.org/CodeSystem/v2-0443\",");
+        j.append("\"code\":\"AP\",\"display\":\"Administering Provider\"");
+        j.append("}]},");
+        j.append("\"actor\":{\"reference\":\"Practitioner/").append(esc(idPraktisi)).append("\"}}],");
+
+        j.append("\"reasonCode\":[{\"coding\":[{");
+        j.append("\"system\":\"http://terminology.kemkes.go.id/CodeSystem/immunization-reason\",");
+        j.append("\"code\":\"IM-Program\",\"display\":\"Imunisasi Program\"");
+        j.append("}]}],");
+
+        /* Kolom aturan_pakai.aturan berisi teks seperti "1 x 1". Versi lama
+         * mengambil semua angkanya sehingga "1 x 1" menjadi 11 dan terkirim
+         * sebagai doseNumberPositiveInt 11. Khanza tidak menyimpan nomor dosis
+         * ke berapa, jadi dipakai 1 (dosis yang diberikan pada kunjungan ini). */
+        String dosis = "1";
+        j.append("\"protocolApplied\":[{\"doseNumberPositiveInt\":").append(dosis).append("}]");
+
+        j.append("}");
+        return j.toString();
+    }
+
     private void tampil() {
         Valid.tabelKosong(tabMode);
-        String tgl1 = Valid.SetTgl(DTPCari1.getSelectedItem()+"");
-        String tgl2 = Valid.SetTgl(DTPCari2.getSelectedItem()+"");
-        System.out.println("=== DEBUG SatuSehatKirimVaksin.tampil() ===");
-        System.out.println("Tgl1: " + tgl1 + " | Tgl2: " + tgl2);
-        System.out.println("Cari: '" + TCari.getText() + "' | Status: " + CmbStatus.getSelectedItem());
         try{
-            // --- DEBUG: cek tiap join satu per satu (RAWAT JALAN) ---
-            try{
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_jalan nj on nj.no_rawat=dpo.no_rawat where dpo.no_batch<>'' and nj.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[RALAN] detail_pemberian_obat(no_batch<>'') + nota_jalan(tanggal range): " + rs.getInt("c")); rs.close(); ps.close();
+            /* --------------------------------------------------------------
+             *  SATU query saja.
+             *
+             *  Versi sebelumnya punya queryRalan dan queryRanap yang isinya
+             *  IDENTIK, sehingga setiap baris muncul dua kali. Kalau petugas
+             *  klik "Pilih Semua" lalu "Kirim", resource yang sama dikirim dua
+             *  kali ke SATUSEHAT -> Immunization duplikat.
+             *
+             *  Semua prasyarat LEFT JOIN supaya baris yang belum lengkap tetap
+             *  tampil (lihat filter Status Kirim -> "Belum Lengkap").
+             * -------------------------------------------------------------- */
+            StringBuilder sql = new StringBuilder();
+            sql.append("select r.tgl_registrasi,r.jam_reg,r.no_rawat,r.no_rkm_medis,p.nm_pasien,p.no_ktp,");
+            sql.append("r.stts,r.status_lanjut,ifnull(e.id_encounter,'') as id_encounter,");
+            sql.append("ifnull(mv.vaksin_code,'') as vaksin_code,mv.vaksin_system,mv.kode_brng,");
+            sql.append("ifnull(mv.vaksin_display,'') as vaksin_display,mv.route_code,mv.route_system,");
+            sql.append("mv.route_display,mv.dose_quantity_code,mv.dose_quantity_system,mv.dose_quantity_unit,");
+            sql.append("ifnull(d.no_batch,'') as no_batch,d.tgl_perawatan,d.jam,d.jml,");
+            sql.append("ifnull(a.aturan,'') as aturan,ifnull(ml.id_lokasi_satusehat,'') as id_lokasi_satusehat,");
+            sql.append("ifnull(pl.nm_poli,'') as nm_poli,ifnull(pg.nama,'') as nama,");
+            sql.append("ifnull(pg.no_ktp,'') as ktppraktisi,ifnull(si.id_immunization,'') as id_immunization,");
+            sql.append("ifnull(d.no_faktur,'') as no_faktur ");
+            sql.append("from detail_pemberian_obat d ");
+            sql.append("inner join reg_periksa r on r.no_rawat=d.no_rawat ");
+            sql.append("inner join pasien p on p.no_rkm_medis=r.no_rkm_medis ");
+            sql.append("inner join satu_sehat_mapping_vaksin mv on mv.kode_brng=d.kode_brng ");
+            sql.append("left join satu_sehat_encounter e on e.no_rawat=r.no_rawat ");
+            sql.append("left join satu_sehat_mapping_lokasi_ralan ml on ml.kd_poli=r.kd_poli ");
+            sql.append("left join poliklinik pl on pl.kd_poli=r.kd_poli ");
+            sql.append("left join pegawai pg on pg.nik=r.kd_dokter ");
+            sql.append("left join aturan_pakai a on a.no_rawat=d.no_rawat ");
+            sql.append("     and a.tgl_perawatan=d.tgl_perawatan and a.jam=d.jam and a.kode_brng=d.kode_brng ");
+            sql.append("left join data_batch db on db.no_batch=d.no_batch ");
+            sql.append("     and db.kode_brng=d.kode_brng and db.no_faktur=d.no_faktur ");
+            sql.append("left join satu_sehat_immunization si on si.no_rawat=d.no_rawat ");
+            sql.append("     and si.tgl_perawatan=d.tgl_perawatan and si.jam=d.jam ");
+            sql.append("     and si.kode_brng=d.kode_brng and si.no_batch=d.no_batch and si.no_faktur=d.no_faktur ");
+            sql.append("where r.tgl_registrasi between ? and ? ");
 
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_jalan nj on nj.no_rawat=dpo.no_rawat inner join satu_sehat_encounter sse on sse.no_rawat=dpo.no_rawat where dpo.no_batch<>'' and nj.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[RALAN] + satu_sehat_encounter: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_jalan nj on nj.no_rawat=dpo.no_rawat inner join satu_sehat_mapping_vaksin smv on smv.kode_brng=dpo.kode_brng where dpo.no_batch<>'' and nj.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[RALAN] + satu_sehat_mapping_vaksin: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_jalan nj on nj.no_rawat=dpo.no_rawat inner join aturan_pakai ap on ap.tgl_perawatan=dpo.tgl_perawatan and ap.jam=dpo.jam and ap.no_rawat=dpo.no_rawat and ap.kode_brng=dpo.kode_brng where dpo.no_batch<>'' and nj.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[RALAN] + aturan_pakai: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_jalan nj on nj.no_rawat=dpo.no_rawat inner join reg_periksa rp on rp.no_rawat=dpo.no_rawat inner join satu_sehat_mapping_lokasi_ralan sml on sml.kd_poli=rp.kd_poli where dpo.no_batch<>'' and nj.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[RALAN] + satu_sehat_mapping_lokasi_ralan: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_jalan nj on nj.no_rawat=dpo.no_rawat inner join reg_periksa rp on rp.no_rawat=dpo.no_rawat inner join pegawai pg on pg.nik=rp.kd_dokter where dpo.no_batch<>'' and nj.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[RALAN] + pegawai: " + rs.getInt("c")); rs.close(); ps.close();
-            }catch(Exception edbg){ System.out.println("[DEBUG RALAN ERROR] "+edbg); }
-            // --- END DEBUG ---
-
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp,"+
-                   "reg_periksa.stts,reg_periksa.status_lanjut,satu_sehat_encounter.id_encounter,satu_sehat_mapping_vaksin.vaksin_code,satu_sehat_mapping_vaksin.vaksin_system,"+
-                   "satu_sehat_mapping_vaksin.kode_brng,satu_sehat_mapping_vaksin.vaksin_display,satu_sehat_mapping_vaksin.route_code,satu_sehat_mapping_vaksin.route_system,"+
-                   "satu_sehat_mapping_vaksin.route_display,satu_sehat_mapping_vaksin.dose_quantity_code,satu_sehat_mapping_vaksin.dose_quantity_system,"+
-                   "satu_sehat_mapping_vaksin.dose_quantity_unit,detail_pemberian_obat.no_batch,detail_pemberian_obat.tgl_perawatan,detail_pemberian_obat.jam,"+
-                   "detail_pemberian_obat.jml,ifnull(aturan_pakai.aturan,'') as aturan,satu_sehat_mapping_lokasi_ralan.id_lokasi_satusehat,poliklinik.nm_poli,pegawai.nama,pegawai.no_ktp as ktppraktisi,"+
-                   "ifnull(satu_sehat_immunization.id_immunization,'') as id_immunization,detail_pemberian_obat.no_faktur,ifnull(data_batch.tgl_kadaluarsa,'') as tgl_kadaluarsa from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join detail_pemberian_obat on detail_pemberian_obat.no_rawat=reg_periksa.no_rawat "+
-                   "inner join satu_sehat_mapping_vaksin on satu_sehat_mapping_vaksin.kode_brng=detail_pemberian_obat.kode_brng "+
-                   "left join aturan_pakai on aturan_pakai.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and aturan_pakai.jam=detail_pemberian_obat.jam and "+
-                   "aturan_pakai.no_rawat=detail_pemberian_obat.no_rawat and aturan_pakai.kode_brng=detail_pemberian_obat.kode_brng "+
-                   "inner join satu_sehat_mapping_lokasi_ralan on satu_sehat_mapping_lokasi_ralan.kd_poli=reg_periksa.kd_poli "+
-                   "inner join poliklinik on poliklinik.kd_poli=satu_sehat_mapping_lokasi_ralan.kd_poli "+
-                   "inner join pegawai on reg_periksa.kd_dokter=pegawai.nik "+
-                   "inner join nota_jalan on nota_jalan.no_rawat=reg_periksa.no_rawat "+
-                   "left join data_batch on data_batch.no_batch=detail_pemberian_obat.no_batch and data_batch.kode_brng=detail_pemberian_obat.kode_brng and data_batch.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "left join satu_sehat_immunization on satu_sehat_immunization.no_rawat=detail_pemberian_obat.no_rawat and satu_sehat_immunization.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and "+
-                   "satu_sehat_immunization.jam=detail_pemberian_obat.jam and satu_sehat_immunization.kode_brng=detail_pemberian_obat.kode_brng and "+
-                   "satu_sehat_immunization.no_batch=detail_pemberian_obat.no_batch and satu_sehat_immunization.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "where detail_pemberian_obat.no_batch<>'' and nota_jalan.tanggal between ? and ? "+
-                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or satu_sehat_mapping_vaksin.kode_brng like ? or satu_sehat_mapping_vaksin.vaksin_display like ? or "+
-                   "reg_periksa.stts like ? or reg_periksa.status_lanjut like ?)")+
-                   (CmbStatus.getSelectedItem().toString().equals("Belum Terkirim") ? " and ifnull(satu_sehat_immunization.id_immunization,'') = ''" : "") +
-                   (CmbStatus.getSelectedItem().toString().equals("Sudah Terkirim") ? " and ifnull(satu_sehat_immunization.id_immunization,'') != ''" : "") +
-                   " order by detail_pemberian_obat.tgl_perawatan,detail_pemberian_obat.jam");
-            try {
-                ps.setString(1,tgl1);
-                ps.setString(2,tgl2);
-                if(!TCari.getText().equals("")){
-                    ps.setString(3,"%"+TCari.getText()+"%");
-                    ps.setString(4,"%"+TCari.getText()+"%");
-                    ps.setString(5,"%"+TCari.getText()+"%");
-                    ps.setString(6,"%"+TCari.getText()+"%");
-                    ps.setString(7,"%"+TCari.getText()+"%");
-                    ps.setString(8,"%"+TCari.getText()+"%");
-                    ps.setString(9,"%"+TCari.getText()+"%");
-                    ps.setString(10,"%"+TCari.getText()+"%");
-                }
-                rs=ps.executeQuery();
-                int rowRalan=0;
-                while(rs.next()){
-                    rowRalan++;
-                    tabMode.addRow(new Object[]{
-                        false,rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00",rs.getString("no_rawat"),rs.getString("no_rkm_medis"),rs.getString("nm_pasien"),
-                        rs.getString("no_ktp"),rs.getString("stts"),rs.getString("status_lanjut"),rs.getString("id_encounter"),rs.getString("vaksin_code"),rs.getString("vaksin_system"),
-                        rs.getString("kode_brng"),rs.getString("vaksin_display"),rs.getString("route_code"),rs.getString("route_system"),rs.getString("route_display"),rs.getString("dose_quantity_code"),
-                        rs.getString("dose_quantity_system"),rs.getString("dose_quantity_unit"),rs.getString("no_batch"),rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00",
-                        rs.getString("jml"),rs.getString("aturan"),rs.getString("id_lokasi_satusehat"),rs.getString("nm_poli"),rs.getString("nama"),rs.getString("ktppraktisi"),
-                        rs.getString("id_immunization"),rs.getString("no_faktur"),rs.getString("tgl_kadaluarsa")
-                    });
-                }
-                System.out.println("[RALAN] Query utama hasil: " + rowRalan + " baris");
-            } catch (Exception e) {
-                System.out.println("Notif Ralan: "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
+            if(!TCari.getText().equals("")){
+                sql.append("and (r.no_rawat like ? or r.no_rkm_medis like ? or p.nm_pasien like ? or ");
+                sql.append("p.no_ktp like ? or mv.kode_brng like ? or mv.vaksin_display like ? or ");
+                sql.append("r.stts like ? or r.status_lanjut like ?) ");
             }
 
-            // --- DEBUG: cek tiap join satu per satu (RAWAT INAP) ---
-            try{
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_inap ni on ni.no_rawat=dpo.no_rawat where dpo.no_batch<>'' and ni.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[INAP] detail_pemberian_obat(no_batch<>'') + nota_inap(tanggal range): " + rs.getInt("c")); rs.close(); ps.close();
+            String filter = cmbStatus.getSelectedItem().toString();
+            if(filter.equals("Terkirim")){
+                sql.append("and si.id_immunization is not null ");
+            }else if(filter.equals("Belum Terkirim")){
+                sql.append("and si.id_immunization is null ");
+            }else if(filter.equals("Belum Lengkap")){
+                sql.append("and si.id_immunization is null and (e.id_encounter is null ");
+                sql.append("or ifnull(pg.no_ktp,'')='' or ifnull(p.no_ktp,'')='' ");
+                sql.append("or ifnull(mv.vaksin_code,'')='' ");
+                sql.append("or ifnull(d.no_batch,'')='' or db.tgl_kadaluarsa is null ");
+                sql.append("or db.tgl_kadaluarsa<'1000-01-01') ");
+            }
+            sql.append("order by r.tgl_registrasi,r.no_rawat,d.jam");
 
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_inap ni on ni.no_rawat=dpo.no_rawat inner join satu_sehat_encounter sse on sse.no_rawat=dpo.no_rawat where dpo.no_batch<>'' and ni.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[INAP] + satu_sehat_encounter: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_inap ni on ni.no_rawat=dpo.no_rawat inner join satu_sehat_mapping_vaksin smv on smv.kode_brng=dpo.kode_brng where dpo.no_batch<>'' and ni.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[INAP] + satu_sehat_mapping_vaksin: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_inap ni on ni.no_rawat=dpo.no_rawat inner join aturan_pakai ap on ap.tgl_perawatan=dpo.tgl_perawatan and ap.jam=dpo.jam and ap.no_rawat=dpo.no_rawat and ap.kode_brng=dpo.kode_brng where dpo.no_batch<>'' and ni.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[INAP] + aturan_pakai: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_inap ni on ni.no_rawat=dpo.no_rawat inner join reg_periksa rp on rp.no_rawat=dpo.no_rawat inner join satu_sehat_mapping_lokasi_ralan sml on sml.kd_poli=rp.kd_poli where dpo.no_batch<>'' and ni.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[INAP] + satu_sehat_mapping_lokasi_ralan: " + rs.getInt("c")); rs.close(); ps.close();
-
-                ps=koneksi.prepareStatement("select count(*) as c from detail_pemberian_obat dpo inner join nota_inap ni on ni.no_rawat=dpo.no_rawat inner join reg_periksa rp on rp.no_rawat=dpo.no_rawat inner join pegawai pg on pg.nik=rp.kd_dokter where dpo.no_batch<>'' and ni.tanggal between ? and ?");
-                ps.setString(1,tgl1); ps.setString(2,tgl2);
-                rs=ps.executeQuery(); if(rs.next()) System.out.println("[INAP] + pegawai: " + rs.getInt("c")); rs.close(); ps.close();
-            }catch(Exception edbg){ System.out.println("[DEBUG INAP ERROR] "+edbg); }
-            // --- END DEBUG ---
-
-            ps=koneksi.prepareStatement(
-                   "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp,"+
-                   "reg_periksa.stts,reg_periksa.status_lanjut,satu_sehat_encounter.id_encounter,satu_sehat_mapping_vaksin.vaksin_code,satu_sehat_mapping_vaksin.vaksin_system,"+
-                   "satu_sehat_mapping_vaksin.kode_brng,satu_sehat_mapping_vaksin.vaksin_display,satu_sehat_mapping_vaksin.route_code,satu_sehat_mapping_vaksin.route_system,"+
-                   "satu_sehat_mapping_vaksin.route_display,satu_sehat_mapping_vaksin.dose_quantity_code,satu_sehat_mapping_vaksin.dose_quantity_system,"+
-                   "satu_sehat_mapping_vaksin.dose_quantity_unit,detail_pemberian_obat.no_batch,detail_pemberian_obat.tgl_perawatan,detail_pemberian_obat.jam,"+
-                   "detail_pemberian_obat.jml,ifnull(aturan_pakai.aturan,'') as aturan,satu_sehat_mapping_lokasi_ralan.id_lokasi_satusehat,poliklinik.nm_poli,pegawai.nama,pegawai.no_ktp as ktppraktisi,"+
-                   "ifnull(satu_sehat_immunization.id_immunization,'') as id_immunization,detail_pemberian_obat.no_faktur,ifnull(data_batch.tgl_kadaluarsa,'') as tgl_kadaluarsa from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "+
-                   "inner join detail_pemberian_obat on detail_pemberian_obat.no_rawat=reg_periksa.no_rawat "+
-                   "inner join satu_sehat_mapping_vaksin on satu_sehat_mapping_vaksin.kode_brng=detail_pemberian_obat.kode_brng "+
-                   "left join aturan_pakai on aturan_pakai.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and aturan_pakai.jam=detail_pemberian_obat.jam and "+
-                   "aturan_pakai.no_rawat=detail_pemberian_obat.no_rawat and aturan_pakai.kode_brng=detail_pemberian_obat.kode_brng "+
-                   "inner join satu_sehat_mapping_lokasi_ralan on satu_sehat_mapping_lokasi_ralan.kd_poli=reg_periksa.kd_poli "+
-                   "inner join poliklinik on poliklinik.kd_poli=satu_sehat_mapping_lokasi_ralan.kd_poli "+
-                   "inner join pegawai on reg_periksa.kd_dokter=pegawai.nik "+
-                   "inner join nota_inap on nota_inap.no_rawat=reg_periksa.no_rawat "+
-                   "left join data_batch on data_batch.no_batch=detail_pemberian_obat.no_batch and data_batch.kode_brng=detail_pemberian_obat.kode_brng and data_batch.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "left join satu_sehat_immunization on satu_sehat_immunization.no_rawat=detail_pemberian_obat.no_rawat and satu_sehat_immunization.tgl_perawatan=detail_pemberian_obat.tgl_perawatan and "+
-                   "satu_sehat_immunization.jam=detail_pemberian_obat.jam and satu_sehat_immunization.kode_brng=detail_pemberian_obat.kode_brng and "+
-                   "satu_sehat_immunization.no_batch=detail_pemberian_obat.no_batch and satu_sehat_immunization.no_faktur=detail_pemberian_obat.no_faktur "+
-                   "where detail_pemberian_obat.no_batch<>'' and nota_inap.tanggal between ? and ? "+
-                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or satu_sehat_mapping_vaksin.kode_brng like ? or satu_sehat_mapping_vaksin.vaksin_display like ? or "+
-                   "reg_periksa.stts like ? or reg_periksa.status_lanjut like ?)")+
-                   (CmbStatus.getSelectedItem().toString().equals("Belum Terkirim") ? " and ifnull(satu_sehat_immunization.id_immunization,'') = ''" : "") +
-                   (CmbStatus.getSelectedItem().toString().equals("Sudah Terkirim") ? " and ifnull(satu_sehat_immunization.id_immunization,'') != ''" : "") +
-                   " order by detail_pemberian_obat.tgl_perawatan,detail_pemberian_obat.jam");
+            ps = koneksi.prepareStatement(sql.toString());
             try {
-                ps.setString(1,tgl1);
-                ps.setString(2,tgl2);
+                ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
+                ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
                 if(!TCari.getText().equals("")){
-                    ps.setString(3,"%"+TCari.getText()+"%");
-                    ps.setString(4,"%"+TCari.getText()+"%");
-                    ps.setString(5,"%"+TCari.getText()+"%");
-                    ps.setString(6,"%"+TCari.getText()+"%");
-                    ps.setString(7,"%"+TCari.getText()+"%");
-                    ps.setString(8,"%"+TCari.getText()+"%");
-                    ps.setString(9,"%"+TCari.getText()+"%");
-                    ps.setString(10,"%"+TCari.getText()+"%");
+                    for(int pidx=3;pidx<=10;pidx++){
+                        ps.setString(pidx,"%"+TCari.getText()+"%");
+                    }
                 }
                 rs=ps.executeQuery();
-                int rowInap=0;
                 while(rs.next()){
-                    rowInap++;
                     tabMode.addRow(new Object[]{
                         false,rs.getString("tgl_registrasi")+"T"+rs.getString("jam_reg")+"+07:00",rs.getString("no_rawat"),rs.getString("no_rkm_medis"),rs.getString("nm_pasien"),
                         rs.getString("no_ktp"),rs.getString("stts"),rs.getString("status_lanjut"),rs.getString("id_encounter"),rs.getString("vaksin_code"),rs.getString("vaksin_system"),
                         rs.getString("kode_brng"),rs.getString("vaksin_display"),rs.getString("route_code"),rs.getString("route_system"),rs.getString("route_display"),rs.getString("dose_quantity_code"),
                         rs.getString("dose_quantity_system"),rs.getString("dose_quantity_unit"),rs.getString("no_batch"),rs.getString("tgl_perawatan")+"T"+rs.getString("jam")+"+07:00",
                         rs.getString("jml"),rs.getString("aturan"),rs.getString("id_lokasi_satusehat"),rs.getString("nm_poli"),rs.getString("nama"),rs.getString("ktppraktisi"),
-                        rs.getString("id_immunization"),rs.getString("no_faktur"),rs.getString("tgl_kadaluarsa")
+                        rs.getString("id_immunization"),rs.getString("no_faktur")
                     });
                 }
-                System.out.println("[INAP] Query utama hasil: " + rowInap + " baris");
             } catch (Exception e) {
-                System.out.println("Notif Inap: "+e);
+                System.out.println("Notif : "+e);
             } finally{
                 if(rs!=null){
                     rs.close();
@@ -1132,17 +1490,48 @@ public final class SatuSehatKirimVaksin extends javax.swing.JDialog {
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }
-        System.out.println("[TOTAL] Baris di tabel: " + tabMode.getRowCount());
-        System.out.println("=== END DEBUG ===");
         LCount.setText(""+tabMode.getRowCount());
     }
 
     public void isCek(){
         BtnKirim.setEnabled(akses.getsatu_sehat_kirim_Immunization());
+        BtnUpdate.setEnabled(akses.getsatu_sehat_kirim_Immunization());
         BtnPrint.setEnabled(akses.getsatu_sehat_kirim_Immunization());
     }
     
     public JTable getTable(){
         return tbObat;
+    }
+    
+    private void runBackground(Runnable task) {
+        if (ceksukses) return;
+        if (executor.isShutdown() || executor.isTerminated()) return;
+        if (!isDisplayable()) return;
+
+        ceksukses = true;
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+
+        try {
+            executor.submit(() -> {
+                try {
+                    task.run();
+                } finally {
+                    ceksukses = false;
+                    SwingUtilities.invokeLater(() -> {
+                        if (isDisplayable()) {
+                            setCursor(Cursor.getDefaultCursor());
+                        }
+                    });
+                }
+            });
+        } catch (RejectedExecutionException ex) {
+            ceksukses = false;
+        }
+    }
+    
+    @Override
+    public void dispose() {
+        executor.shutdownNow();
+        super.dispose();
     }
 }

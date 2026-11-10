@@ -87,16 +87,19 @@ public class RunText2 extends JPanel {
         final RunText2 x = new RunText2();
         x.init();
         JFrame f = new JFrame("Tom's 2d Shape Assignment"); //TM Adds title to JPanel
-        f.addWindowListener(new WindowAdapter() {
-            public void windowClosing(WindowEvent e) {
-                System.exit(0);
-            }
-        });
-
+        f.addWindowListener(new RunText2WindowAdapter());
+ 
         //TM Set Size of JPanel & Centers
         f.getContentPane().add("Center", x);
         f.pack();
         f.setSize(new Dimension(600, 600));
         f.show();
+    }
+}
+
+class RunText2WindowAdapter extends WindowAdapter {
+    @Override
+    public void windowClosing(WindowEvent e) {
+        System.exit(0);
     }
 }

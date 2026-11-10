@@ -223,6 +223,8 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         DTPCari1 = new widget.Tanggal();
         jLabel17 = new widget.Label();
         DTPCari2 = new widget.Tanggal();
+        jLabel18 = new widget.Label();
+        cmbStatus = new widget.ComboBox();
         jLabel16 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
@@ -306,7 +308,6 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         panelGlass8.add(LCount);
 
         BtnAll.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Search-16x16.png"))); // NOI18N
-        BtnAll.setMnemonic('M');
         BtnAll.setText("Semua");
         BtnAll.setToolTipText("Alt+M");
         BtnAll.setName("BtnAll"); // NOI18N
@@ -324,7 +325,6 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         panelGlass8.add(BtnAll);
 
         BtnKirim.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/34.png"))); // NOI18N
-        BtnKirim.setMnemonic('K');
         BtnKirim.setText("Kirim");
         BtnKirim.setToolTipText("Alt+K");
         BtnKirim.setName("BtnKirim"); // NOI18N
@@ -337,7 +337,6 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         panelGlass8.add(BtnKirim);
 
         BtnPrint.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/b_print.png"))); // NOI18N
-        BtnPrint.setMnemonic('T');
         BtnPrint.setText("Cetak");
         BtnPrint.setToolTipText("Alt+T");
         BtnPrint.setName("BtnPrint"); // NOI18N
@@ -350,7 +349,6 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         panelGlass8.add(BtnPrint);
 
         BtnKeluar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
-        BtnKeluar.setMnemonic('K');
         BtnKeluar.setText("Keluar");
         BtnKeluar.setToolTipText("Alt+K");
         BtnKeluar.setName("BtnKeluar"); // NOI18N
@@ -381,7 +379,6 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         DTPCari1.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "08-02-2026" }));
         DTPCari1.setDisplayFormat("dd-MM-yyyy");
         DTPCari1.setName("DTPCari1"); // NOI18N
-        DTPCari1.setOpaque(false);
         DTPCari1.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari1);
 
@@ -394,9 +391,23 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         DTPCari2.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "08-02-2026" }));
         DTPCari2.setDisplayFormat("dd-MM-yyyy");
         DTPCari2.setName("DTPCari2"); // NOI18N
-        DTPCari2.setOpaque(false);
         DTPCari2.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari2);
+
+        jLabel18.setText("Key Word :");
+        jLabel18.setName("jLabel18"); // NOI18N
+        jLabel18.setPreferredSize(new java.awt.Dimension(60, 23));
+        panelGlass9.add(jLabel18);
+
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Terkirim", "Belum Terkirim" }));
+        cmbStatus.setName("cmbStatus"); // NOI18N
+        cmbStatus.setPreferredSize(new java.awt.Dimension(150, 23));
+        cmbStatus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbStatusActionPerformed(evt);
+            }
+        });
+        panelGlass9.add(cmbStatus);
 
         jLabel16.setText("Key Word :");
         jLabel16.setName("jLabel16"); // NOI18N
@@ -413,7 +424,6 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         panelGlass9.add(TCari);
 
         BtnCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/accept.png"))); // NOI18N
-        BtnCari.setMnemonic('6');
         BtnCari.setToolTipText("Alt+6");
         BtnCari.setName("BtnCari"); // NOI18N
         BtnCari.setPreferredSize(new java.awt.Dimension(28, 23));
@@ -567,254 +577,533 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
-       for(i=0;i<tbObat.getRowCount();i++){
-    if(tbObat.getValueAt(i,0).toString().equals("true")
-        && !tbObat.getValueAt(i,16).toString().equals("")   
-        && tbObat.getValueAt(i,18).toString().equals("")    
-    ){
+        /* ------------------------------------------------------------------
+         *  Kenapa method ini ditulis ulang
+         *
+         *  1. Orthanc di Khanza memakai Basic Auth (USERORTHANC :
+         *     PASSORTHANC). Versi lama memanggil /tools/find TANPA header
+         *     Authorization, jadi Orthanc yang mengaktifkan autentikasi
+         *     membalas 401 dan SELURUH baris gagal tanpa penjelasan -
+         *     exception-nya ditelan catch dan hanya tercetak sebagai
+         *     "Notifikasi ImagingStudy : ...".
+         *
+         *  2. StudyDate / StudyTime kosong membuat substring(0,2) melempar
+         *     StringIndexOutOfBounds, sehingga study tanpa jam dicatat
+         *     sebagai gagal padahal Orthanc punya datanya.
+         *
+         *  3. Pencarian hanya lewat AccessionNumber. Kalau modalitas tidak
+         *     mengirim accession number ke PACS, study tidak pernah
+         *     ditemukan. Sekarang ada pencarian cadangan lewat PatientID
+         *     + StudyDate.
+         *
+         *  4. Setiap instance diambil satu per satu (1 HTTP per instance),
+         *     untuk CT 300 slice itu 300 panggilan. Sekarang memakai
+         *     ?expand sehingga cukup 1 panggilan per series.
+         *
+         *  5. Tidak ada ringkasan, tidak ada alasan per baris, dan baris
+         *     kembar (ralan + ranap) bisa terkirim dua kali.
+         * ------------------------------------------------------------------ */
+        int sukses = 0, gagal = 0, dilewati = 0;
+        StringBuilder lewat = new StringBuilder();
+        StringBuilder galat = new StringBuilder();
+        java.util.Set<String> sudah = new java.util.HashSet<String>();
 
-        try{
+        System.out.println("=== KIRIM ImagingStudy | mulai " + new java.util.Date() + " ===");
 
-            String idServiceRequest = tbObat.getValueAt(i,16).toString();
-            String idPasien = cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,4).toString());
-            String accessionNumber = tbObat.getValueAt(i,9).toString();
-            String orgId = koneksiDB.IDSATUSEHAT();
-
-            String baseOrthanc = koneksiDB.URLORTHANC()+":"+koneksiDB.PORTORTHANC();
-
-            headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            /* ==========================
-               1. CARI STUDY DI ORTHANC
-            ========================== */
-
-            String jsonFind = "{"+
-                    "\"Level\":\"Study\","+
-                    "\"Expand\":true,"+
-                    "\"Query\":{"+
-                    "\"AccessionNumber\":\""+accessionNumber+"\""+
-                    "}"+
-                    "}";
-
-            requestEntity = new HttpEntity(jsonFind, headers);
-
-            String hasilFind = api.getRest().exchange(
-                    baseOrthanc+"/tools/find",
-                    HttpMethod.POST,
-                    requestEntity,
-                    String.class
-            ).getBody();
-
-            JsonNode rootFind = mapper.readTree(hasilFind);
-
-            if(rootFind.size()==0){
-                System.out.println("Study tidak ditemukan di Orthanc");
+        for (i = 0; i < tbObat.getRowCount(); i++) {
+            if (!nz(tbObat.getValueAt(i, 0)).equals("true")) {
                 continue;
             }
 
-            JsonNode study = rootFind.get(0);
+            String noOrder = nz(tbObat.getValueAt(i, 9));
+            String kdJenis = nz(tbObat.getValueAt(i, 17));
+            String idServiceRequest = nz(tbObat.getValueAt(i, 16));
+            String idLama = nz(tbObat.getValueAt(i, 18));
+            String nikPasien = nz(tbObat.getValueAt(i, 4));
+            String noRM = nz(tbObat.getValueAt(i, 2));
+            String tanggalMinta = nz(tbObat.getValueAt(i, 10));
 
-            String studyUID = study.path("MainDicomTags").path("StudyInstanceUID").asText();
-            String studyDate = study.path("MainDicomTags").path("StudyDate").asText();
-            String studyTime = study.path("MainDicomTags").path("StudyTime").asText();
-
-            studyTime = studyTime.split("\\.")[0];
-
-            String started =
-                    studyDate.substring(0,4)+"-"+
-                    studyDate.substring(4,6)+"-"+
-                    studyDate.substring(6,8)+"T"+
-                    studyTime.substring(0,2)+":"+
-                    studyTime.substring(2,4)+":"+
-                    studyTime.substring(4,6)+"+07:00";
-
-            /* ==========================
-               2. LOOP SERIES
-            ========================== */
-
-            JsonNode seriesNode = study.path("Series");
-
-            String jsonSeries = "";
-            int totalInstance = 0;
-
-            String studyModality = "OT"; // default fallback
-
-            for(int s=0;s<seriesNode.size();s++){
-
-                String seriesID = seriesNode.get(s).asText();
-
-                String seriesDetail = api.getRest().getForObject(
-                        baseOrthanc+"/series/"+seriesID,
-                        String.class
-                );
-
-                JsonNode seriesRoot = mapper.readTree(seriesDetail);
-
-                String seriesUID = seriesRoot.path("MainDicomTags").path("SeriesInstanceUID").asText();
-
-                String modality = "OT";
-                JsonNode mainTags = seriesRoot.path("MainDicomTags");
-                if(!mainTags.isMissingNode()){
-                    String tmp = mainTags.path("Modality").asText();
-                    if(tmp != null && !tmp.equals("")){
-                        modality = tmp;
-                    }
-                }
-
-                // ambil modality pertama sebagai summary study
-                if(s==0){
-                    studyModality = modality;
-                }
-
-                String instances = api.getRest().getForObject(
-                        baseOrthanc+"/series/"+seriesID+"/instances",
-                        String.class
-                );
-
-                JsonNode instNode = mapper.readTree(instances);
-
-                String jsonInstance = "";
-
-                for(int x=0;x<instNode.size();x++){
-
-                    String instId = instNode.get(x).path("ID").asText();
-
-                    String instDetail = api.getRest().getForObject(
-                            baseOrthanc+"/instances/"+instId,
-                            String.class
-                    );
-
-                    JsonNode instRoot = mapper.readTree(instDetail);
-
-                    String sopUID = instRoot.path("MainDicomTags").path("SOPInstanceUID").asText();
-                    String sopClass = instRoot.path("MainDicomTags").path("SOPClassUID").asText();
-
-                    if(sopClass==null || sopClass.equals("")){
-                        sopClass="1.2.840.10008.5.1.4.1.1.7";
-                    }
-
-                    if(!jsonInstance.equals("")) jsonInstance+=",";
-
-                    jsonInstance += "{"+
-                            "\"uid\":\""+sopUID+"\","+
-                            "\"sopClass\":{"+
-                            "\"system\":\"urn:ietf:rfc:3986\","+
-                            "\"code\":\"urn:oid:"+sopClass+"\""+
-                            "},"+
-                            "\"number\":"+(x+1)+
-                            "}";
-
-                    totalInstance++;
-                }
-
-                if(!jsonSeries.equals("")) jsonSeries+=",";
-
-                jsonSeries += "{"+
-                        "\"uid\":\""+seriesUID+"\","+
-                        "\"number\":"+(s+1)+","+
-                        "\"modality\":{"+
-                        "\"system\":\"http://dicom.nema.org/resources/ontology/DCM\","+
-                        "\"code\":\""+modality+"\""+
-                        "},"+
-                        "\"numberOfInstances\":"+instNode.size()+","+
-                        "\"started\":\""+started+"\","+
-                        "\"instance\":["+jsonInstance+"]"+
-                        "}";
+            if (!idLama.equals("")) {
+                dilewati++;
+                lewat.append("- ").append(noOrder).append(" / ").append(kdJenis)
+                     .append(" : sudah pernah dikirim (").append(idLama).append(")\n");
+                continue;
+            }
+            if (idServiceRequest.equals("")) {
+                dilewati++;
+                lewat.append("- ").append(noOrder).append(" / ").append(kdJenis)
+                     .append(" : ServiceRequest radiologi belum terkirim\n");
+                continue;
+            }
+            if (!sudah.add(noOrder + "|" + kdJenis)) {
+                dilewati++;
+                lewat.append("- ").append(noOrder).append(" / ").append(kdJenis)
+                     .append(" : baris kembar (rawat jalan & rawat inap), dikirim sekali saja\n");
+                continue;
+            }
+            if (nikPasien.length() != 16) {
+                dilewati++;
+                lewat.append("- ").append(noOrder).append(" : NIK pasien bukan 16 digit\n");
+                continue;
             }
 
-            /* ==========================
-               3. BUILD JSON IMAGING STUDY
-            ========================== */
-
-            json = "{"+
-                    "\"resourceType\":\"ImagingStudy\","+
-
-                    "\"identifier\":["+
-                    "{"+
-                    "\"system\":\"http://sys-ids.kemkes.go.id/acsn/"+orgId+"\","+
-                    "\"value\":\""+accessionNumber+"\""+
-                    "},"+
-                    "{"+
-                    "\"system\":\"urn:dicom:uid\","+
-                    "\"value\":\"urn:oid:"+studyUID+"\""+
-                    "}"+
-                    "],"+
-
-                    "\"status\":\"available\","+ 
-
-                    "\"modality\":["+
-                    "{"+
-                    "\"system\":\"http://dicom.nema.org/resources/ontology/DCM\","+
-                    "\"code\":\""+studyModality+"\""+
-                    "}"+
-                    "],"+
-
-                    "\"subject\":{"+
-                    "\"reference\":\"Patient/"+idPasien+"\""+
-                    "},"+
-
-                    "\"basedOn\":["+
-                    "{"+
-                    "\"reference\":\"ServiceRequest/"+idServiceRequest+"\""+
-                    "}"+
-                    "],"+
-
-                    "\"started\":\""+started+"\","+
-                    "\"numberOfSeries\":"+seriesNode.size()+","+
-                    "\"numberOfInstances\":"+totalInstance+","+
-                    "\"series\":["+jsonSeries+"]"+
-                    "}";
-
-            headers = new HttpHeaders();
-            headers.setContentType(MediaType.parseMediaType("application/fhir+json"));
-            headers.add("Authorization","Bearer "+api.TokenSatuSehat());
-
-            requestEntity = new HttpEntity(json, headers);
-
-            System.out.println("URL : "+link+"/ImagingStudy");
-            System.out.println("Request JSON : "+json);
-
-            String hasil =
-                    api.getRest().exchange(
-                            link+"/ImagingStudy",
-                            HttpMethod.POST,
-                            requestEntity,
-                            String.class
-                    ).getBody();
-
-            System.out.println("Result JSON : "+hasil);
-
-            JsonNode root = mapper.readTree(hasil);
-            String idImaging = root.path("id").asText();
-
-            if(!idImaging.equals("")){
-
-                if(Sequel.menyimpantf2(
-                        "satu_sehat_imagingstudy_radiologi",
-                        "?,?,?,?",
-                        "No.Order",
-                        4,
-                        new String[]{
-                                tbObat.getValueAt(i,9).toString(),
-                                tbObat.getValueAt(i,17).toString(),
-                                idServiceRequest,
-                                idImaging
-                        }
-                )==true){
-
-                    tbObat.setValueAt(idImaging,i,18);
-                    tbObat.setValueAt(false,i,0);
+            try {
+                String idPasien = cekViaSatuSehat.tampilIDPasien(nikPasien);
+                if (idPasien.equals("")) {
+                    gagal++;
+                    galat.append("- ").append(noOrder).append(" : IHS pasien tidak ditemukan\n");
+                    continue;
                 }
-            }
 
-        }catch(Exception e){
-            System.out.println("Notifikasi ImagingStudy : "+e);
+                orthancGalat = "";
+                JsonNode study = cariStudyOrthanc(noOrder, noRM, tanggalMinta);
+                if (study == null) {
+                    if (orthancGalat.equals("")) {
+                        dilewati++;
+                        lewat.append("- ").append(noOrder)
+                             .append(" : study tidak ditemukan di Orthanc (accession ")
+                             .append(noOrder).append(")\n");
+                    } else {
+                        gagal++;
+                        galat.append("- ").append(noOrder).append(" : ").append(orthancGalat).append("\n");
+                    }
+                    continue;
+                }
+
+                String jsonKirim = rakitImagingStudy(study, idPasien, idServiceRequest,
+                        noOrder, tanggalMinta);
+                if (jsonKirim.equals("")) {
+                    gagal++;
+                    galat.append("- ").append(noOrder).append(" : tanggal study tidak terbaca\n");
+                    continue;
+                }
+
+                headers = new HttpHeaders();
+                headers.setContentType(MediaType.parseMediaType("application/fhir+json"));
+                headers.add("Authorization", "Bearer " + api.TokenSatuSehat());
+                requestEntity = new HttpEntity(jsonKirim, headers);
+
+                System.out.println("URL : " + link + "/ImagingStudy");
+                System.out.println("Request JSON : " + jsonKirim);
+
+                String hasil;
+                try {
+                    hasil = api.getRest().exchange(link + "/ImagingStudy",
+                            HttpMethod.POST, requestEntity, String.class).getBody();
+                } catch (Exception e) {
+                    gagal++;
+                    String sebab = potong(pesanGalat(e), 500);
+                    galat.append("- ").append(noOrder).append(" : ").append(sebab).append("\n");
+                    System.out.println("    GAGAL: " + sebab);
+                    continue;
+                }
+                System.out.println("Result JSON : " + hasil);
+
+                root = mapper.readTree(hasil == null ? "{}" : hasil);
+                String idImaging = root.path("id").asText();
+                if (idImaging.equals("")) {
+                    gagal++;
+                    galat.append("- ").append(noOrder).append(" : respons tanpa id : ")
+                         .append(potong(hasil, 300)).append("\n");
+                    continue;
+                }
+
+                if (Sequel.menyimpantf2("satu_sehat_imagingstudy_radiologi", "?,?,?,?", "No.Order", 4,
+                        new String[]{noOrder, kdJenis, idServiceRequest, idImaging})) {
+                    tbObat.setValueAt(idImaging, i, 18);
+                    tbObat.setValueAt(false, i, 0);
+                    sukses++;
+                    System.out.println("    TERKIRIM: " + idImaging);
+                } else {
+                    gagal++;
+                    galat.append("- ").append(noOrder)
+                         .append(" : terkirim tapi gagal menyimpan ID lokal\n");
+                }
+            } catch (Exception e) {
+                gagal++;
+                galat.append("- ").append(noOrder).append(" : ")
+                     .append(potong(pesanGalat(e), 400)).append("\n");
+            }
+        }
+
+        System.out.println("=== SELESAI ImagingStudy | terkirim=" + sukses
+                + " gagal=" + gagal + " dilewati=" + dilewati + " ===");
+        if (lewat.length() > 0) {
+            System.out.println("--- Dilewati ---");
+            System.out.print(lewat);
+        }
+        if (galat.length() > 0) {
+            System.out.println("--- Gagal ---");
+            System.out.print(galat);
+        }
+    }//GEN-LAST:event_BtnKirimActionPerformed
+
+    /* Pesan galat Orthanc terakhir, supaya baris yang tidak menemukan study
+     * bisa dibedakan dari baris yang Orthanc-nya tidak bisa dihubungi. */
+    private String orthancGalat = "";
+
+    private String nz(Object o) {
+        return (o == null) ? "" : o.toString().trim();
+    }
+
+    private String potong(String teks, int maks) {
+        if (teks == null) {
+            return "";
+        }
+        return (teks.length() <= maks) ? teks : teks.substring(0, maks);
+    }
+
+    private String esc(String teks) {
+        if (teks == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(teks.length() + 16);
+        for (int k = 0; k < teks.length(); k++) {
+            char c = teks.charAt(k);
+            switch (c) {
+                case '"':  sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Ambil status + isi badan respons dari exception Spring, tanpa menyebut
+     * kelas versi tertentu (getStatusCode ada di Spring lama dan baru,
+     * getRawStatusCode sudah dihapus di Spring 6).
+     */
+    private String pesanGalat(Exception e) {
+        if (e == null) {
+            return "";
+        }
+        String status = "";
+        String body = "";
+        try {
+            Object v = e.getClass().getMethod("getStatusCode").invoke(e);
+            if (v != null) {
+                status = v.toString();
+            }
+        } catch (Exception abaikan) {
+            // bukan exception Spring
+        }
+        if (status.equals("")) {
+            try {
+                Object v = e.getClass().getMethod("getRawStatusCode").invoke(e);
+                if (v != null) {
+                    status = v.toString();
+                }
+            } catch (Exception abaikan) {
+                // tidak tersedia
+            }
+        }
+        try {
+            Object v = e.getClass().getMethod("getResponseBodyAsString").invoke(e);
+            if (v != null) {
+                body = v.toString();
+            }
+        } catch (Exception abaikan) {
+            // tidak tersedia
+        }
+
+        StringBuilder sb = new StringBuilder();
+        if (!status.equals("")) {
+            sb.append("HTTP ").append(status);
+        }
+        if (!body.equals("")) {
+            if (sb.length() > 0) {
+                sb.append(" ");
+            }
+            sb.append(body);
+        }
+        if (sb.length() == 0) {
+            sb.append(e.getClass().getSimpleName()).append(": ")
+              .append(e.getMessage() == null ? "" : e.getMessage());
+        }
+        return sb.toString();
+    }
+
+    /** URL Orthanc lengkap, port hanya ditambahkan kalau belum ada. */
+    private String urlOrthanc() {
+        String url = koneksiDB.URLORTHANC();
+        String port = koneksiDB.PORTORTHANC();
+        if (url == null) {
+            return "";
+        }
+        url = url.trim();
+        while (url.endsWith("/")) {
+            url = url.substring(0, url.length() - 1);
+        }
+        if (port == null || port.trim().equals("")) {
+            return url;
+        }
+        String tanpaSkema = url.contains("://") ? url.substring(url.indexOf("://") + 3) : url;
+        if (tanpaSkema.contains(":")) {
+            return url;
+        }
+        return url + ":" + port.trim();
+    }
+
+    /** Header Orthanc lengkap dengan Basic Auth dari setting koneksiDB. */
+    private HttpHeaders headersOrthanc() {
+        HttpHeaders h = new HttpHeaders();
+        h.setContentType(MediaType.APPLICATION_JSON);
+        try {
+            String dasar = koneksiDB.USERORTHANC() + ":" + koneksiDB.PASSORTHANC();
+            String token = java.util.Base64.getEncoder().encodeToString(dasar.getBytes("UTF-8"));
+            h.add("Authorization", "Basic " + token);
+        } catch (Exception e) {
+            System.out.println("Notif : gagal menyiapkan auth Orthanc : " + e);
+        }
+        return h;
+    }
+
+    /** GET ke Orthanc, null kalau gagal (alasan masuk ke orthancGalat). */
+    private JsonNode bacaOrthanc(String path) {
+        String url = urlOrthanc() + path;
+        try {
+            String hasil = api.getRest().exchange(url, HttpMethod.GET,
+                    new HttpEntity(headersOrthanc()), String.class).getBody();
+            return mapper.readTree(hasil == null ? "{}" : hasil);
+        } catch (Exception e) {
+            orthancGalat = "Orthanc " + url + " : " + potong(pesanGalat(e), 300);
+            System.out.println("    GAGAL Orthanc: " + orthancGalat);
+            return null;
         }
     }
-}
 
-    }//GEN-LAST:event_BtnKirimActionPerformed
+    /**
+     * Cari study di Orthanc.
+     *
+     * Pertama lewat AccessionNumber, karena itu yang menghubungkan order
+     * Khanza dengan study DICOM. Kalau tidak ketemu (banyak modalitas tidak
+     * mengirim accession), dicoba lagi lewat PatientID + StudyDate.
+     */
+    private JsonNode cariStudyOrthanc(String noOrder, String noRM, String tanggalMinta) {
+        JsonNode study = cariStudyOrthancSatu("{\"Level\":\"Study\",\"Expand\":true,\"Query\":{\"AccessionNumber\":\""
+                + esc(noOrder) + "\"}}");
+        if (study != null) {
+            System.out.println("    Study ditemukan lewat AccessionNumber " + noOrder);
+            return study;
+        }
+        String studyDate = "";
+        if (tanggalMinta.length() >= 10) {
+            studyDate = tanggalMinta.substring(0, 10).replaceAll("-", "");
+        }
+        if (!noRM.equals("") && studyDate.length() == 8) {
+            orthancGalat = "";
+            study = cariStudyOrthancSatu("{\"Level\":\"Study\",\"Expand\":true,\"Query\":{\"StudyDate\":\""
+                    + studyDate + "\",\"PatientID\":\"" + esc(noRM) + "\"}}");
+            if (study != null) {
+                System.out.println("    Study ditemukan lewat PatientID " + noRM + " tanggal " + studyDate);
+                return study;
+            }
+        }
+        return null;
+    }
+
+    private JsonNode cariStudyOrthancSatu(String queryJson) {
+        String url = urlOrthanc() + "/tools/find";
+        try {
+            System.out.println("    Orthanc : " + url + " | " + queryJson);
+            String hasil = api.getRest().exchange(url, HttpMethod.POST,
+                    new HttpEntity(queryJson, headersOrthanc()), String.class).getBody();
+            JsonNode akar = mapper.readTree(hasil == null ? "[]" : hasil);
+            if (akar.size() == 0) {
+                return null;
+            }
+            return akar.get(0);
+        } catch (Exception e) {
+            orthancGalat = "Orthanc " + url + " : " + potong(pesanGalat(e), 300);
+            System.out.println("    GAGAL Orthanc: " + orthancGalat);
+            return null;
+        }
+    }
+
+    /** StudyDate (yyyyMMdd) + StudyTime (HHmmss.fff) -> ISO 8601 +07:00. */
+    private String waktuStudi(String studyDate, String studyTime, String cadangan) {
+        String tanggal = "";
+        if (studyDate != null && studyDate.trim().length() >= 8) {
+            String d = studyDate.trim();
+            tanggal = d.substring(0, 4) + "-" + d.substring(4, 6) + "-" + d.substring(6, 8);
+        } else if (cadangan != null && cadangan.length() >= 10) {
+            tanggal = cadangan.substring(0, 10);
+        }
+        if (tanggal.equals("")) {
+            return "";
+        }
+
+        String jam = "";
+        if (studyTime != null && !studyTime.trim().equals("")) {
+            String t = studyTime.trim();
+            if (t.contains(".")) {
+                t = t.substring(0, t.indexOf('.'));
+            }
+            if (t.length() >= 6) {
+                jam = t.substring(0, 2) + ":" + t.substring(2, 4) + ":" + t.substring(4, 6);
+            } else if (t.length() == 4) {
+                jam = t.substring(0, 2) + ":" + t.substring(2, 4) + ":00";
+            }
+        }
+        if (jam.equals("") && cadangan != null && cadangan.length() >= 19) {
+            jam = cadangan.substring(11, 19);
+        }
+        if (jam.equals("")) {
+            jam = "00:00:00";
+        }
+        return tanggal + "T" + jam + "+07:00";
+    }
+
+    /**
+     * Rakit payload ImagingStudy dari satu study Orthanc.
+     *
+     * Instance diambil lewat ?expand supaya tidak perlu satu panggilan HTTP
+     * per slice. Kalau expand tidak tersedia, jatuh ke cara lama per
+     * instance.
+     *
+     * @return string kosong kalau tanggal study tidak bisa ditentukan
+     */
+    private String rakitImagingStudy(JsonNode study, String idPasien, String idServiceRequest,
+            String accessionNumber, String tanggalMinta) throws Exception {
+
+        JsonNode mainTags = study.path("MainDicomTags");
+        String studyUID = mainTags.path("StudyInstanceUID").asText();
+        String started = waktuStudi(mainTags.path("StudyDate").asText(),
+                mainTags.path("StudyTime").asText(), tanggalMinta);
+        if (started.equals("") || studyUID.equals("")) {
+            return "";
+        }
+
+        JsonNode seriesNode = study.path("Series");
+        StringBuilder jsonSeries = new StringBuilder();
+        java.util.Set<String> modalitas = new java.util.LinkedHashSet<String>();
+        int totalInstance = 0;
+        int jumlahSeries = 0;
+
+        for (int s = 0; s < seriesNode.size(); s++) {
+            String seriesID = seriesNode.get(s).asText();
+            JsonNode seriesRoot = bacaOrthanc("/series/" + seriesID);
+            if (seriesRoot == null) {
+                continue;
+            }
+            String seriesUID = seriesRoot.path("MainDicomTags").path("SeriesInstanceUID").asText();
+            String modality = seriesRoot.path("MainDicomTags").path("Modality").asText();
+            if (modality.equals("")) {
+                modality = "OT";
+            }
+            modalitas.add(modality);
+
+            JsonNode instNode = bacaOrthanc("/series/" + seriesID + "/instances?expand");
+            if (instNode == null) {
+                continue;
+            }
+
+            StringBuilder jsonInstance = new StringBuilder();
+            int jumlahInstance = 0;
+            for (int x = 0; x < instNode.size(); x++) {
+                JsonNode inst = instNode.get(x);
+                String sopUID = inst.path("MainDicomTags").path("SOPInstanceUID").asText();
+                String sopClass = inst.path("MainDicomTags").path("SOPClassUID").asText();
+
+                if (sopUID.equals("")) {
+                    /* expand tidak tersedia: ambil satu per satu seperti versi lama */
+                    String instId = inst.path("ID").asText();
+                    if (instId.equals("")) {
+                        continue;
+                    }
+                    JsonNode detail = bacaOrthanc("/instances/" + instId);
+                    if (detail == null) {
+                        continue;
+                    }
+                    sopUID = detail.path("MainDicomTags").path("SOPInstanceUID").asText();
+                    sopClass = detail.path("MainDicomTags").path("SOPClassUID").asText();
+                }
+                if (sopUID.equals("")) {
+                    continue;
+                }
+                if (sopClass.equals("")) {
+                    sopClass = "1.2.840.10008.5.1.4.1.1.7";
+                }
+
+                if (jsonInstance.length() > 0) {
+                    jsonInstance.append(",");
+                }
+                jsonInstance.append("{")
+                           .append("\"uid\":\"").append(esc(sopUID)).append("\",")
+                           .append("\"sopClass\":{")
+                           .append("\"system\":\"urn:ietf:rfc:3986\",")
+                           .append("\"code\":\"urn:oid:").append(esc(sopClass)).append("\"")
+                           .append("},")
+                           .append("\"number\":").append(x + 1)
+                           .append("}");
+                jumlahInstance++;
+                totalInstance++;
+            }
+
+            if (jumlahInstance == 0) {
+                continue;
+            }
+
+            if (jsonSeries.length() > 0) {
+                jsonSeries.append(",");
+            }
+            jumlahSeries++;
+            jsonSeries.append("{")
+                      .append("\"uid\":\"").append(esc(seriesUID)).append("\",")
+                      .append("\"number\":").append(jumlahSeries).append(",")
+                      .append("\"modality\":{")
+                      .append("\"system\":\"http://dicom.nema.org/resources/ontology/DCM\",")
+                      .append("\"code\":\"").append(esc(modality)).append("\"")
+                      .append("},")
+                      .append("\"numberOfInstances\":").append(jumlahInstance).append(",")
+                      .append("\"started\":\"").append(started).append("\",")
+                      .append("\"instance\":[").append(jsonInstance).append("]")
+                      .append("}");
+        }
+
+        if (jumlahSeries == 0) {
+            return "";
+        }
+
+        StringBuilder modalitasJson = new StringBuilder();
+        for (String m : modalitas) {
+            if (modalitasJson.length() > 0) {
+                modalitasJson.append(",");
+            }
+            modalitasJson.append("{\"system\":\"http://dicom.nema.org/resources/ontology/DCM\",\"code\":\"")
+                         .append(esc(m)).append("\"}");
+        }
+
+        StringBuilder j = new StringBuilder();
+        j.append("{");
+        j.append("\"resourceType\":\"ImagingStudy\",");
+        j.append("\"identifier\":[");
+        j.append("{\"system\":\"http://sys-ids.kemkes.go.id/acsn/").append(esc(koneksiDB.IDSATUSEHAT()))
+         .append("\",\"value\":\"").append(esc(accessionNumber)).append("\"},");
+        j.append("{\"system\":\"urn:dicom:uid\",\"value\":\"urn:oid:").append(esc(studyUID)).append("\"}");
+        j.append("],");
+        j.append("\"status\":\"available\",");
+        j.append("\"modality\":[").append(modalitasJson).append("],");
+        j.append("\"subject\":{\"reference\":\"Patient/").append(esc(idPasien)).append("\"},");
+        j.append("\"basedOn\":[{\"reference\":\"ServiceRequest/").append(esc(idServiceRequest)).append("\"}],");
+        j.append("\"started\":\"").append(started).append("\",");
+        j.append("\"numberOfSeries\":").append(jumlahSeries).append(",");
+        j.append("\"numberOfInstances\":").append(totalInstance).append(",");
+        j.append("\"series\":[").append(jsonSeries).append("]");
+        j.append("}");
+        return j.toString();
+    }
+
+
 
     private void ppPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppPilihSemuaActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
@@ -841,6 +1130,10 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
             Valid.pindah(evt, BtnPrint, BtnKeluar);
         }
     }//GEN-LAST:event_BtnAllKeyPressed
+
+    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbStatusActionPerformed
 
     /**
     * @param args the command line arguments
@@ -870,10 +1163,12 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
     private widget.editorpane LoadHTML;
     private widget.ScrollPane Scroll;
     private widget.TextBox TCari;
+    private widget.ComboBox cmbStatus;
     private widget.InternalFrame internalFrame1;
     private widget.Label jLabel15;
     private widget.Label jLabel16;
     private widget.Label jLabel17;
+    private widget.Label jLabel18;
     private widget.Label jLabel7;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPopupMenu jPopupMenu1;
@@ -888,39 +1183,78 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
    private void tampil() {
     Valid.tabelKosong(tabMode);
     try {
+        String queryRalan
+                = "select reg_periksa.no_rawat, reg_periksa.no_rkm_medis, pasien.nm_pasien, pasien.no_ktp, "
+                + "reg_periksa.kd_dokter, pegawai.nama, pegawai.no_ktp as ktpdokter, "
+                + "satu_sehat_encounter.id_encounter, permintaan_radiologi.noorder, "
+                + "permintaan_radiologi.tgl_permintaan, permintaan_radiologi.jam_permintaan, "
+                + "permintaan_radiologi.diagnosa_klinis, jns_perawatan_radiologi.nm_perawatan, "
+                + "satu_sehat_mapping_radiologi.code, satu_sehat_mapping_radiologi.system, "
+                + "satu_sehat_mapping_radiologi.display, "
+                + "ifnull(satu_sehat_servicerequest_radiologi.id_servicerequest,'') as id_servicerequest, "
+                + "permintaan_pemeriksaan_radiologi.kd_jenis_prw, "
+                + "ifnull(satu_sehat_imagingstudy_radiologi.id_imaging,'') as id_imaging "
+                + "from reg_periksa "
+                + "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "
+                + "inner join pegawai on pegawai.nik=reg_periksa.kd_dokter "
+                + "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "
+                + "inner join permintaan_radiologi on permintaan_radiologi.no_rawat=reg_periksa.no_rawat "
+                + "inner join permintaan_pemeriksaan_radiologi on permintaan_pemeriksaan_radiologi.noorder=permintaan_radiologi.noorder "
+                + "inner join jns_perawatan_radiologi on jns_perawatan_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "
+                + "inner join satu_sehat_mapping_radiologi on satu_sehat_mapping_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw "
+                + "left join satu_sehat_servicerequest_radiologi on satu_sehat_servicerequest_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "
+                + "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "
+                + "left join satu_sehat_imagingstudy_radiologi on satu_sehat_imagingstudy_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "
+                + "and satu_sehat_imagingstudy_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "
+                + "where exists (select 1 from mutasi_berkas "
+                + "where mutasi_berkas.no_rawat=reg_periksa.no_rawat "
+                + "and mutasi_berkas.kembali >= ? "
+                + "and mutasi_berkas.kembali < date_add(?, interval 1 day)) "
+                + (TCari.getText().equals("") ? ""
+                : "and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "
+                + "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.nama like ? or "
+                + "jns_perawatan_radiologi.nm_perawatan like ? or satu_sehat_mapping_radiologi.code like ? or permintaan_radiologi.noorder like ?)");
+     
+        String queryRanap
+                = "select reg_periksa.no_rawat, reg_periksa.no_rkm_medis, pasien.nm_pasien, pasien.no_ktp, "
+                + "reg_periksa.kd_dokter, pegawai.nama, pegawai.no_ktp as ktpdokter, "
+                + "satu_sehat_encounter.id_encounter, permintaan_radiologi.noorder, "
+                + "permintaan_radiologi.tgl_permintaan, permintaan_radiologi.jam_permintaan, "
+                + "permintaan_radiologi.diagnosa_klinis, jns_perawatan_radiologi.nm_perawatan, "
+                + "satu_sehat_mapping_radiologi.code, satu_sehat_mapping_radiologi.system, "
+                + "satu_sehat_mapping_radiologi.display, "
+                + "ifnull(satu_sehat_servicerequest_radiologi.id_servicerequest,'') as id_servicerequest, "
+                + "permintaan_pemeriksaan_radiologi.kd_jenis_prw, "
+                + "ifnull(satu_sehat_imagingstudy_radiologi.id_imaging,'') as id_imaging "
+                + "from reg_periksa "
+                + "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "
+                + "inner join pegawai on pegawai.nik=reg_periksa.kd_dokter "
+                + "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat "
+                + "inner join permintaan_radiologi on permintaan_radiologi.no_rawat=reg_periksa.no_rawat "
+                + "inner join permintaan_pemeriksaan_radiologi on permintaan_pemeriksaan_radiologi.noorder=permintaan_radiologi.noorder "
+                + "inner join jns_perawatan_radiologi on jns_perawatan_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "
+                + "inner join satu_sehat_mapping_radiologi on satu_sehat_mapping_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw "
+                + "left join satu_sehat_servicerequest_radiologi on satu_sehat_servicerequest_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "
+                + "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "
+                + "left join satu_sehat_imagingstudy_radiologi on satu_sehat_imagingstudy_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder "
+                + "and satu_sehat_imagingstudy_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw "
+                + "where exists (select 1 from kamar_inap "
+                + "where kamar_inap.no_rawat=reg_periksa.no_rawat "
+                + "and kamar_inap.tgl_keluar between ? and ?)";
+        
+        // Add conditions based on cmbStatus selection
+            if (cmbStatus.getSelectedItem().toString().equals("Terkirim")) {
+                queryRalan += " and satu_sehat_imagingstudy_radiologi.id_imaging IS NOT NULL";
+                queryRanap += " and satu_sehat_imagingstudy_radiologi.id_imaging IS NOT NULL";
+            }
 
-        /* =======================
-           RAWAT JALAN
-        ======================= */
-        ps = koneksi.prepareStatement(
-            "select reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp," +
-            "reg_periksa.kd_dokter,pegawai.nama,pegawai.no_ktp as ktpdokter," +
-            "satu_sehat_encounter.id_encounter,permintaan_radiologi.noorder," +
-            "permintaan_radiologi.tgl_permintaan,permintaan_radiologi.jam_permintaan," +
-            "permintaan_radiologi.diagnosa_klinis,jns_perawatan_radiologi.nm_perawatan," +
-            "satu_sehat_mapping_radiologi.code,satu_sehat_mapping_radiologi.system," +
-            "satu_sehat_mapping_radiologi.display," +
-            "ifnull(satu_sehat_servicerequest_radiologi.id_servicerequest,'') as id_servicerequest," +
-            "permintaan_pemeriksaan_radiologi.kd_jenis_prw," +
-            "ifnull(satu_sehat_imagingstudy_radiologi.id_imaging,'') as id_imaging " +
-            "from reg_periksa " +
-            "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
-            "inner join pegawai on pegawai.nik=reg_periksa.kd_dokter " +
-            "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat " +
-            "inner join permintaan_radiologi on permintaan_radiologi.no_rawat=reg_periksa.no_rawat " +
-            "inner join permintaan_pemeriksaan_radiologi on permintaan_pemeriksaan_radiologi.noorder=permintaan_radiologi.noorder " +
-            "inner join jns_perawatan_radiologi on jns_perawatan_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw " +
-            "inner join satu_sehat_mapping_radiologi on satu_sehat_mapping_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw " +
-            "left join satu_sehat_servicerequest_radiologi on satu_sehat_servicerequest_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder " +
-            "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw " +
-            "left join satu_sehat_imagingstudy_radiologi on satu_sehat_imagingstudy_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder " +
-            "and satu_sehat_imagingstudy_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw " +
-            "inner join mutasi_berkas on mutasi_berkas.no_rawat=reg_periksa.no_rawat " +
-            "where date_format(mutasi_berkas.kembali,'%Y-%m-%d') between ? and ? " +
-            (TCari.getText().equals("") ? "" :
-            "and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or " +
-            "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.nama like ? or " +
-            "jns_perawatan_radiologi.nm_perawatan like ? or satu_sehat_mapping_radiologi.code like ? or permintaan_radiologi.noorder like ?)"));
+            if (cmbStatus.getSelectedItem().toString().equals("Belum Terkirim")) {
+                queryRalan += " and satu_sehat_imagingstudy_radiologi.id_imaging IS NULL";
+                queryRanap += " and satu_sehat_imagingstudy_radiologi.id_imaging IS NULL";
+            }
+
+            // Prepare and execute the query for Ralan
+            ps = koneksi.prepareStatement(queryRalan);
 
         ps.setString(1, Valid.SetTgl(DTPCari1.getSelectedItem() + ""));
         ps.setString(2, Valid.SetTgl(DTPCari2.getSelectedItem() + ""));
@@ -960,35 +1294,9 @@ public final class SatuSehatKirimImageStudyRadiologi extends javax.swing.JDialog
         ps.close();
 
 
-        /* =======================
-           RAWAT INAP
-        ======================= */
-        ps = koneksi.prepareStatement(
-            "select reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp," +
-            "reg_periksa.kd_dokter,pegawai.nama,pegawai.no_ktp as ktpdokter," +
-            "satu_sehat_encounter.id_encounter,permintaan_radiologi.noorder," +
-            "permintaan_radiologi.tgl_permintaan,permintaan_radiologi.jam_permintaan," +
-            "permintaan_radiologi.diagnosa_klinis,jns_perawatan_radiologi.nm_perawatan," +
-            "satu_sehat_mapping_radiologi.code,satu_sehat_mapping_radiologi.system," +
-            "satu_sehat_mapping_radiologi.display," +
-            "ifnull(satu_sehat_servicerequest_radiologi.id_servicerequest,'') as id_servicerequest," +
-            "permintaan_pemeriksaan_radiologi.kd_jenis_prw," +
-            "ifnull(satu_sehat_imagingstudy_radiologi.id_imaging,'') as id_imaging " +
-            "from reg_periksa " +
-            "inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis " +
-            "inner join pegawai on pegawai.nik=reg_periksa.kd_dokter " +
-            "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat " +
-            "inner join permintaan_radiologi on permintaan_radiologi.no_rawat=reg_periksa.no_rawat " +
-            "inner join permintaan_pemeriksaan_radiologi on permintaan_pemeriksaan_radiologi.noorder=permintaan_radiologi.noorder " +
-            "inner join jns_perawatan_radiologi on jns_perawatan_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw " +
-            "inner join satu_sehat_mapping_radiologi on satu_sehat_mapping_radiologi.kd_jenis_prw=jns_perawatan_radiologi.kd_jenis_prw " +
-            "left join satu_sehat_servicerequest_radiologi on satu_sehat_servicerequest_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder " +
-            "and satu_sehat_servicerequest_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw " +
-            "left join satu_sehat_imagingstudy_radiologi on satu_sehat_imagingstudy_radiologi.noorder=permintaan_pemeriksaan_radiologi.noorder " +
-            "and satu_sehat_imagingstudy_radiologi.kd_jenis_prw=permintaan_pemeriksaan_radiologi.kd_jenis_prw " +
-            "inner join kamar_inap on kamar_inap.no_rawat=reg_periksa.no_rawat " +
-            "where kamar_inap.tgl_keluar between ? and ?");
-
+        
+        ps = koneksi.prepareStatement(queryRanap);
+        
         ps.setString(1, Valid.SetTgl(DTPCari1.getSelectedItem() + ""));
         ps.setString(2, Valid.SetTgl(DTPCari2.getSelectedItem() + ""));
 

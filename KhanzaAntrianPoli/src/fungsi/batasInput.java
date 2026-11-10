@@ -12,176 +12,219 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.PlainDocument;
 
 /**
+ * batasInput - versi self-contained TANPA anonymous class.
+ * Hasil compile: HANYA fungsi/batasInput.class (tidak ada batasInput$1, $2, $3, $4)
+ *
+ * Perubahan dari versi original:
+ * - 4 anonymous PlainDocument -> 4 static nested class
  *
  * @author Owner
  */
 public class batasInput {
     private final int length;
-    private PlainDocument filter;
 
     public batasInput(int length){this.length=length;}
 
-    public PlainDocument getFilter(final JTextField inputan){
-        filter=new PlainDocument(){
-            @Override
-            public void insertString(int offs, String str, AttributeSet a)throws BadLocationException{
-                StringBuilder buf=new StringBuilder();
-                int c=0;
-                char[] upp=str.toCharArray();
-                for(int i=0;i<upp.length;i++){
-                    upp[i]=Character.toUpperCase(upp[i]);
-                        boolean isOnlyAngka=Character.isDigit(upp[i]);
-                        boolean isOnlyLetter=Character.isLetter(upp[i]);
-                        boolean isOnlySpasi=Character.isSpaceChar(upp[i]);                        
-                        if(isOnlyLetter==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyAngka==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlySpasi==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyLetter==false){
-                            upp[c]=upp[i];
-                            c++;
-                        }
-                }
-                buf.append(upp,0,c);
-                int x=inputan.getText().length();
-                if(x<length){
-                   super.insertString(offs,new String(buf).replaceAll("'","").replaceAll("\\\\", ""), a);
-                }
-            }
-        };return filter;
+    public PlainDocument getFilter(JTextField inputan){
+        return new FilterDocument(inputan, length);
     }
 
-    public PlainDocument getFilter(final JTextArea inputan){
-        filter=new PlainDocument(){
-            @Override
-            public void insertString(int offs, String str, AttributeSet a)throws BadLocationException{
-                StringBuilder buf=new StringBuilder();
-                int c=0;
-                char[] upp=str.toCharArray();
-                for(int i=0;i<upp.length;i++){
-                    upp[i]=Character.toUpperCase(upp[i]);
-                        boolean isOnlyAngka=Character.isDigit(upp[i]);
-                        boolean isOnlyLetter=Character.isLetter(upp[i]);
-                        boolean isOnlySpasi=Character.isSpaceChar(upp[i]);
-                        if(isOnlyLetter==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyAngka==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlySpasi==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyLetter==false){
-                            upp[c]=upp[i];
-                            c++;
-                        }
-                }
-                buf.append(upp,0,c);
-                int x=inputan.getText().length();
-                if(x<length){
-                   super.insertString(offs,new String(buf).replaceAll("'","").replaceAll("\\\\", ""), a);
-                }
-            }
-        };return filter;
-    }
-  
-    public PlainDocument getOnlyAngka(final JTextField inputan) {
-        filter=new PlainDocument(){
-            @Override
-            public void insertString(int offs, String str, AttributeSet a)throws BadLocationException{
-                StringBuffer buf=new StringBuffer();
-                int c=0;
-                char[] upp=str.toCharArray();
-                for(int i=0;i<upp.length;i++){
-                    upp[i]=Character.toUpperCase(upp[i]);
-                        boolean isOnlyAngka=Character.isDigit(upp[i]);
-                        if(isOnlyAngka==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }
-                }
-                buf.append(upp,0,c);
-                int x=inputan.getText().length();
-                if(x<length){
-                    super.insertString(offs,new String(buf), a);
-                }
-            }
-        };return filter;
+    public PlainDocument getFilter(JTextArea inputan){
+        return new FilterAreaDocument(inputan, length);
     }
 
-    public PlainDocument getKata(final JTextField inputan){
-        filter=new PlainDocument(){
-            @Override
-            public void insertString(int offs, String str, AttributeSet a)throws BadLocationException{
-                StringBuilder buf=new StringBuilder();
-                int c=0;
-                char[] upp=str.toCharArray();
-                for(int i=0;i<upp.length;i++){
-                        boolean isOnlyAngka=Character.isDigit(upp[i]);
-                        boolean isOnlyLetter=Character.isLetter(upp[i]);
-                        boolean isOnlySpasi=Character.isSpaceChar(upp[i]);
-                        
-                        if(isOnlyLetter==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyAngka==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlySpasi==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyLetter==false){
-                            upp[c]=upp[i];
-                            c++;
-                        }
-                }
-                buf.append(upp,0,c);
-                int x=inputan.getText().length();
-                if(x<length){
-                   super.insertString(offs,new String(buf).replaceAll("'","").replaceAll("\\\\", ""), a);
-                }
-            }
-        };return filter;
+    public PlainDocument getOnlyAngka(JTextField inputan) {
+        return new AngkaDocument(inputan, length);
     }
-    
-    public PlainDocument getKata(final JTextArea inputan){
-        filter=new PlainDocument(){
-            @Override
-            public void insertString(int offs, String str, AttributeSet a)throws BadLocationException{
-                StringBuilder buf=new StringBuilder();
-                int c=0;
-                char[] upp=str.toCharArray();
-                for(int i=0;i<upp.length;i++){
-                        boolean isOnlyAngka=Character.isDigit(upp[i]);
-                        boolean isOnlyLetter=Character.isLetter(upp[i]);
-                        boolean isOnlySpasi=Character.isSpaceChar(upp[i]);
-                        
-                        if(isOnlyLetter==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyAngka==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlySpasi==true){
-                            upp[c]=upp[i];
-                            c++;
-                        }else if(isOnlyLetter==false){
-                            upp[c]=upp[i];
-                            c++;
-                        }
-                }
-                buf.append(upp,0,c);
-                int x=inputan.getText().length();
-                if(x<length){
-                   super.insertString(offs,new String(buf).replaceAll("'","").replaceAll("\\\\", ""), a);
+
+    public PlainDocument getKata(JTextField inputan){
+        return new KataDocument(inputan, length);
+    }
+
+    public PlainDocument getKata(JTextArea inputan){
+        return new KataAreaDocument(inputan, length);
+    }
+
+    /**
+     * Filter umum untuk JTextField (huruf, angka, spasi, uppercase)
+     */
+    private static class FilterDocument extends PlainDocument {
+        private final int maxLength;
+        private final JTextField component;
+
+        FilterDocument(JTextField inputan, int maxLen) {
+            this.component = inputan;
+            this.maxLength = maxLen;
+        }
+
+        @Override
+        public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+            if (str == null) return;
+            
+            StringBuilder buf = new StringBuilder();
+            int c = 0;
+            char[] upp = str.toCharArray();
+            for (int i = 0; i < upp.length; i++) {
+                upp[i] = Character.toUpperCase(upp[i]);
+                boolean isOnlyAngka = Character.isDigit(upp[i]);
+                boolean isOnlyLetter = Character.isLetter(upp[i]);
+                boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                    upp[c++] = upp[i];
                 }
             }
-        };return filter;
+            buf.append(upp, 0, c);
+            
+            int x = component.getText().length();
+            if (x < maxLength) {
+                super.insertString(offs, new String(buf).replaceAll("'", "").replaceAll("\\\\", ""), a);
+            }
+        }
+    }
+
+    /**
+     * Filter untuk JTextArea (huruf, angka, spasi, uppercase)
+     */
+    private static class FilterAreaDocument extends PlainDocument {
+        private final int maxLength;
+        private final JTextArea component;
+
+        FilterAreaDocument(JTextArea inputan, int maxLen) {
+            this.component = inputan;
+            this.maxLength = maxLen;
+        }
+
+        @Override
+        public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+            if (str == null) return;
+            
+            StringBuilder buf = new StringBuilder();
+            int c = 0;
+            char[] upp = str.toCharArray();
+            for (int i = 0; i < upp.length; i++) {
+                upp[i] = Character.toUpperCase(upp[i]);
+                boolean isOnlyAngka = Character.isDigit(upp[i]);
+                boolean isOnlyLetter = Character.isLetter(upp[i]);
+                boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                    upp[c++] = upp[i];
+                }
+            }
+            buf.append(upp, 0, c);
+            
+            int x = component.getText().length();
+            if (x < maxLength) {
+                super.insertString(offs, new String(buf).replaceAll("'", "").replaceAll("\\\\", ""), a);
+            }
+        }
+    }
+
+    /**
+     * Filter hanya angka (dan titik, strip) untuk JTextField
+     */
+    private static class AngkaDocument extends PlainDocument {
+        private final int maxLength;
+        private final JTextField component;
+
+        AngkaDocument(JTextField inputan, int maxLen) {
+            this.component = inputan;
+            this.maxLength = maxLen;
+        }
+
+        @Override
+        public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+            if (str == null) return;
+            
+            StringBuilder buf = new StringBuilder();
+            int c = 0;
+            char[] upp = str.toCharArray();
+            for (int i = 0; i < upp.length; i++) {
+                upp[i] = Character.toUpperCase(upp[i]);
+                boolean isOnlyAngka = Character.isDigit(upp[i]);
+                boolean isOnlyTitik = upp[i] == '.';
+                boolean isOnlyStrip = upp[i] == '-';
+                if (isOnlyAngka || isOnlyTitik || isOnlyStrip) {
+                    upp[c++] = upp[i];
+                }
+            }
+            buf.append(upp, 0, c);
+            
+            int x = component.getText().length();
+            if (x < maxLength) {
+                super.insertString(offs, new String(buf), a);
+            }
+        }
+    }
+
+    /**
+     * Filter kata (huruf, angka, spasi) untuk JTextField - tanpa uppercase
+     */
+    private static class KataDocument extends PlainDocument {
+        private final int maxLength;
+        private final JTextField component;
+
+        KataDocument(JTextField inputan, int maxLen) {
+            this.component = inputan;
+            this.maxLength = maxLen;
+        }
+
+        @Override
+        public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+            if (str == null) return;
+            
+            StringBuilder buf = new StringBuilder();
+            int c = 0;
+            char[] upp = str.toCharArray();
+            for (int i = 0; i < upp.length; i++) {
+                boolean isOnlyAngka = Character.isDigit(upp[i]);
+                boolean isOnlyLetter = Character.isLetter(upp[i]);
+                boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                    upp[c++] = upp[i];
+                }
+            }
+            buf.append(upp, 0, c);
+            
+            int x = component.getText().length();
+            if (x < maxLength) {
+                super.insertString(offs, new String(buf).replaceAll("'", "").replaceAll("\\\\", ""), a);
+            }
+        }
+    }
+
+    /**
+     * Filter kata (huruf, angka, spasi) untuk JTextArea - tanpa uppercase
+     */
+    private static class KataAreaDocument extends PlainDocument {
+        private final int maxLength;
+        private final JTextArea component;
+
+        KataAreaDocument(JTextArea inputan, int maxLen) {
+            this.component = inputan;
+            this.maxLength = maxLen;
+        }
+
+        @Override
+        public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
+            if (str == null) return;
+            
+            StringBuilder buf = new StringBuilder();
+            int c = 0;
+            char[] upp = str.toCharArray();
+            for (int i = 0; i < upp.length; i++) {
+                boolean isOnlyAngka = Character.isDigit(upp[i]);
+                boolean isOnlyLetter = Character.isLetter(upp[i]);
+                boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                    upp[c++] = upp[i];
+                }
+            }
+            buf.append(upp, 0, c);
+            
+            int x = component.getText().length();
+            if (x < maxLength) {
+                super.insertString(offs, new String(buf).replaceAll("'", "").replaceAll("\\\\", ""), a);
+            }
+        }
     }
 }

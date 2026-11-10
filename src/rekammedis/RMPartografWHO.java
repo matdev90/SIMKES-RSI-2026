@@ -138,6 +138,7 @@ public final class RMPartografWHO extends javax.swing.JDialog {
     private widget.ComboBox Jam, Menit, Detik;  // Sesuai method jam()
     private widget.CekBox ChkKejadian;  // Toggle otomatis
     private javax.swing.Timer timer;  // Timer management
+    private javax.swing.SwingWorker<String[], Void> printWorker;
 
     private widget.TextBox BeratPlasenta;
     private widget.ComboBox JenisPerdarahan, KondisiUterus, TindakanKala3;
@@ -584,200 +585,132 @@ public final class RMPartografWHO extends javax.swing.JDialog {
 
     private void setupBtnGrafik() {
         BtnGrafik = new widget.Button();
-        BtnGrafik.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png")));
-        BtnGrafik.setMnemonic('G');
-        BtnGrafik.setText("Grafik Partograf WHO");
-        BtnGrafik.setToolTipText("Alt+G - Tampilkan Grafik Partograf WHO");
-        BtnGrafik.setName("BtnGrafik");
-        BtnGrafik.setPreferredSize(new java.awt.Dimension(180, 30));
-        BtnGrafik.addActionListener(evt -> BtnGrafikActionPerformed(evt));
+        BtnGrafik.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/34.png")));
+        BtnGrafik.setMnemonic('G'); BtnGrafik.setText("Grafik"); BtnGrafik.setToolTipText("Alt+G");
+        BtnGrafik.setPreferredSize(new java.awt.Dimension(120, 30));
+        BtnGrafik.addActionListener(new java.awt.event.ActionListener() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent evt) {
+                if (TNoRw.getText().trim().equals("")) {
+                    JOptionPane.showMessageDialog(null, "Pilih data pasien terlebih dahulu!");
+                } else if (TPasien.getText().trim().equals("")) {
+                    JOptionPane.showMessageDialog(null, "Data pasien tidak lengkap!");
+                } else {
+                    try {
+                        GrafikPartografWHO grafik = new GrafikPartografWHO(null, false,
+                                TNoRw.getText().trim(), TPasien.getText(), Umur.getText(), TPetugas.getText());
+                        grafik.setLocationRelativeTo(null);
+                        grafik.setVisible(true);
+                    } catch (Exception ex) {
+                        System.out.println("Error membuka grafik: " + ex);
+                        JOptionPane.showMessageDialog(null, "Error membuka grafik: " + ex.getMessage());
+                    }
+                }
+            }
+        });
+        panelGlass8.add(BtnGrafik, Math.max(0, panelGlass8.getComponentCount() - 1));
+    }
 
-        // Tambahkan ke panel kontrol (sesuaikan nama panel Anda)
-        panelGlass8.add(BtnGrafik);
+    private widget.Label partografLabel(String text) {
+        widget.Label label = new widget.Label();
+        label.setText(text);
+        label.setFont(new java.awt.Font("Tahoma", java.awt.Font.PLAIN, 11));
+        return label;
+    }
+
+    private void partografAdd(javax.swing.JPanel panel, java.awt.Component component, int x, int y,
+            int width, double weightx, boolean expandVertical) {
+        java.awt.GridBagConstraints constraints = new java.awt.GridBagConstraints();
+        constraints.gridx = x;
+        constraints.gridy = y;
+        constraints.gridwidth = width;
+        constraints.weightx = weightx;
+        constraints.weighty = expandVertical ? 1 : 0;
+        constraints.fill = expandVertical ? java.awt.GridBagConstraints.BOTH : java.awt.GridBagConstraints.HORIZONTAL;
+        constraints.anchor = java.awt.GridBagConstraints.WEST;
+        constraints.insets = new java.awt.Insets(3, 4, 3, 4);
+        panel.add(component, constraints);
+    }
+
+    private widget.Label partografSectionLabel(String text) {
+        widget.Label label = partografLabel(text);
+        label.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 11));
+        label.setForeground(new java.awt.Color(0, 102, 0));
+        return label;
     }
 
     private void setupDataPasienSection() {
-        FormInput3 = new widget.PanelBiasa();
-        FormInput3.setName("FormInput3");
-        FormInput3.setPreferredSize(new java.awt.Dimension(1200, 110)); // Increased height
-        FormInput3.setLayout(null);
-
-        // Row 1: No.Rawat, No.RM, Nama Pasien
-        jLabel3 = new widget.Label();
-        jLabel3.setText("No.Rawat :");
-        jLabel3.setName("jLabel3");
-        FormInput3.add(jLabel3);
-        jLabel3.setBounds(0, 10, 70, 23);
-
-        TNoRw = new widget.TextBox();
-        TNoRw.setHighlighter(null);
-        TNoRw.setName("TNoRw");
+        FormInput3 = new widget.PanelBiasa(); FormInput3.setName("FormInput3");
+        FormInput3.setBorder(javax.swing.BorderFactory.createTitledBorder(
+                javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 210)),
+                " Data Pasien & Waktu Observasi ", 0, 0,
+                new java.awt.Font("Tahoma", java.awt.Font.PLAIN, 11), new java.awt.Color(50, 70, 50)));
+        FormInput3.setLayout(new java.awt.GridBagLayout());
+        FormInput3.setPreferredSize(new java.awt.Dimension(1150, 126));
+        jLabel3 = partografLabel("No.Rawat :"); jLabel3.setName("jLabel3");
+        TNoRw = new widget.TextBox(); TNoRw.setHighlighter(null); TNoRw.setName("TNoRw");
         TNoRw.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                TNoRwKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { TNoRwKeyPressed(evt); }
         });
-        FormInput3.add(TNoRw);
-        TNoRw.setBounds(74, 10, 125, 23);
-
-        jLabel4 = new widget.Label();
-        jLabel4.setText("No.RM :");
-        jLabel4.setName("jLabel4");
-        FormInput3.add(jLabel4);
-        jLabel4.setBounds(205, 10, 50, 23);
-
-        TNoRM = new widget.TextBox();
-        TNoRM.setEditable(false);
-        TNoRM.setHighlighter(null);
-        TNoRM.setName("TNoRM");
-        FormInput3.add(TNoRM);
-        TNoRM.setBounds(260, 10, 80, 23);
-
-        jLabel5 = new widget.Label();
-        jLabel5.setText("Nama Pasien :");
-        jLabel5.setName("jLabel5");
-        FormInput3.add(jLabel5);
-        jLabel5.setBounds(345, 10, 85, 23);
-
-        TPasien = new widget.TextBox();
-        TPasien.setEditable(false);
-        TPasien.setHighlighter(null);
-        TPasien.setName("TPasien");
-        FormInput3.add(TPasien);
-        TPasien.setBounds(435, 10, 300, 23);
-
-        // Row 2: Tanggal Lahir, Umur
-        jLabel6 = new widget.Label();
-        jLabel6.setText("Tanggal Lahir :");
-        jLabel6.setName("jLabel6");
-        FormInput3.add(jLabel6);
-        jLabel6.setBounds(0, 40, 90, 23);
-
-        TglLahir = new widget.TextBox();
-        TglLahir.setEditable(false);
-        TglLahir.setHighlighter(null);
-        TglLahir.setName("TglLahir");
-        FormInput3.add(TglLahir);
-        TglLahir.setBounds(95, 40, 100, 23);
-
-        jLabel7 = new widget.Label();
-        jLabel7.setText("Umur :");
-        jLabel7.setName("jLabel7");
-        FormInput3.add(jLabel7);
-        jLabel7.setBounds(205, 40, 50, 23);
-
-        Umur = new widget.TextBox();
-        Umur.setEditable(false);
-        Umur.setHighlighter(null);
-        Umur.setName("Umur");
-        FormInput3.add(Umur);
-        Umur.setBounds(260, 40, 150, 23);
-
-        // Row 3: Tanggal, Jam, NIP Petugas, Nama Petugas
-        jLabel8 = new widget.Label();
-        jLabel8.setText("Tanggal :");
-        jLabel8.setName("jLabel8");
-        FormInput3.add(jLabel8);
-        jLabel8.setBounds(0, 70, 60, 23);
-
-        TglPartograf = new widget.Tanggal();
-        TglPartograf.setForeground(new java.awt.Color(50, 70, 50));
-        TglPartograf.setDisplayFormat("dd-MM-yyyy");
-        TglPartograf.setName("TglPartograf");
-        FormInput3.add(TglPartograf);
-        TglPartograf.setBounds(65, 70, 100, 23);
-
-        jLabel9 = new widget.Label();
-        jLabel9.setText("Jam :");
-        jLabel9.setName("jLabel9");
-        FormInput3.add(jLabel9);
-        jLabel9.setBounds(175, 70, 35, 23);
-
-        // Time components
-        Jam = new widget.ComboBox();
-        Jam.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11",
-            "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"
-        }));
-        Jam.setName("Jam");
-        FormInput3.add(Jam);
-        Jam.setBounds(215, 70, 45, 23);
-
-        Menit = new widget.ComboBox();
-        Menit.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15",
-            "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31",
-            "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47",
-            "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59"
-        }));
-        Menit.setName("Menit");
-        FormInput3.add(Menit);
-        Menit.setBounds(265, 70, 45, 23);
-
-        Detik = new widget.ComboBox();
-        Detik.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15",
-            "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31",
-            "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47",
-            "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59"
-        }));
-        Detik.setName("Detik");
-        FormInput3.add(Detik);
-        Detik.setBounds(315, 70, 45, 23);
-
-        // Checkbox for auto time update
-        ChkKejadian = new widget.CekBox();
-        ChkKejadian.setText("Otomatis");
-        ChkKejadian.setName("ChkKejadian");
+        jLabel4 = partografLabel("No.RM :"); jLabel4.setName("jLabel4");
+        TNoRM = new widget.TextBox(); TNoRM.setEditable(false); TNoRM.setHighlighter(null); TNoRM.setName("TNoRM");
+        jLabel5 = partografLabel("Nama Pasien :"); jLabel5.setName("jLabel5");
+        TPasien = new widget.TextBox(); TPasien.setEditable(false); TPasien.setHighlighter(null); TPasien.setName("TPasien");
+        partografAdd(FormInput3, jLabel3, 0, 0, 1, 0, false);
+        partografAdd(FormInput3, TNoRw, 1, 0, 2, 0.7, false);
+        partografAdd(FormInput3, jLabel4, 3, 0, 1, 0, false);
+        partografAdd(FormInput3, TNoRM, 4, 0, 2, 0.45, false);
+        partografAdd(FormInput3, jLabel5, 6, 0, 1, 0, false);
+        partografAdd(FormInput3, TPasien, 7, 0, 5, 1.8, false);
+        jLabel6 = partografLabel("Tanggal Lahir :"); jLabel6.setName("jLabel6");
+        TglLahir = new widget.TextBox(); TglLahir.setEditable(false); TglLahir.setHighlighter(null); TglLahir.setName("TglLahir");
+        jLabel7 = partografLabel("Umur :"); jLabel7.setName("jLabel7");
+        Umur = new widget.TextBox(); Umur.setEditable(false); Umur.setHighlighter(null); Umur.setName("Umur");
+        partografAdd(FormInput3, jLabel6, 0, 1, 1, 0, false);
+        partografAdd(FormInput3, TglLahir, 1, 1, 2, 0.7, false);
+        partografAdd(FormInput3, jLabel7, 3, 1, 1, 0, false);
+        partografAdd(FormInput3, Umur, 4, 1, 2, 0.45, false);
+        jLabel8 = partografLabel("Tanggal :"); jLabel8.setName("jLabel8");
+        TglPartograf = new widget.Tanggal(); TglPartograf.setForeground(new java.awt.Color(50, 70, 50));
+        TglPartograf.setDisplayFormat("dd-MM-yyyy"); TglPartograf.setName("TglPartograf");
+        jLabel9 = partografLabel("Jam :"); jLabel9.setName("jLabel9");
+        Jam = new widget.ComboBox(); Jam.setName("Jam"); Menit = new widget.ComboBox(); Menit.setName("Menit");
+        Detik = new widget.ComboBox(); Detik.setName("Detik");
+        for (int i = 0; i < 24; i++) Jam.addItem(String.format("%02d", i));
+        for (int i = 0; i < 60; i++) { Menit.addItem(String.format("%02d", i)); Detik.addItem(String.format("%02d", i)); }
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        Jam.setSelectedItem(String.format("%02d", cal.get(java.util.Calendar.HOUR_OF_DAY)));
+        Menit.setSelectedItem(String.format("%02d", cal.get(java.util.Calendar.MINUTE)));
+        Detik.setSelectedItem(String.format("%02d", cal.get(java.util.Calendar.SECOND)));
+        javax.swing.JPanel panelJam = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 2, 0));
+        panelJam.setOpaque(false); panelJam.add(Jam); panelJam.add(Menit); panelJam.add(Detik);
+        ChkKejadian = new widget.CekBox(); ChkKejadian.setText("Otomatis"); ChkKejadian.setName("ChkKejadian");
         ChkKejadian.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ChkKejadianActionPerformed(evt);
-            }
+            @Override public void actionPerformed(java.awt.event.ActionEvent evt) { ChkKejadianActionPerformed(evt); }
         });
-        FormInput3.add(ChkKejadian);
-        ChkKejadian.setBounds(370, 70, 80, 23);
-
-        // NIP Petugas - moved to same row as time
-        widget.Label lblNIP = new widget.Label();
-        lblNIP.setText("NIP :");
-        lblNIP.setName("lblNIP");
-        FormInput3.add(lblNIP);
-        lblNIP.setBounds(460, 70, 35, 23);
-
-        NIPPetugas = new widget.TextBox();
-        NIPPetugas.setName("NIPPetugas");
+        partografAdd(FormInput3, jLabel8, 0, 2, 1, 0, false);
+        partografAdd(FormInput3, TglPartograf, 1, 2, 2, 0.7, false);
+        partografAdd(FormInput3, jLabel9, 3, 2, 1, 0, false);
+        partografAdd(FormInput3, panelJam, 4, 2, 2, 0.6, false);
+        partografAdd(FormInput3, ChkKejadian, 6, 2, 1, 0, false);
+        widget.Label lblNIP = partografLabel("NIP :"); lblNIP.setName("lblNIP");
+        NIPPetugas = new widget.TextBox(); NIPPetugas.setName("NIPPetugas");
         NIPPetugas.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                NIPPetugasKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { NIPPetugasKeyPressed(evt); }
         });
-        FormInput3.add(NIPPetugas);
-        NIPPetugas.setBounds(500, 70, 100, 23);
-
-        widget.Label lblPetugas = new widget.Label();
-        lblPetugas.setText("Petugas :");
-        lblPetugas.setName("lblPetugas");
-        FormInput3.add(lblPetugas);
-        lblPetugas.setBounds(610, 70, 60, 23);
-
-        TPetugas = new widget.TextBox();
-        TPetugas.setEditable(false);
-        TPetugas.setName("TPetugas");
-        FormInput3.add(TPetugas);
-        TPetugas.setBounds(675, 70, 180, 23);
-
+        widget.Label lblPetugas = partografLabel("Petugas :"); lblPetugas.setName("lblPetugas");
+        TPetugas = new widget.TextBox(); TPetugas.setEditable(false); TPetugas.setName("TPetugas");
         BtnSeekPetugas = new widget.Button();
         BtnSeekPetugas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png")));
-        BtnSeekPetugas.setMnemonic('1');
-        BtnSeekPetugas.setToolTipText("Alt+1");
-        BtnSeekPetugas.setName("BtnSeekPetugas");
+        BtnSeekPetugas.setMnemonic('1'); BtnSeekPetugas.setToolTipText("Alt+1"); BtnSeekPetugas.setName("BtnSeekPetugas");
+        BtnSeekPetugas.setPreferredSize(new java.awt.Dimension(28, 26));
         BtnSeekPetugas.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                BtnSeekPetugasActionPerformed(evt);
-            }
+            @Override public void actionPerformed(java.awt.event.ActionEvent evt) { BtnSeekPetugasActionPerformed(evt); }
         });
-        FormInput3.add(BtnSeekPetugas);
-        BtnSeekPetugas.setBounds(860, 70, 28, 23);
+        partografAdd(FormInput3, lblNIP, 7, 2, 1, 0, false);
+        partografAdd(FormInput3, NIPPetugas, 8, 2, 1, 0.6, false);
+        partografAdd(FormInput3, lblPetugas, 9, 2, 1, 0, false);
+        partografAdd(FormInput3, TPetugas, 10, 2, 1, 1.1, false);
+        partografAdd(FormInput3, BtnSeekPetugas, 11, 2, 1, 0, false);
     }
 
     // ========== SETUP TAB CONTAINER ==========
@@ -815,7 +748,7 @@ public final class RMPartografWHO extends javax.swing.JDialog {
         PanelInput1 = new javax.swing.JPanel();
         PanelInput1.setName("PanelInput1");
         PanelInput1.setOpaque(false);
-        PanelInput1.setPreferredSize(new java.awt.Dimension(192, 300));
+        PanelInput1.setPreferredSize(new java.awt.Dimension(192, 240));
         PanelInput1.setLayout(new java.awt.BorderLayout(1, 1));
 
         // Form Content
@@ -880,187 +813,76 @@ public final class RMPartografWHO extends javax.swing.JDialog {
     }
 
     private void setupFormIdentitas() {
-        // HAPUS bagian NIP dan Nama Petugas - sudah ada di header dekat jam
-
-        // Data Identitas Ibu - langsung mulai dari sini
-        widget.Label lblBerat = new widget.Label();
-        lblBerat.setText("Berat Badan :");
-        lblBerat.setName("lblBerat");
-        panelGlass1.add(lblBerat);
-        lblBerat.setBounds(0, 10, 80, 23);  // Mulai dari posisi 10, bukan 40
-
-        BeratBadan = new widget.TextBox();
-        BeratBadan.setName("BeratBadan");
+        panelGlass1.setLayout(new java.awt.GridBagLayout());
+        panelGlass1.setPreferredSize(new java.awt.Dimension(750, 205));
+        BeratBadan = new widget.TextBox(); BeratBadan.setName("BeratBadan");
         BeratBadan.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                BeratBadanKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { BeratBadanKeyPressed(evt); }
         });
-        panelGlass1.add(BeratBadan);
-        BeratBadan.setBounds(85, 10, 60, 23);
-
-        widget.Label lblKg = new widget.Label();
-        lblKg.setText("kg");
-        lblKg.setName("lblKg");
-        panelGlass1.add(lblKg);
-        lblKg.setBounds(150, 10, 20, 23);
-
-        widget.Label lblTinggi = new widget.Label();
-        lblTinggi.setText("Tinggi :");
-        lblTinggi.setName("lblTinggi");
-        panelGlass1.add(lblTinggi);
-        lblTinggi.setBounds(175, 10, 50, 23);
-
-        TinggiBadan = new widget.TextBox();
-        TinggiBadan.setName("TinggiBadan");
+        TinggiBadan = new widget.TextBox(); TinggiBadan.setName("TinggiBadan");
         TinggiBadan.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                TinggiBadanKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { TinggiBadanKeyPressed(evt); }
         });
-        panelGlass1.add(TinggiBadan);
-        TinggiBadan.setBounds(230, 10, 60, 23);
-
-        widget.Label lblCm = new widget.Label();
-        lblCm.setText("cm");
-        lblCm.setName("lblCm");
-        panelGlass1.add(lblCm);
-        lblCm.setBounds(295, 10, 20, 23);
-
-        widget.Label lblGravida = new widget.Label();
-        lblGravida.setText("Gravida :");
-        lblGravida.setName("lblGravida");
-        panelGlass1.add(lblGravida);
-        lblGravida.setBounds(320, 10, 60, 23);
-
-        Gravida = new widget.TextBox();
-        Gravida.setName("Gravida");
+        Gravida = new widget.TextBox(); Gravida.setName("Gravida");
         Gravida.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                GravidaKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { GravidaKeyPressed(evt); }
         });
-        panelGlass1.add(Gravida);
-        Gravida.setBounds(385, 10, 40, 23);
-
-        widget.Label lblParitas = new widget.Label();
-        lblParitas.setText("Para :");
-        lblParitas.setName("lblParitas");
-        panelGlass1.add(lblParitas);
-        lblParitas.setBounds(435, 10, 40, 23);
-
-        Paritas = new widget.TextBox();
-        Paritas.setName("Paritas");
+        Paritas = new widget.TextBox(); Paritas.setName("Paritas");
         Paritas.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                ParitasKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { ParitasKeyPressed(evt); }
         });
-        panelGlass1.add(Paritas);
-        Paritas.setBounds(480, 10, 40, 23);
-
-        widget.Label lblAbortus = new widget.Label();
-        lblAbortus.setText("Abortus :");
-        lblAbortus.setName("lblAbortus");
-        panelGlass1.add(lblAbortus);
-        lblAbortus.setBounds(530, 10, 60, 23);
-
-        Abortus = new widget.TextBox();
-        Abortus.setName("Abortus");
+        Abortus = new widget.TextBox(); Abortus.setName("Abortus");
         Abortus.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                AbortusKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { AbortusKeyPressed(evt); }
         });
-        panelGlass1.add(Abortus);
-        Abortus.setBounds(595, 10, 40, 23);
-
-        // Riwayat Obstetri - posisi dinaikkan
-        widget.Label lblRiwayat = new widget.Label();
-        lblRiwayat.setText("Riwayat Obstetri :");
-        lblRiwayat.setName("lblRiwayat");
-        panelGlass1.add(lblRiwayat);
-        lblRiwayat.setBounds(0, 40, 100, 23);  // Dari 70 ke 40
-
+        partografAdd(panelGlass1, partografLabel("Berat Badan (kg) :"), 0, 0, 1, 0, false);
+        partografAdd(panelGlass1, BeratBadan, 1, 0, 1, 1, false);
+        partografAdd(panelGlass1, partografLabel("Tinggi Badan (cm) :"), 2, 0, 1, 0, false);
+        partografAdd(panelGlass1, TinggiBadan, 3, 0, 1, 1, false);
+        partografAdd(panelGlass1, partografLabel("Gravida :"), 4, 0, 1, 0, false);
+        partografAdd(panelGlass1, Gravida, 5, 0, 1, 0.7, false);
+        partografAdd(panelGlass1, partografLabel("Para :"), 6, 0, 1, 0, false);
+        partografAdd(panelGlass1, Paritas, 7, 0, 1, 0.7, false);
+        partografAdd(panelGlass1, partografLabel("Abortus :"), 8, 0, 1, 0, false);
+        partografAdd(panelGlass1, Abortus, 9, 0, 1, 0.7, false);
         RiwayatObstetri = new widget.ComboBox();
         RiwayatObstetri.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "Normal", "SC", "Vacuum", "Forceps", "Manual Plasenta", "Retensio Plasenta", "Atonia Uteri", "Laserasi"
-        }));
+            "Normal", "SC", "Vacuum", "Forceps", "Manual Plasenta", "Retensio Plasenta", "Atonia Uteri", "Laserasi"}));
         RiwayatObstetri.setName("RiwayatObstetri");
-        panelGlass1.add(RiwayatObstetri);
-        RiwayatObstetri.setBounds(105, 40, 150, 23);
-
-        widget.Label lblRisiko = new widget.Label();
-        lblRisiko.setText("Risiko Tinggi :");
-        lblRisiko.setName("lblRisiko");
-        panelGlass1.add(lblRisiko);
-        lblRisiko.setBounds(265, 40, 80, 23);
-
         RisikoTinggi = new widget.ComboBox();
         RisikoTinggi.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "Tidak", "Ya - Hipertensi", "Ya - DM", "Ya - Jantung", "Ya - Anemia", "Ya - Lain-lain"
-        }));
+            "Tidak", "Ya - Hipertensi", "Ya - DM", "Ya - Jantung", "Ya - Anemia", "Ya - Lain-lain"}));
         RisikoTinggi.setName("RisikoTinggi");
-        panelGlass1.add(RisikoTinggi);
-        RisikoTinggi.setBounds(350, 40, 150, 23);
-
-        // Mules Sejak - posisi dinaikkan
-        widget.Label lblMules = new widget.Label();
-        lblMules.setText("Mules Sejak :");
-        lblMules.setName("lblMules");
-        panelGlass1.add(lblMules);
-        lblMules.setBounds(0, 70, 80, 23);  // Dari 100 ke 70
-
-        MulesSejak = new widget.Tanggal();
-        MulesSejak.setForeground(new java.awt.Color(50, 70, 50));
-        MulesSejak.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
-        MulesSejak.setName("MulesSejak");
-        panelGlass1.add(MulesSejak);
-        MulesSejak.setBounds(85, 70, 150, 23);
-
-        // Pecah Ketuban Sejak - posisi dinaikkan
-        widget.Label lblPecah = new widget.Label();
-        lblPecah.setText("Pecah Ketuban Sejak :");
-        lblPecah.setName("lblPecah");
-        panelGlass1.add(lblPecah);
-        lblPecah.setBounds(250, 70, 120, 23);
-
-        PecahKetubanSejak = new widget.Tanggal();
-        PecahKetubanSejak.setForeground(new java.awt.Color(50, 70, 50));
-        PecahKetubanSejak.setDisplayFormat("dd-MM-yyyy HH:mm:ss");
-        PecahKetubanSejak.setName("PecahKetubanSejak");
-        // Set default value to 00:00:0000 00:00:00
+        partografAdd(panelGlass1, partografLabel("Riwayat Obstetri :"), 0, 1, 2, 0, false);
+        partografAdd(panelGlass1, RiwayatObstetri, 2, 1, 3, 1, false);
+        partografAdd(panelGlass1, partografLabel("Risiko Tinggi :"), 5, 1, 2, 0, false);
+        partografAdd(panelGlass1, RisikoTinggi, 7, 1, 3, 1.3, false);
+        MulesSejak = new widget.Tanggal(); MulesSejak.setForeground(new java.awt.Color(50, 70, 50));
+        MulesSejak.setDisplayFormat("dd-MM-yyyy HH:mm:ss"); MulesSejak.setName("MulesSejak");
+        PecahKetubanSejak = new widget.Tanggal(); PecahKetubanSejak.setForeground(new java.awt.Color(50, 70, 50));
+        PecahKetubanSejak.setDisplayFormat("dd-MM-yyyy HH:mm:ss"); PecahKetubanSejak.setName("PecahKetubanSejak");
         try {
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
-            java.util.Date defaultDate = sdf.parse("01-01-1900 00:00:00");
+            java.util.Date defaultDate = new java.text.SimpleDateFormat("dd-MM-yyyy HH:mm:ss").parse("01-01-1900 00:00:00");
             PecahKetubanSejak.setDate(defaultDate);
-        } catch (java.text.ParseException e) {
+        } catch (java.text.ParseException ex) {
             PecahKetubanSejak.setDate(new java.util.Date());
         }
-        panelGlass1.add(PecahKetubanSejak);
-        PecahKetubanSejak.setBounds(375, 70, 150, 23);
-
-        // Catatan - posisi dinaikkan
-        widget.Label lblCatatan1 = new widget.Label();
-        lblCatatan1.setText("Catatan :");
-        lblCatatan1.setName("lblCatatan1");
-        panelGlass1.add(lblCatatan1);
-        lblCatatan1.setBounds(0, 100, 60, 23);  // Dari 130 ke 100
-
-        CatatanIdentitas = new widget.TextArea();
-        CatatanIdentitas.setColumns(20);
-        CatatanIdentitas.setRows(3);
+        partografAdd(panelGlass1, partografLabel("Mules Sejak :"), 0, 2, 2, 0, false);
+        partografAdd(panelGlass1, MulesSejak, 2, 2, 3, 1, false);
+        partografAdd(panelGlass1, partografLabel("Pecah Ketuban Sejak :"), 5, 2, 2, 0, false);
+        partografAdd(panelGlass1, PecahKetubanSejak, 7, 2, 3, 1.3, false);
+        widget.Label lblCatatanIdentitas = partografLabel("Catatan :");
+        CatatanIdentitas = new widget.TextArea(); CatatanIdentitas.setColumns(20); CatatanIdentitas.setRows(3);
         CatatanIdentitas.setName("CatatanIdentitas");
+        CatatanIdentitas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(190, 200, 190)));
         CatatanIdentitas.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                CatatanIdentitasKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { CatatanIdentitasKeyPressed(evt); }
         });
-        widget.ScrollPane jScrollPane1 = new widget.ScrollPane();
-        jScrollPane1.setViewportView(CatatanIdentitas);
-        jScrollPane1.setName("jScrollPane1");
-        panelGlass1.add(jScrollPane1);
-        jScrollPane1.setBounds(65, 100, 500, 60);  // Dari 130 ke 100
+        widget.ScrollPane scrollCatatanIdentitas = new widget.ScrollPane();
+        scrollCatatanIdentitas.setName("jScrollPane1");
+        scrollCatatanIdentitas.setViewportView(CatatanIdentitas);
+        partografAdd(panelGlass1, lblCatatanIdentitas, 0, 3, 2, 0, false);
+        partografAdd(panelGlass1, scrollCatatanIdentitas, 2, 3, 8, 1, true);
     }
 
     private void setupTabKala12() {
@@ -1073,13 +895,13 @@ public final class RMPartografWHO extends javax.swing.JDialog {
         PanelInput2 = new javax.swing.JPanel();
         PanelInput2.setName("PanelInput2");
         PanelInput2.setOpaque(false);
-        PanelInput2.setPreferredSize(new java.awt.Dimension(800, 450)); // TINGGI 450
+        PanelInput2.setPreferredSize(new java.awt.Dimension(800, 470));
         PanelInput2.setLayout(new java.awt.BorderLayout(1, 1));
 
         // Form Content - SCROLL PANE DIPERBESAR
         scrollPane2 = new widget.ScrollPane();
         scrollPane2.setName("scrollPane2");
-        scrollPane2.setPreferredSize(new java.awt.Dimension(780, 420)); // TINGGI 420
+        scrollPane2.setPreferredSize(new java.awt.Dimension(780, 440));
 
         panelGlass2 = new widget.panelisi();
         panelGlass2.setName("panelGlass2");
@@ -1929,365 +1751,96 @@ public final class RMPartografWHO extends javax.swing.JDialog {
     }
 
     private void setupFormKala12() {
-        // === MONITORING JANIN ===
-        widget.Label lblMonitoringJanin = new widget.Label();
-        lblMonitoringJanin.setText("MONITORING JANIN:");
-        lblMonitoringJanin.setName("lblMonitoringJanin");
-        lblMonitoringJanin.setFont(new Font("Tahoma", Font.BOLD, 11));
-        lblMonitoringJanin.setForeground(new Color(0, 100, 0));
-        panelGlass2.add(lblMonitoringJanin);
-        lblMonitoringJanin.setBounds(10, 10, 150, 23);
-
-        // Baris 1: DJJ, Air Ketuban, Moulage
-        widget.Label lblDJJ = new widget.Label();
-        lblDJJ.setText("DJJ :");
-        lblDJJ.setName("lblDJJ");
-        panelGlass2.add(lblDJJ);
-        lblDJJ.setBounds(10, 35, 40, 23);
-
-        DJJ = new widget.TextBox();
-        DJJ.setName("DJJ");
+        panelGlass2.setLayout(new java.awt.GridBagLayout());
+        panelGlass2.setPreferredSize(new java.awt.Dimension(750, 425));
+        partografAdd(panelGlass2, partografSectionLabel("MONITORING JANIN"), 0, 0, 8, 1, false);
+        DJJ = new widget.TextBox(); DJJ.setName("DJJ");
         DJJ.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                DJJKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { DJJKeyPressed(evt); }
         });
-        panelGlass2.add(DJJ);
-        DJJ.setBounds(55, 35, 60, 23);
-
-        widget.Label lblBpm = new widget.Label();
-        lblBpm.setText("bpm");
-        lblBpm.setName("lblBpm");
-        lblBpm.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblBpm);
-        lblBpm.setBounds(120, 35, 30, 23);
-
-        widget.Label lblAirKetuban = new widget.Label();
-        lblAirKetuban.setText("Air Ketuban :");
-        lblAirKetuban.setName("lblAirKetuban");
-        panelGlass2.add(lblAirKetuban);
-        lblAirKetuban.setBounds(170, 35, 80, 23);
-
-        AirKetuban = new widget.ComboBox();
-        AirKetuban.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "-", "U", "J", "M", "D", "K"
-        }));
-        AirKetuban.setName("AirKetuban");
-        panelGlass2.add(AirKetuban);
-        AirKetuban.setBounds(255, 35, 50, 23);
-
-        widget.Label lblMoulage = new widget.Label();
-        lblMoulage.setText("Moulage :");
-        lblMoulage.setName("lblMoulage");
-        panelGlass2.add(lblMoulage);
-        lblMoulage.setBounds(320, 35, 60, 23);
-
-        Moulage = new widget.ComboBox();
-        Moulage.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "0", "+", "++", "+++"
-        }));
-        Moulage.setName("Moulage");
-        panelGlass2.add(Moulage);
-        Moulage.setBounds(385, 35, 60, 23);
-
-        // === KEMAJUAN PERSALINAN ===
-        widget.Label lblKemajuan = new widget.Label();
-        lblKemajuan.setText("KEMAJUAN PERSALINAN:");
-        lblKemajuan.setName("lblKemajuan");
-        lblKemajuan.setFont(new Font("Tahoma", Font.BOLD, 11));
-        lblKemajuan.setForeground(new Color(0, 100, 0));
-        panelGlass2.add(lblKemajuan);
-        lblKemajuan.setBounds(10, 65, 180, 23);
-
-        // Baris 2: Pembukaan, Penurunan, Kontraksi
-        widget.Label lblPembukaan = new widget.Label();
-        lblPembukaan.setText("Pembukaan :");
-        lblPembukaan.setName("lblPembukaan");
-        panelGlass2.add(lblPembukaan);
-        lblPembukaan.setBounds(10, 90, 80, 23);
-
-        PembukaanServiks = new widget.TextBox();
-        PembukaanServiks.setName("PembukaanServiks");
+        AirKetuban = new widget.ComboBox(); AirKetuban.setName("AirKetuban");
+        AirKetuban.setModel(new javax.swing.DefaultComboBoxModel(new String[]{"-", "U", "J", "M", "D", "K"}));
+        Moulage = new widget.ComboBox(); Moulage.setName("Moulage");
+        Moulage.setModel(new javax.swing.DefaultComboBoxModel(new String[]{"0", "+", "++", "+++"}));
+        partografAdd(panelGlass2, partografLabel("DJJ (x/menit) :"), 0, 1, 1, 0, false);
+        partografAdd(panelGlass2, DJJ, 1, 1, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Air Ketuban :"), 2, 1, 1, 0, false);
+        partografAdd(panelGlass2, AirKetuban, 3, 1, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Moulage :"), 4, 1, 1, 0, false);
+        partografAdd(panelGlass2, Moulage, 5, 1, 3, 1, false);
+        partografAdd(panelGlass2, partografSectionLabel("KEMAJUAN PERSALINAN"), 0, 2, 8, 1, false);
+        PembukaanServiks = new widget.TextBox(); PembukaanServiks.setName("PembukaanServiks");
         PembukaanServiks.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                PembukaanServiksKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { PembukaanServiksKeyPressed(evt); }
         });
-        panelGlass2.add(PembukaanServiks);
-        PembukaanServiks.setBounds(95, 90, 50, 23);
-
-        widget.Label lblCm = new widget.Label();
-        lblCm.setText("cm");
-        lblCm.setName("lblCm");
-        lblCm.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblCm);
-        lblCm.setBounds(150, 90, 25, 23);
-
-        widget.Label lblPenurunan = new widget.Label();
-        lblPenurunan.setText("Penurunan :");
-        lblPenurunan.setName("lblPenurunan");
-        panelGlass2.add(lblPenurunan);
-        lblPenurunan.setBounds(185, 90, 75, 23);
-
-        PenurunanKepala = new widget.ComboBox();
+        PenurunanKepala = new widget.ComboBox(); PenurunanKepala.setName("PenurunanKepala");
         PenurunanKepala.setModel(new javax.swing.DefaultComboBoxModel(new String[]{
-            "0", "1", "2", "3", "4", "5"
-        }));
-        PenurunanKepala.setName("PenurunanKepala");
-        panelGlass2.add(PenurunanKepala);
-        PenurunanKepala.setBounds(265, 90, 50, 23);
-
-        widget.Label lblKontraksi = new widget.Label();
-        lblKontraksi.setText("Kontraksi/10m :");
-        lblKontraksi.setName("lblKontraksi");
-        panelGlass2.add(lblKontraksi);
-        lblKontraksi.setBounds(330, 90, 90, 23);
-
-        KontraksiFreq = new widget.TextBox();
-        KontraksiFreq.setName("KontraksiFreq");
+            "0 - 5/5", "1 - 4/5", "2 - 3/5", "3 - 2/5", "4 - 1/5", "5 - 0/5"}));
+        KontraksiFreq = new widget.TextBox(); KontraksiFreq.setName("KontraksiFreq");
         KontraksiFreq.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                KontraksiFreqKeyPressed(evt);
-            }
-        });
-        panelGlass2.add(KontraksiFreq);
-        KontraksiFreq.setBounds(425, 90, 35, 23);
-
-        widget.Label lblDurasi = new widget.Label();
-        lblDurasi.setText("Durasi :");
-        lblDurasi.setName("lblDurasi");
-        panelGlass2.add(lblDurasi);
-        lblDurasi.setBounds(470, 90, 50, 23);
-
-        KontraksiDurasi = new widget.TextBox();
-        KontraksiDurasi.setName("KontraksiDurasi");
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { KontraksiFreqKeyPressed(evt); }
+        }); KontraksiDurasi = new widget.TextBox(); KontraksiDurasi.setName("KontraksiDurasi");
         KontraksiDurasi.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                KontraksiDurasiKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { KontraksiDurasiKeyPressed(evt); }
         });
-        panelGlass2.add(KontraksiDurasi);
-        KontraksiDurasi.setBounds(525, 90, 35, 23);
-
-        widget.Label lblDetik = new widget.Label();
-        lblDetik.setText("dtk");
-        lblDetik.setName("lblDetik");
-        lblDetik.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblDetik);
-        lblDetik.setBounds(565, 90, 25, 23);
-
-        // === TANDA VITAL IBU ===
-        widget.Label lblVitalIbu = new widget.Label();
-        lblVitalIbu.setText("TANDA VITAL IBU:");
-        lblVitalIbu.setName("lblVitalIbu");
-        lblVitalIbu.setFont(new Font("Tahoma", Font.BOLD, 11));
-        lblVitalIbu.setForeground(new Color(0, 100, 0));
-        panelGlass2.add(lblVitalIbu);
-        lblVitalIbu.setBounds(10, 120, 130, 23);
-
-        // Baris 3: Tensi, Nadi, Suhu
-        widget.Label lblTensi = new widget.Label();
-        lblTensi.setText("Tensi :");
-        lblTensi.setName("lblTensi");
-        panelGlass2.add(lblTensi);
-        lblTensi.setBounds(10, 145, 45, 23);
-
-        TD = new widget.TextBox();
-        TD.setName("TD");
+        partografAdd(panelGlass2, partografLabel("Pembukaan (cm) :"), 0, 3, 1, 0, false);
+        partografAdd(panelGlass2, PembukaanServiks, 1, 3, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Penurunan Kepala :"), 2, 3, 1, 0, false);
+        partografAdd(panelGlass2, PenurunanKepala, 3, 3, 1, 0.9, false);
+        partografAdd(panelGlass2, partografLabel("Kontraksi /10 mnt :"), 4, 3, 1, 0, false);
+        partografAdd(panelGlass2, KontraksiFreq, 5, 3, 1, 0.7, false);
+        partografAdd(panelGlass2, partografLabel("Durasi (dtk) :"), 6, 3, 1, 0, false);
+        partografAdd(panelGlass2, KontraksiDurasi, 7, 3, 1, 0.7, false);
+        partografAdd(panelGlass2, partografSectionLabel("KONDISI IBU"), 0, 4, 8, 1, false);
+        TD = new widget.TextBox(); TD.setName("TD");
         TD.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                TDKeyPressed(evt);
-            }
-        });
-        panelGlass2.add(TD);
-        TD.setBounds(60, 145, 70, 23);
-
-        widget.Label lblMmHg = new widget.Label();
-        lblMmHg.setText("mmHg");
-        lblMmHg.setName("lblMmHg");
-        lblMmHg.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblMmHg);
-        lblMmHg.setBounds(135, 145, 40, 23);
-
-        widget.Label lblNadi = new widget.Label();
-        lblNadi.setText("Nadi :");
-        lblNadi.setName("lblNadi");
-        panelGlass2.add(lblNadi);
-        lblNadi.setBounds(185, 145, 40, 23);
-
-        Nadi = new widget.TextBox();
-        Nadi.setName("Nadi");
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { TDKeyPressed(evt); }
+        }); Nadi = new widget.TextBox(); Nadi.setName("Nadi");
         Nadi.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                NadiKeyPressed(evt);
-            }
-        });
-        panelGlass2.add(Nadi);
-        Nadi.setBounds(230, 145, 50, 23);
-
-        widget.Label lblXMnt = new widget.Label();
-        lblXMnt.setText("x/mnt");
-        lblXMnt.setName("lblXMnt");
-        lblXMnt.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblXMnt);
-        lblXMnt.setBounds(285, 145, 40, 23);
-
-        widget.Label lblSuhu = new widget.Label();
-        lblSuhu.setText("Suhu :");
-        lblSuhu.setName("lblSuhu");
-        panelGlass2.add(lblSuhu);
-        lblSuhu.setBounds(335, 145, 40, 23);
-
-        Suhu = new widget.TextBox();
-        Suhu.setName("Suhu");
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { NadiKeyPressed(evt); }
+        }); Suhu = new widget.TextBox(); Suhu.setName("Suhu");
         Suhu.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                SuhuKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { SuhuKeyPressed(evt); }
         });
-        panelGlass2.add(Suhu);
-        Suhu.setBounds(380, 145, 50, 23);
-
-        widget.Label lblCelcius = new widget.Label();
-        lblCelcius.setText("°C");
-        lblCelcius.setName("lblCelcius");
-        lblCelcius.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblCelcius);
-        lblCelcius.setBounds(435, 145, 25, 23);
-
-        // === URIN & MEDIKASI ===
-        widget.Label lblUrinMed = new widget.Label();
-        lblUrinMed.setText("URIN & MEDIKASI:");
-        lblUrinMed.setName("lblUrinMed");
-        lblUrinMed.setFont(new Font("Tahoma", Font.BOLD, 11));
-        lblUrinMed.setForeground(new Color(0, 100, 0));
-        panelGlass2.add(lblUrinMed);
-        lblUrinMed.setBounds(10, 175, 130, 23);
-
-        // BARIS 4 - LAYOUT BARU: Protein Urin, Volume Urin, Oksitosin, Obat
-        widget.Label lblProtein = new widget.Label();
-        lblProtein.setText("Protein Urin :");
-        lblProtein.setName("lblProtein");
-        panelGlass2.add(lblProtein);
-        lblProtein.setBounds(10, 200, 85, 23);
-
-        ProteinUrin = new widget.TextBox();
-        ProteinUrin.setName("ProteinUrin");
+        partografAdd(panelGlass2, partografLabel("Tensi (mmHg) :"), 0, 5, 1, 0, false);
+        partografAdd(panelGlass2, TD, 1, 5, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Nadi (x/menit) :"), 2, 5, 1, 0, false);
+        partografAdd(panelGlass2, Nadi, 3, 5, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Suhu (°C) :"), 4, 5, 1, 0, false);
+        partografAdd(panelGlass2, Suhu, 5, 5, 3, 1, false);
+        partografAdd(panelGlass2, partografSectionLabel("URIN & MEDIKAMENTOSA"), 0, 6, 8, 1, false);
+        ProteinUrin = new widget.TextBox(); ProteinUrin.setName("ProteinUrin");
         ProteinUrin.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                ProteinUrinKeyPressed(evt);
-            }
-        });
-        panelGlass2.add(ProteinUrin);
-        ProteinUrin.setBounds(100, 200, 60, 23);
-
-        widget.Label lblVolume = new widget.Label();
-        lblVolume.setText("Volume :");
-        lblVolume.setName("lblVolume");
-        panelGlass2.add(lblVolume);
-        lblVolume.setBounds(170, 200, 55, 23);
-
-        VolumeUrin = new widget.TextBox();
-        VolumeUrin.setName("VolumeUrin");
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { ProteinUrinKeyPressed(evt); }
+        }); VolumeUrin = new widget.TextBox(); VolumeUrin.setName("VolumeUrin");
         VolumeUrin.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                VolumeUrinKeyPressed(evt);
-            }
-        });
-        panelGlass2.add(VolumeUrin);
-        VolumeUrin.setBounds(230, 200, 50, 23);
-
-        widget.Label lblMl = new widget.Label();
-        lblMl.setText("ml");
-        lblMl.setName("lblMl");
-        lblMl.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblMl);
-        lblMl.setBounds(285, 200, 20, 23);
-
-        // OKSITOSIN PINDAH KE BARIS YANG SAMA
-        widget.Label lblOksitosin = new widget.Label();
-        lblOksitosin.setText("Oksitosin :");
-        lblOksitosin.setName("lblOksitosin");
-        panelGlass2.add(lblOksitosin);
-        lblOksitosin.setBounds(315, 200, 65, 23);
-
-        Oksitosin = new widget.TextBox();
-        Oksitosin.setName("Oksitosin");
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { VolumeUrinKeyPressed(evt); }
+        }); Oksitosin = new widget.TextBox(); Oksitosin.setName("Oksitosin");
         Oksitosin.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                OksitosinKeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { OksitosinKeyPressed(evt); }
         });
-        panelGlass2.add(Oksitosin);
-        Oksitosin.setBounds(385, 200, 40, 23);
-
-        widget.Label lblUnit = new widget.Label();
-        lblUnit.setText("unit");
-        lblUnit.setName("lblUnit");
-        lblUnit.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(lblUnit);
-        lblUnit.setBounds(430, 200, 30, 23);
-
-        // OBAT JUGA PINDAH KE BARIS YANG SAMA
-        jLabelObat = new widget.Label();
-        jLabelObat.setText("Obat :");
-        jLabelObat.setName("jLabelObat");
-        panelGlass2.add(jLabelObat);
-        jLabelObat.setBounds(470, 200, 45, 23);
-
-        Obat = new widget.TextBox();
-        Obat.setName("Obat");
-        Obat.setToolTipText("Contoh: Petidin 50mg, Antibiotik");
-        panelGlass2.add(Obat);
-        Obat.setBounds(520, 200, 120, 23);
-
-        // BARIS 5 - CAIRAN IV MENEMPATI POSISI OKSITOSIN SEBELUMNYA
-        jLabelCairan = new widget.Label();
-        jLabelCairan.setText("Cairan IV :");
-        jLabelCairan.setName("jLabelCairan");
-        panelGlass2.add(jLabelCairan);
-        jLabelCairan.setBounds(0, 240, 80, 23); // Y=275
-
-        Cairan = new widget.TextBox();
-        Cairan.setName("Cairan");
-        Cairan.setToolTipText("Contoh: RL 500ml, NaCl 0.9%");
-        panelGlass2.add(Cairan);
-        Cairan.setBounds(85, 240, 200, 23);
-
-        jLabel42 = new widget.Label();
-        jLabel42.setText("ml");
-        jLabel42.setName("jLabel42");
-        jLabel42.setForeground(new Color(100, 100, 100));
-        panelGlass2.add(jLabel42);
-        jLabel42.setBounds(290, 240, 30, 23);
-
-        // === CATATAN - POSISI YANG BENAR ===
-        widget.Label lblCatatan2 = new widget.Label();
-        lblCatatan2.setText("Catatan Kala I & II :");
-        lblCatatan2.setName("lblCatatan2");
-        lblCatatan2.setFont(new Font("Tahoma", Font.BOLD, 11));
-        lblCatatan2.setForeground(new Color(0, 100, 0));
-        panelGlass2.add(lblCatatan2);
-        lblCatatan2.setBounds(0, 300, 130, 23); // Y=305
-
-        CatatanKala12 = new widget.TextArea();
-        CatatanKala12.setColumns(20);
-        CatatanKala12.setRows(3);
-        CatatanKala12.setName("CatatanKala12");
+        partografAdd(panelGlass2, partografLabel("Protein Urin :"), 0, 7, 1, 0, false);
+        partografAdd(panelGlass2, ProteinUrin, 1, 7, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Volume Urin (ml) :"), 2, 7, 1, 0, false);
+        partografAdd(panelGlass2, VolumeUrin, 3, 7, 1, 0.8, false);
+        partografAdd(panelGlass2, partografLabel("Oksitosin :"), 4, 7, 1, 0, false);
+        partografAdd(panelGlass2, Oksitosin, 5, 7, 3, 1, false);
+        Obat = new widget.TextBox(); Obat.setName("Obat"); Cairan = new widget.TextBox(); Cairan.setName("Cairan");
+        partografAdd(panelGlass2, partografLabel("Obat Lain :"), 0, 8, 1, 0, false);
+        partografAdd(panelGlass2, Obat, 1, 8, 3, 1, false);
+        partografAdd(panelGlass2, partografLabel("Cairan IV :"), 4, 8, 1, 0, false);
+        partografAdd(panelGlass2, Cairan, 5, 8, 3, 1, false);
+        partografAdd(panelGlass2, partografSectionLabel("CATATAN OBSERVASI"), 0, 9, 8, 1, false);
+        CatatanKala12 = new widget.TextArea(); CatatanKala12.setName("CatatanKala12"); CatatanKala12.setColumns(20); CatatanKala12.setRows(4);
+        CatatanKala12.setBackground(java.awt.Color.WHITE);
+        CatatanKala12.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(190, 200, 190)));
         CatatanKala12.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                CatatanKala12KeyPressed(evt);
-            }
+            @Override public void keyPressed(java.awt.event.KeyEvent evt) { CatatanKala12KeyPressed(evt); }
         });
-
-        widget.ScrollPane jScrollPane2 = new widget.ScrollPane();
-        jScrollPane2.setViewportView(CatatanKala12);
-        jScrollPane2.setName("jScrollPane2");
-        panelGlass2.add(jScrollPane2);
-        jScrollPane2.setBounds(0, 330, 600, 70); // Y=330, ukuran 600x70
-        // Tambahkan ini di setupFormKala12() untuk debugging
-        jScrollPane2.setBorder(javax.swing.BorderFactory.createLineBorder(java.awt.Color.RED, 2));
-        CatatanKala12.setBackground(java.awt.Color.LIGHT_GRAY); // Temporary untuk melihat area
+        widget.ScrollPane scrollCatatanKala12 = new widget.ScrollPane();
+        scrollCatatanKala12.setName("jScrollPane2");
+        scrollCatatanKala12.setViewportView(CatatanKala12);
+        partografAdd(panelGlass2, scrollCatatanKala12, 0, 10, 8, 1, true);
     }
 
     // ========== SETUP FORM KALA III ==========
@@ -3866,7 +3419,7 @@ public final class RMPartografWHO extends javax.swing.JDialog {
     }
 
 // Enhanced method untuk generate complete report dengan layout yang lebih baik
-    private String generateCompletePartografReport(String base64Image) {
+    private String generateCompletePartografReport(String base64Image, String observasiSection, String catatanSection) {
         StringBuilder html = new StringBuilder();
 
         html.append("<!DOCTYPE html>\n")
@@ -3894,10 +3447,10 @@ public final class RMPartografWHO extends javax.swing.JDialog {
         html.append(generateEnhancedPartografImageSection(base64Image));
 
         // Observasi detail
-        html.append(generateObservasiSection());
+        html.append(observasiSection);
 
         // Catatan persalinan
-        html.append(generateCatatanPersalinanEnhanced());
+        html.append(catatanSection);
 
         // Signature area
         html.append(generateSignatureArea());
@@ -4031,89 +3584,57 @@ public final class RMPartografWHO extends javax.swing.JDialog {
     }
 
 // Method generateCatatanPersalinanEnhanced yang hilang
-    private String generateCatatanPersalinanEnhanced() {
+    private String generateCatatanPersalinanEnhanced(String reportNoRawat) {
         StringBuilder html = new StringBuilder();
         html.append("<div class=\"section\">\n")
                 .append("    <div class=\"section-title\">CATATAN PERSALINAN</div>\n")
                 .append("    <div class=\"section-content\">\n");
-
-        try {
-            String sql = "SELECT pcp.*, pet.nama as nama_petugas "
-                    + "FROM partograf_catatan_persalinan pcp "
-                    + "LEFT JOIN petugas pet ON pcp.nip = pet.nip "
-                    + "WHERE pcp.no_rawat = ? "
-                    + "ORDER BY pcp.tanggal DESC, pcp.jam DESC LIMIT 1";
-
-            PreparedStatement ps = koneksi.prepareStatement(sql);
-            ps.setString(1, TNoRw.getText());
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                // Kala I
-                html.append("        <h4>KALA I</h4>\n")
-                        .append("        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 10px 0;\">\n")
-                        .append("            <div>\n")
-                        .append("                <div style=\"margin-bottom: 8px;\">\n")
-                        .append("                    <span class=\"checkbox ")
-                        .append("Ya".equals(rs.getString("garis_waspada")) ? "checked" : "")
-                        .append("\"></span> Partograf melewati garis waspada\n")
-                        .append("                </div>\n")
-                        .append("                <div style=\"margin-bottom: 8px;\">\n")
-                        .append("                    <strong>Masalah lain:</strong><br>\n")
-                        .append("                    ").append(rs.getString("masalah_kala1") != null ? rs.getString("masalah_kala1") : "-").append("\n")
-                        .append("                </div>\n")
-                        .append("            </div>\n")
-                        .append("            <div>\n")
-                        .append("                <div style=\"margin-bottom: 8px;\">\n")
-                        .append("                    <strong>Penatalaksanaan:</strong><br>\n")
-                        .append("                    ").append(rs.getString("penatalaksanaan_kala1") != null ? rs.getString("penatalaksanaan_kala1") : "-").append("\n")
-                        .append("                </div>\n")
-                        .append("                <div style=\"margin-bottom: 8px;\">\n")
-                        .append("                    <strong>Hasil:</strong><br>\n")
-                        .append("                    ").append(rs.getString("hasil_kala1") != null ? rs.getString("hasil_kala1") : "-").append("\n")
-                        .append("                </div>\n")
-                        .append("            </div>\n")
-                        .append("        </div>\n");
-
-                // Kala II jika ada data
-                if (rs.getString("masalah_kala2") != null || rs.getString("penatalaksanaan_kala2") != null) {
-                    html.append("        <h4>KALA II</h4>\n")
+        String sql = "SELECT pcp.*, pet.nama as nama_petugas FROM partograf_catatan_persalinan pcp "
+                + "LEFT JOIN petugas pet ON pcp.nip = pet.nip WHERE pcp.no_rawat = ? "
+                + "ORDER BY pcp.tanggal DESC, pcp.jam DESC LIMIT 1";
+        try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+            ps.setString(1, reportNoRawat);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    html.append("        <h4>KALA I</h4>\n")
                             .append("        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 10px 0;\">\n")
                             .append("            <div>\n")
                             .append("                <div style=\"margin-bottom: 8px;\">\n")
-                            .append("                    <strong>Masalah:</strong><br>\n")
-                            .append("                    ").append(rs.getString("masalah_kala2") != null ? rs.getString("masalah_kala2") : "-").append("\n")
+                            .append("                    <span class=\"checkbox ")
+                            .append("Ya".equals(rs.getString("garis_waspada")) ? "checked" : "")
+                            .append("\"></span> Partograf melewati garis waspada\n")
                             .append("                </div>\n")
+                            .append("                <div style=\"margin-bottom: 8px;\"><strong>Masalah lain:</strong><br>")
+                            .append(valueOrDash(rs.getString("masalah_kala1"))).append("</div>\n")
                             .append("            </div>\n")
                             .append("            <div>\n")
-                            .append("                <div style=\"margin-bottom: 8px;\">\n")
-                            .append("                    <strong>Penatalaksanaan:</strong><br>\n")
-                            .append("                    ").append(rs.getString("penatalaksanaan_kala2") != null ? rs.getString("penatalaksanaan_kala2") : "-").append("\n")
-                            .append("                </div>\n")
-                            .append("            </div>\n")
+                            .append("                <div style=\"margin-bottom: 8px;\"><strong>Penatalaksanaan:</strong><br>")
+                            .append(valueOrDash(rs.getString("penatalaksanaan_kala1"))).append("</div>\n")
+                            .append("                <div style=\"margin-bottom: 8px;\"><strong>Hasil:</strong><br>")
+                            .append(valueOrDash(rs.getString("hasil_kala1"))).append("</div>\n")
+                            .append("            </div>\n        </div>\n");
+                    if (rs.getString("masalah_kala2") != null || rs.getString("penatalaksanaan_kala2") != null) {
+                        html.append("        <h4>KALA II</h4>\n")
+                                .append("        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 10px 0;\">\n")
+                                .append("            <div><strong>Masalah:</strong><br>")
+                                .append(valueOrDash(rs.getString("masalah_kala2"))).append("</div>\n")
+                                .append("            <div><strong>Penatalaksanaan:</strong><br>")
+                                .append(valueOrDash(rs.getString("penatalaksanaan_kala2"))).append("</div>\n")
+                                .append("        </div>\n");
+                    }
+                    html.append("        <div style=\"margin-top: 15px; padding-top: 10px; border-top: 1px solid #ddd; font-size: 9px;\">\n")
+                            .append("            <strong>Petugas:</strong> ").append(valueOrDash(rs.getString("nama_petugas")))
+                            .append(" | <strong>Tanggal:</strong> ").append(valueOrDash(rs.getString("tanggal")))
+                            .append(" <strong>Jam:</strong> ").append(valueOrDash(rs.getString("jam"))).append("\n")
                             .append("        </div>\n");
+                } else {
+                    html.append("        <p>Tidak ada catatan persalinan tersimpan.</p>\n");
                 }
-
-                // Info petugas dan waktu
-                html.append("        <div style=\"margin-top: 15px; padding-top: 10px; border-top: 1px solid #ddd; font-size: 9px;\">\n")
-                        .append("            <strong>Petugas:</strong> ").append(rs.getString("nama_petugas") != null ? rs.getString("nama_petugas") : "-")
-                        .append(" | <strong>Tanggal:</strong> ").append(rs.getString("tanggal"))
-                        .append(" <strong>Jam:</strong> ").append(rs.getString("jam")).append("\n")
-                        .append("        </div>\n");
-
-            } else {
-                html.append("        <p>Tidak ada catatan persalinan tersimpan.</p>\n");
             }
-
-            rs.close();
-            ps.close();
-
-        } catch (Exception e) {
-            html.append("        <p>Error loading catatan persalinan: ").append(e.getMessage()).append("</p>\n");
+        } catch (Exception ex) {
+            html.append("        <p>Error loading catatan persalinan: ").append(ex.getMessage()).append("</p>\n");
         }
-
-        html.append("    </div>\n")
-                .append("</div>\n");
+        html.append("    </div>\n</div>\n");
         return html.toString();
     }
 
@@ -4165,60 +3686,48 @@ public final class RMPartografWHO extends javax.swing.JDialog {
 // Method tambahan untuk mengatasi error BtnPrintActionPerformed
 // Pastikan method ini sudah ada di class Anda, jika belum ada, tambahkan:
     private void BtnPrintActionPerformed(java.awt.event.ActionEvent evt) {
-        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-
-        try {
-            // Validasi data
-            if (TNoRw.getText().trim().equals("") || TPasien.getText().trim().equals("")) {
-                JOptionPane.showMessageDialog(null, "Pilih pasien terlebih dahulu!");
-                return;
-            }
-
-            // Check if there's any data to print
-            boolean hasData = checkPartografData();
-            if (!hasData) {
-                JOptionPane.showMessageDialog(null,
-                        "Belum ada data partograf untuk pasien ini!\nSimpan data observasi terlebih dahulu.");
-                return;
-            }
-
-            // Generate grafik partograf sebagai gambar
-            String base64Image = generatePartografImage();
-
-            // Generate HTML report dengan grafik
-            String htmlContent = generateCompletePartografReport(base64Image);
-
-            // Create temporary HTML file
-            File tempFile = File.createTempFile("partograf_report_", ".html");
-            tempFile.deleteOnExit();
-
-            // Write HTML to file with UTF-8 encoding
-            try ( FileWriter writer = new FileWriter(tempFile, StandardCharsets.UTF_8)) {
-                writer.write(htmlContent);
-            }
-
-            // Open in default browser
-            if (Desktop.isDesktopSupported()) {
-                Desktop desktop = Desktop.getDesktop();
-                if (desktop.isSupported(Desktop.Action.BROWSE)) {
-                    desktop.browse(tempFile.toURI());
-                    JOptionPane.showMessageDialog(null, "Report berhasil dibuat dan dibuka di browser!");
-                } else {
-                    openBrowserFallback(tempFile.getAbsolutePath());
-                }
-            } else {
-                openBrowserFallback(tempFile.getAbsolutePath());
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                    "Error membuat report: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-        } finally {
-            this.setCursor(Cursor.getDefaultCursor());
+        if (TNoRw.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(null, "Pilih data pasien terlebih dahulu!");
+            return;
         }
+        BtnPrint.setEnabled(false);
+        setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.WAIT_CURSOR));
+        final String printNoRawat = TNoRw.getText().trim();
+        final String printNama = TPasien.getText();
+        printWorker = new javax.swing.SwingWorker<String[], Void>() {
+            @Override protected String[] doInBackground() throws Exception {
+                String image = generatePartografImage(printNoRawat, printNama);
+                String observasi = generateObservasiSection(printNoRawat);
+                String catatan = generateCatatanPersalinanEnhanced(printNoRawat);
+                return new String[]{image, observasi, catatan};
+            }
+            @Override protected void done() {
+                try {
+                    String[] fragments = get();
+                    // Penyusunan HTML dan pembacaan field UI tetap di EDT; seluruh JDBC sudah selesai di background.
+                    String htmlContent = generateCompletePartografReport(fragments[0], fragments[1], fragments[2]);
+                    java.io.File tempFile = java.io.File.createTempFile("Partograf_Complete_", ".html");
+                    tempFile.deleteOnExit();
+                    java.nio.file.Files.write(tempFile.toPath(), htmlContent.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    if (java.awt.Desktop.isDesktopSupported()) {
+                        java.awt.Desktop.getDesktop().browse(tempFile.toURI());
+                    }
+                    JOptionPane.showMessageDialog(null, "Laporan Partograf berhasil dibuka di browser!");
+                } catch (java.util.concurrent.CancellationException ex) {
+                    // Cetak dibatalkan ketika form ditutup.
+                } catch (Exception ex) {
+                    if (ex instanceof java.lang.InterruptedException) Thread.currentThread().interrupt();
+                    Throwable cause = ex instanceof java.util.concurrent.ExecutionException && ex.getCause() != null
+                            ? ex.getCause() : ex;
+                    System.out.println("Error membuat laporan: " + cause);
+                    JOptionPane.showMessageDialog(null, "Error membuat laporan: " + cause.getMessage());
+                } finally {
+                    BtnPrint.setEnabled(true);
+                    setCursor(java.awt.Cursor.getDefaultCursor());
+                }
+            }
+        };
+        printWorker.execute();
     }
 
     // Method untuk check apakah ada data partograf
@@ -4554,7 +4063,7 @@ public final class RMPartografWHO extends javax.swing.JDialog {
             if (ChkInput1 != null) {
                 if (ChkInput1.isSelected()) {
                     ChkInput1.setVisible(false);
-                    PanelInput1.setPreferredSize(new Dimension(getWidth(), 300));
+                    PanelInput1.setPreferredSize(new Dimension(getWidth(), 240));
                     scrollPane1.setVisible(true);
                     ChkInput1.setVisible(true);
                 } else {
@@ -4568,7 +4077,7 @@ public final class RMPartografWHO extends javax.swing.JDialog {
             if (ChkInput2 != null) {
                 if (ChkInput2.isSelected()) {
                     ChkInput2.setVisible(false);
-                    PanelInput2.setPreferredSize(new Dimension(getWidth(), 300));
+                    PanelInput2.setPreferredSize(new Dimension(getWidth(), 470));
                     scrollPane2.setVisible(true);
                     ChkInput2.setVisible(true);
                 } else {
@@ -9724,237 +9233,101 @@ public final class RMPartografWHO extends javax.swing.JDialog {
 
     private String generatePartografImage() {
         try {
-            // Query dengan kolom yang benar sesuai struktur database
-            String queryPartograf = "SELECT DATE(tgl_perawatan) as tgl, jam_rawat, djj, air_ketuban, moulage, "
-                    + "pembukaan_serviks, penurunan_kepala, kontraksi_freq, kontraksi_durasi, "
-                    + "oksitosin, obat_lain, cairan_iv, nadi, tensi, suhu, protein_urin, volume_urin "
-                    + "FROM partograf_kala12 WHERE no_rawat = '" + TNoRw.getText() + "' "
-                    + "ORDER BY tgl_perawatan, jam_rawat";
-
-            // Pastikan ada data sebelum membuat grafik
-            PreparedStatement psCheck = koneksi.prepareStatement("SELECT COUNT(*) as total FROM partograf_kala12 WHERE no_rawat = ?");
-            psCheck.setString(1, TNoRw.getText());
-            ResultSet rsCheck = psCheck.executeQuery();
-
-            if (rsCheck.next() && rsCheck.getInt("total") == 0) {
-                rsCheck.close();
-                psCheck.close();
-                System.out.println("No data found for no_rawat: " + TNoRw.getText());
-                return createEmptyPartografImage();
-            }
-
-            int dataCount = rsCheck.getInt("total");
-            System.out.println("Found " + dataCount + " records for no_rawat: " + TNoRw.getText());
-
-            rsCheck.close();
-            psCheck.close();
-
-            // Dapatkan panel grafik dengan parameter yang benar
-            JPanel chartPanel = null;
-            int attempts = 0;
-            while (chartPanel == null && attempts < 3) {
-                try {
-                    chartPanel = RMPartografGrafik.createDemoPanel(
-                            queryPartograf,
-                            "djj", "air_ketuban", "moulage", "kontraksi_freq", // Parameter sesuai nama kolom
-                            queryPartograf,
-                            "pembukaan_serviks", "penurunan_kepala"
-                    );
-                    break; // Berhasil, keluar dari loop
-                } catch (Exception e) {
-                    System.out.println("Attempt " + (attempts + 1) + " failed: " + e.getMessage());
-                    attempts++;
-                    if (attempts >= 3) {
-                        return createEmptyPartografImage();
-                    }
-                    try {
-                        Thread.sleep(100);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                        return createEmptyPartografImage();
-                    }
-                }
-            }
-
-            if (chartPanel == null) {
-                return createEmptyPartografImage();
-            }
-
-            // Set ukuran optimal untuk A4 landscape
-            int width = 1400;
-            int height = 1000;
-            chartPanel.setSize(width, height);
-            chartPanel.setPreferredSize(new Dimension(width, height));
-
-            // Force layout update
-            chartPanel.invalidate();
-            chartPanel.validate();
-            chartPanel.doLayout();
-
-            // Wait for components to be ready
-            final JPanel finalChartPanel = chartPanel;
-            try {
-                SwingUtilities.invokeAndWait(() -> {
-                    finalChartPanel.repaint();
-                });
-            } catch (Exception e) {
-                System.out.println("Error in SwingUtilities.invokeAndWait: " + e.getMessage());
-            }
-
-            // Buat BufferedImage dengan background putih
-            BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-            Graphics2D g2d = image.createGraphics();
-
-            // Set background putih
-            g2d.setColor(Color.WHITE);
-            g2d.fillRect(0, 0, width, height);
-
-            // Set rendering hints untuk kualitas tinggi
-            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            g2d.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING, RenderingHints.VALUE_COLOR_RENDER_QUALITY);
-            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-
-            // Render chart panel
-            finalChartPanel.print(g2d);
-            g2d.dispose();
-
-            // Save debug image
-            try {
-                File tempImageFile = File.createTempFile("partograf_debug_", ".png");
-                ImageIO.write(image, "PNG", tempImageFile);
-                System.out.println("Debug image saved to: " + tempImageFile.getAbsolutePath());
-            } catch (Exception e) {
-                System.out.println("Could not save debug image: " + e.getMessage());
-            }
-
-            // Convert to Base64
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ImageIO.write(image, "PNG", baos);
-            byte[] imageBytes = baos.toByteArray();
-            String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-
-            return "data:image/png;base64," + base64Image;
-
-        } catch (Exception e) {
-            System.out.println("Error generating partograf image: " + e.getMessage());
-            e.printStackTrace();
-            return createEmptyPartografImage();
+            return generatePartografImage(TNoRw.getText().trim(), TPasien.getText());
+        } catch (Exception ex) {
+            throw new IllegalStateException("Gagal membuat grafik partograf", ex);
         }
     }
 
+    private String generatePartografImage(String reportNoRawat, String reportNama) throws Exception {
+        java.awt.image.BufferedImage image = GrafikPartografWHO.createPartografImage(koneksi, reportNoRawat, reportNama);
+        java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
+        try {
+            if (!javax.imageio.ImageIO.write(image, "png", output)) {
+                throw new java.io.IOException("PNG writer tidak tersedia");
+            }
+        } finally {
+            output.close();
+        }
+        return "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(output.toByteArray());
+    }
+
 // Method generateObservasiSection dengan kolom yang benar
-    private String generateObservasiSection() {
+    private String generateObservasiSection(String reportNoRawat) {
         StringBuilder html = new StringBuilder();
+        StringBuilder observationRows = new StringBuilder();
+        StringBuilder medicationRows = new StringBuilder();
         html.append("<div class=\"section page-break\">\n")
                 .append("    <div class=\"section-title\">OBSERVASI KALA I & II (DETAIL)</div>\n")
                 .append("    <div class=\"section-content\">\n");
-
-        try {
-            String sql = "SELECT pk.*, pet.nama as nama_petugas "
-                    + "FROM partograf_kala12 pk "
-                    + "LEFT JOIN petugas pet ON pk.nip = pet.nip "
-                    + "WHERE pk.no_rawat = ? "
-                    + "ORDER BY pk.tgl_perawatan, pk.jam_rawat";
-
-            PreparedStatement ps = koneksi.prepareStatement(sql);
-            ps.setString(1, TNoRw.getText());
-            ResultSet rs = ps.executeQuery();
-
-            html.append("        <table>\n")
-                    .append("            <thead>\n")
-                    .append("                <tr>\n")
-                    .append("                    <th>Tanggal</th>\n")
-                    .append("                    <th>Jam</th>\n")
-                    .append("                    <th>DJJ<br>(bpm)</th>\n")
-                    .append("                    <th>Air Ketuban</th>\n")
-                    .append("                    <th>Moulage</th>\n")
-                    .append("                    <th>Pembukaan<br>(cm)</th>\n")
-                    .append("                    <th>Penurunan</th>\n")
-                    .append("                    <th>Kontraksi<br>(frekuensi)</th>\n")
-                    .append("                    <th>Durasi<br>(detik)</th>\n")
-                    .append("                    <th>Tensi</th>\n")
-                    .append("                    <th>Nadi</th>\n")
-                    .append("                    <th>Suhu<br>(°C)</th>\n")
-                    .append("                    <th>Protein Urin</th>\n")
-                    .append("                    <th>Volume Urin</th>\n")
-                    .append("                    <th>Petugas</th>\n")
-                    .append("                </tr>\n")
-                    .append("            </thead>\n")
-                    .append("            <tbody>\n");
-
-            boolean hasData = false;
-            while (rs.next()) {
-                hasData = true;
-                html.append("                <tr>\n")
-                        .append("                    <td>").append(rs.getString("tgl_perawatan") != null ? rs.getString("tgl_perawatan") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("jam_rawat") != null ? rs.getString("jam_rawat") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("djj") != null ? rs.getString("djj") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("air_ketuban") != null ? rs.getString("air_ketuban") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("moulage") != null ? rs.getString("moulage") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("pembukaan_serviks") != null ? rs.getString("pembukaan_serviks") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("penurunan_kepala") != null ? rs.getString("penurunan_kepala") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("kontraksi_freq") != null ? rs.getString("kontraksi_freq") + "/10m" : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("kontraksi_durasi") != null ? rs.getString("kontraksi_durasi") + "s" : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("tensi") != null ? rs.getString("tensi") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("nadi") != null ? rs.getString("nadi") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("suhu") != null ? rs.getString("suhu") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("protein_urin") != null ? rs.getString("protein_urin") : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("volume_urin") != null ? rs.getString("volume_urin") + "ml" : "-").append("</td>\n")
-                        .append("                    <td>").append(rs.getString("nama_petugas") != null ? rs.getString("nama_petugas") : "-").append("</td>\n")
-                        .append("                </tr>\n");
-            }
-
-            if (!hasData) {
-                html.append("                <tr><td colspan=\"15\">Tidak ada data observasi tersimpan.</td></tr>\n");
-            }
-
-            html.append("            </tbody>\n")
-                    .append("        </table>\n");
-
-            // Tambahkan informasi obat jika ada
-            if (hasData) {
-                rs = ps.executeQuery(); // Reset ResultSet
-                html.append("        <h4>OBAT DAN CAIRAN</h4>\n")
-                        .append("        <table>\n")
-                        .append("            <thead>\n")
-                        .append("                <tr>\n")
-                        .append("                    <th>Tanggal</th>\n")
-                        .append("                    <th>Jam</th>\n")
-                        .append("                    <th>Oksitosin</th>\n")
-                        .append("                    <th>Obat Lain</th>\n")
-                        .append("                    <th>Cairan IV</th>\n")
-                        .append("                    <th>Catatan</th>\n")
-                        .append("                </tr>\n")
-                        .append("            </thead>\n")
-                        .append("            <tbody>\n");
-
+        String sql = "SELECT pk.*, pet.nama as nama_petugas FROM partograf_kala12 pk "
+                + "LEFT JOIN petugas pet ON pk.nip = pet.nip WHERE pk.no_rawat = ? "
+                + "ORDER BY pk.tgl_perawatan, pk.jam_rawat";
+        boolean hasData = false;
+        try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+            ps.setString(1, reportNoRawat);
+            try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    html.append("                <tr>\n")
-                            .append("                    <td>").append(rs.getString("tgl_perawatan") != null ? rs.getString("tgl_perawatan") : "-").append("</td>\n")
-                            .append("                    <td>").append(rs.getString("jam_rawat") != null ? rs.getString("jam_rawat") : "-").append("</td>\n")
-                            .append("                    <td>").append(rs.getString("oksitosin") != null && !rs.getString("oksitosin").trim().isEmpty() ? rs.getString("oksitosin") : "-").append("</td>\n")
-                            .append("                    <td>").append(rs.getString("obat_lain") != null && !rs.getString("obat_lain").trim().isEmpty() ? rs.getString("obat_lain") : "-").append("</td>\n")
-                            .append("                    <td>").append(rs.getString("cairan_iv") != null && !rs.getString("cairan_iv").trim().isEmpty() ? rs.getString("cairan_iv") : "-").append("</td>\n")
-                            .append("                    <td>").append(rs.getString("catatan_kala12") != null && !rs.getString("catatan_kala12").trim().isEmpty() ? rs.getString("catatan_kala12") : "-").append("</td>\n")
+                    hasData = true;
+                    observationRows.append("                <tr>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("tgl_perawatan"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("jam_rawat"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("djj"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("air_ketuban"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("moulage"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("pembukaan_serviks"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("penurunan_kepala"))).append("</td>\n")
+                            .append("                    <td>").append(valueWithUnit(rs.getString("kontraksi_freq"), "/10m")).append("</td>\n")
+                            .append("                    <td>").append(valueWithUnit(rs.getString("kontraksi_durasi"), "s")).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("tensi"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("nadi"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("suhu"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("protein_urin"))).append("</td>\n")
+                            .append("                    <td>").append(valueWithUnit(rs.getString("volume_urin"), "ml")).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("nama_petugas"))).append("</td>\n")
+                            .append("                </tr>\n");
+                    medicationRows.append("                <tr>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("tgl_perawatan"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("jam_rawat"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("oksitosin"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("obat_lain"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("cairan_iv"))).append("</td>\n")
+                            .append("                    <td>").append(valueOrDash(rs.getString("catatan_kala12"))).append("</td>\n")
                             .append("                </tr>\n");
                 }
-
-                html.append("            </tbody>\n")
-                        .append("        </table>\n");
             }
-
-            rs.close();
-            ps.close();
-
-        } catch (Exception e) {
-            html.append("        <p>Error loading observasi data: ").append(e.getMessage()).append("</p>\n");
+        } catch (Exception ex) {
+            html.append("        <p>Error loading observasi data: ").append(ex.getMessage()).append("</p>\n");
         }
-
-        html.append("    </div>\n")
-                .append("</div>\n");
+        html.append("        <table>\n            <thead>\n                <tr>\n")
+                .append("                    <th>Tanggal</th><th>Jam</th><th>DJJ<br>(bpm)</th><th>Air Ketuban</th>")
+                .append("<th>Moulage</th><th>Pembukaan<br>(cm)</th><th>Penurunan</th><th>Kontraksi<br>(frekuensi)</th>")
+                .append("<th>Durasi<br>(detik)</th><th>Tensi</th><th>Nadi</th><th>Suhu<br>(°C)</th>")
+                .append("<th>Protein Urin</th><th>Volume Urin</th><th>Petugas</th>\n")
+                .append("                </tr>\n            </thead>\n            <tbody>\n");
+        if (hasData) {
+            html.append(observationRows);
+        } else {
+            html.append("                <tr><td colspan=\"15\">Tidak ada data observasi tersimpan.</td></tr>\n");
+        }
+        html.append("            </tbody>\n        </table>\n");
+        if (hasData) {
+            html.append("        <h4>OBAT DAN CAIRAN</h4>\n        <table>\n")
+                    .append("            <thead><tr><th>Tanggal</th><th>Jam</th><th>Oksitosin</th>")
+                    .append("<th>Obat Lain</th><th>Cairan IV</th><th>Catatan</th></tr></thead>\n")
+                    .append("            <tbody>\n").append(medicationRows)
+                    .append("            </tbody>\n        </table>\n");
+        }
+        html.append("    </div>\n</div>\n");
         return html.toString();
+    }
+
+    private String valueOrDash(String value) {
+        return value == null || value.trim().isEmpty() ? "-" : value;
+    }
+
+    private String valueWithUnit(String value, String unit) {
+        return value == null || value.trim().isEmpty() ? "-" : value + unit;
     }
 
 // Method untuk generate identitas section dengan data yang benar
@@ -10195,6 +9568,18 @@ public final class RMPartografWHO extends javax.swing.JDialog {
         } catch (Exception e) {
             return "";
         }
+    }
+
+
+    @Override
+    public void dispose() {
+        if (timer != null) {
+            timer.stop();
+        }
+        if (printWorker != null && !printWorker.isDone()) {
+            printWorker.cancel(true);
+        }
+        super.dispose();
     }
 
 }
