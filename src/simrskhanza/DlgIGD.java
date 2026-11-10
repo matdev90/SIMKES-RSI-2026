@@ -31,6 +31,7 @@ import surat.SuratKontrol;
 import bridging.INACBGPerawatanCorona;
 import bridging.InhealthDataSJP;
 import bridging.PCareDataPendaftaran;
+import bridging.SatuSehatRekamMedisElektronik;
 import bridging.SisruteRujukanKeluar;
 import laporan.DlgFrekuensiPenyakitRalan;
 import keuangan.DlgBilingRalan;
@@ -397,7 +398,7 @@ public final class DlgIGD extends javax.swing.JDialog {
         tbPetugas.setDefaultRenderer(Object.class, new WarnaTable());
 
         TNoReg.setDocument(new batasInput((byte)8).getKata(TNoReg));
-        TNoRw.setDocument(new batasInput((byte)17).getKata(TNoRw));
+        TNoRw.setDocument(new batasInput((byte)17).getTeksBebas(TNoRw));
         TNoRM.setDocument(new batasInput((byte)10).getKata(TNoRM));
         KdDokter.setDocument(new batasInput((byte)20).getKata(KdDokter));
         kdpnj.setDocument(new batasInput((byte)3).getKata(kdpnj));
@@ -720,6 +721,7 @@ public final class DlgIGD extends javax.swing.JDialog {
         MnRiwayatPerawatanICareNoKartu = new javax.swing.JMenuItem();
         MnRiwayatPerawatanICareNIK1 = new javax.swing.JMenuItem();
         MnRiwayatPerawatanICareNoKartu1 = new javax.swing.JMenuItem();
+        MnRekamMedisElektronikSatuSehat = new javax.swing.JMenuItem();
         MenuInputData = new javax.swing.JMenu();
         MnDiagnosa = new javax.swing.JMenuItem();
         ppCatatanPasien = new javax.swing.JMenuItem();
@@ -3768,6 +3770,21 @@ public final class DlgIGD extends javax.swing.JDialog {
         MnRiwayatPerawatanICareNoKartu1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 MnRiwayatPerawatanICareNoKartu1ActionPerformed(evt);
+            }
+        });
+
+        MnRekamMedisElektronikSatuSehat.setBackground(new java.awt.Color(255, 255, 254));
+        MnRekamMedisElektronikSatuSehat.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnRekamMedisElektronikSatuSehat.setForeground(new java.awt.Color(50, 50, 50));
+        MnRekamMedisElektronikSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnRekamMedisElektronikSatuSehat.setText("Rekam Medis Elektronik Satu Sehat (SSRME)");
+        MnRekamMedisElektronikSatuSehat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnRekamMedisElektronikSatuSehat.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnRekamMedisElektronikSatuSehat.setName("MnRekamMedisElektronikSatuSehat"); // NOI18N
+        MnRekamMedisElektronikSatuSehat.setPreferredSize(new java.awt.Dimension(320, 26));
+        MnRekamMedisElektronikSatuSehat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnRekamMedisElektronikSatuSehatActionPerformed(evt);
             }
         });
 
@@ -10579,6 +10596,30 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         }
     }//GEN-LAST:event_MnRiwayatPerawatanICareNoKartu1ActionPerformed
 
+    private void MnRekamMedisElektronikSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnRekamMedisElektronikSatuSehatActionPerformed
+        if(tabMode.getRowCount()==0){
+            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+            TNoReg.requestFocus();
+        }else if(TPasien.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            tbPetugas.requestFocus();
+        }else{
+            if(tbPetugas.getSelectedRow()!= -1){
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                SatuSehatRekamMedisElektronik dlgki=new SatuSehatRekamMedisElektronik(null,false);
+                dlgki.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                dlgki.setLocationRelativeTo(internalFrame1);
+                dlgki.isCek();
+                dlgki.setNoRm(TNoRw.getText());
+                dlgki.setVisible(true);
+                this.setCursor(Cursor.getDefaultCursor());
+            }else{
+                JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+                tbPetugas.requestFocus();
+            }
+        }
+    }//GEN-LAST:event_MnRekamMedisElektronikSatuSehatActionPerformed
+
     private void MnPeniliaianAwalMedisHemodialisaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnPeniliaianAwalMedisHemodialisaActionPerformed
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, data registrasi sudah habis...!!!!");
@@ -12405,6 +12446,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     private javax.swing.JMenuItem MnRiwayatPerawatanICareNIK1;
     private javax.swing.JMenuItem MnRiwayatPerawatanICareNoKartu;
     private javax.swing.JMenuItem MnRiwayatPerawatanICareNoKartu1;
+    private javax.swing.JMenuItem MnRekamMedisElektronikSatuSehat;
     private javax.swing.JMenuItem MnRujuk;
     private javax.swing.JMenuItem MnRujukMasuk;
     private javax.swing.JMenuItem MnRujukSisrute;
@@ -12931,6 +12973,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         MnPemantauanEWSNeonatus.setEnabled(akses.getpemantauan_ews_neonatus());
         MnRiwayatPerawatanICareNoKartu.setEnabled(akses.getriwayat_perawatan_icare_bpjs());
         MnRiwayatPerawatanICareNoKartu1.setEnabled(akses.getriwayat_perawatan_icare_bpjs());
+        MnRekamMedisElektronikSatuSehat.setEnabled(akses.getsatu_sehat_rekam_medis_elektronik());
         MnRiwayatPerawatanICareNIK.setEnabled(akses.getriwayat_perawatan_icare_bpjs());
         MnRiwayatPerawatanICareNIK1.setEnabled(akses.getriwayat_perawatan_icare_bpjs());
         MnPeniliaianAwalMedisHemodialisa.setEnabled(akses.getpenilaian_medis_ralan_hemodialisa());
@@ -14044,6 +14087,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         MnBridging.add(MnRiwayatPerawatanICareNoKartu);
         MnBridging.add(MnRiwayatPerawatanICareNIK1);
         MnBridging.add(MnRiwayatPerawatanICareNoKartu1);
+        MnBridging.add(MnRekamMedisElektronikSatuSehat);
         
         MnPenilaianLain.add(MnPenilaianTambahanGeriatri);
         MnPenilaianLain.add(MnPenilaianTambahanBunuhDiri);

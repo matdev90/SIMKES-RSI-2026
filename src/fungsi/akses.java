@@ -262,7 +262,7 @@ public final class akses {
             satu_sehat_kirim_allergy_intolerance=false,satu_sehat_kirim_episode_of_care=false,satu_sehat_kirim_image_study=false,berkas_klaim_ralan=false,berkas_klaim_ranap=false,
             satu_sehat_tanda_tangan_elektronik=false,satu_sehat_mapping_kptl_tarif_kamar=false,satu_sehat_kirim_composition=false,satu_sehat_mapping_kptl_tindakan_laborat=false,
             satu_sehat_mapping_kptl_tindakan_operasi=false,satu_sehat_mapping_kptl_tindakan_radiologi=false,satu_sehat_mapping_kptl_tindakan_ralan=false,
-            satu_sehat_mapping_kptl_tindakan_ranap=false,bridging_smart_klaim_bpjs=false,mapping_prosedur_smart_klaim_bpjs=false,mapping_penyakit_smart_klaim_bpjs=false;
+            satu_sehat_mapping_kptl_tindakan_ranap=false,bridging_smart_klaim_bpjs=false,mapping_prosedur_smart_klaim_bpjs=false,mapping_penyakit_smart_klaim_bpjs=false,satu_sehat_rekam_medis_elektronik=false;
     
     public static void setData(String user, String pass) {
         try {        
@@ -1489,6 +1489,7 @@ public final class akses {
                         akses.bridging_smart_klaim_bpjs=true;
                         akses.mapping_prosedur_smart_klaim_bpjs=true;
                         akses.mapping_penyakit_smart_klaim_bpjs=true;
+                        akses.satu_sehat_rekam_medis_elektronik=true;
                     }else if(rs2.getRow()>=1){   
                         rs2.beforeFirst();
                         rs2.next();
@@ -2699,6 +2700,7 @@ public final class akses {
                         akses.bridging_smart_klaim_bpjs=rs2.getBoolean("bridging_smart_klaim_bpjs");
                         akses.mapping_prosedur_smart_klaim_bpjs=rs2.getBoolean("mapping_prosedur_smart_klaim_bpjs");
                         akses.mapping_penyakit_smart_klaim_bpjs=rs2.getBoolean("mapping_penyakit_smart_klaim_bpjs");
+                        akses.satu_sehat_rekam_medis_elektronik=rs2.getBoolean("satu_sehat_rekam_medis_elektronik");
                     }else if((rs.getRow()==0)&&(rs2.getRow()==0)){
                         setLogOut();
                     }
@@ -3932,6 +3934,7 @@ public final class akses {
         akses.bridging_smart_klaim_bpjs=false;
         akses.mapping_prosedur_smart_klaim_bpjs=false;
         akses.mapping_penyakit_smart_klaim_bpjs=false;        
+        akses.satu_sehat_rekam_medis_elektronik=false;
     }
     
     public static int getjml1() {return akses.jml1;}    
@@ -5181,4 +5184,5 @@ public final class akses {
     public static boolean getbridging_smart_klaim_bpjs(){return akses.bridging_smart_klaim_bpjs;}
     public static boolean getmapping_prosedur_smart_klaim_bpjs(){return akses.mapping_prosedur_smart_klaim_bpjs;}
     public static boolean getmapping_penyakit_smart_klaim_bpjs(){return akses.mapping_penyakit_smart_klaim_bpjs;}
+    public static boolean getsatu_sehat_rekam_medis_elektronik(){return akses.satu_sehat_rekam_medis_elektronik;}
 }   

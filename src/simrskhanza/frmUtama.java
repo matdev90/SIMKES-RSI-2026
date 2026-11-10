@@ -525,6 +525,7 @@ import bridging.SatuSehatMapingTindakanRanapKPTL;
 import bridging.SatuSehatMapingVaksin;
 import bridging.SatuSehatReferensiPasien;
 import bridging.SatuSehatReferensiPraktisi;
+import bridging.SatuSehatRekamMedisElektronik;
 import dapur.DapurSuplier;
 import grafikanalisa.GrafikHemodialisaPerBulan;
 import grafikanalisa.GrafikHemodialisaPerTanggal;
@@ -2071,7 +2072,7 @@ public class frmUtama extends javax.swing.JFrame {
 
         tanggal.setEditable(false);
         tanggal.setForeground(new java.awt.Color(50, 70, 50));
-        tanggal.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "06/11/2026" }));
+        tanggal.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "10/11/2026" }));
         tanggal.setDisplayFormat("dd/MM/yyyy");
         tanggal.setName("tanggal"); // NOI18N
 
@@ -7474,7 +7475,7 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel7.setForeground(new java.awt.Color(50, 50, 50));
         jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/file-edit-16x16.png"))); // NOI18N
-        jLabel7.setText("SIMKES UPDATE 10-11-2026");
+        jLabel7.setText("SIMKES UPDATE 11-11-2026");
         jLabel7.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         jLabel7.setIconTextGap(3);
         jLabel7.setName("jLabel7"); // NOI18N
@@ -21846,6 +21847,18 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         this.setCursor(Cursor.getDefaultCursor());
     }
     
+    private void btnRekamMedisElektronikSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {
+        isTutup();
+        DlgHome.dispose();
+        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        SatuSehatRekamMedisElektronik aplikasi=new SatuSehatRekamMedisElektronik(this,false);
+        aplikasi.setSize(PanelUtama.getWidth(), PanelUtama.getHeight());
+        aplikasi.setLocationRelativeTo(PanelUtama);
+        aplikasi.setVisible(true);
+        aplikasi.isCek();
+        this.setCursor(Cursor.getDefaultCursor());
+    }
+    
     private void btnKirimMedicationStatementSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {  
         isTutup();
         DlgHome.dispose();
@@ -24292,7 +24305,7 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
             btnPCRAICRAPersyaratanHarusDipenuhi,btnKirimQRTelaahFarmasiSatuSehat,btnKirimAllergiSatuSehat,btnKirimEpisodeOfCareSatuSehat,btnKirimImageStudySatuSehat,
             btnMapingTarifTindakanRalanKPTLSatuSehat,btnMapingTarifTindakanRanapKPTLSatuSehat,btnMapingTarifTindakanRadiologiKPTLSatuSehat,btnMapingTarifTindakanLabKPTLSatuSehat,
             btnMapingTarifTindakanOperasiKPTLSatuSehat,btnMapingTarifKamarKPTLSatuSehat,btnBridgingCompositionRMESatuSehat,btnBridgingTTESatuSehat,
-            btnMappingProsedurSmartKlaimBPJS,btnMappingPenyakitSmartKlaimBPJS,btnKirimFHIRSmartKlaimBPJS;
+            btnMappingProsedurSmartKlaimBPJS,btnMappingPenyakitSmartKlaimBPJS,btnKirimFHIRSmartKlaimBPJS,btnRekamMedisElektronikSatuSehat;
     
     public void isWall(){
         try{            
@@ -27897,6 +27910,11 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
             
             if(akses.getsatu_sehat_kirim_careplan()==true){
                 Panelmenu.add(btnKirimCarePlanSatuSehat);
+                jmlmenu++;
+            }
+            
+            if(akses.getsatu_sehat_rekam_medis_elektronik()==true){
+                Panelmenu.add(btnRekamMedisElektronikSatuSehat);
                 jmlmenu++;
             }
             
@@ -33880,6 +33898,11 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         
         if(akses.getsatu_sehat_kirim_careplan()==true){
             Panelmenu.add(btnKirimCarePlanSatuSehat);
+            jmlmenu++;
+        }
+        
+        if(akses.getsatu_sehat_rekam_medis_elektronik()==true){
+            Panelmenu.add(btnRekamMedisElektronikSatuSehat);
             jmlmenu++;
         }
         
@@ -41241,6 +41264,13 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         if(akses.getsatu_sehat_kirim_careplan()==true){
             if(btnKirimCarePlanSatuSehat.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
                 Panelmenu.add(btnKirimCarePlanSatuSehat);
+                jmlmenu++;
+            }                
+        }
+        
+        if(akses.getsatu_sehat_rekam_medis_elektronik()==true){
+            if(btnRekamMedisElektronikSatuSehat.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
+                Panelmenu.add(btnRekamMedisElektronikSatuSehat);
                 jmlmenu++;
             }                
         }
@@ -50665,5 +50695,13 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         btnBridgingCompositionRMESatuSehat.setName("btnBridgingCompositionRMESatuSehat"); 
         btnBridgingCompositionRMESatuSehat.setPreferredSize(new java.awt.Dimension(200, 90));
         btnBridgingCompositionRMESatuSehat.addActionListener(this::btnBridgingCompositionRMESatuSehatActionPerformed);
+        
+        btnRekamMedisElektronikSatuSehat = new widget.ButtonBig();
+        btnRekamMedisElektronikSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/48x48/satusehat.png")));
+        btnRekamMedisElektronikSatuSehat.setText("Rekam Medis Elektronik Satu Sehat");
+        btnRekamMedisElektronikSatuSehat.setIconTextGap(0);
+        btnRekamMedisElektronikSatuSehat.setName("btnRekamMedisElektronikSatuSehat"); 
+        btnRekamMedisElektronikSatuSehat.setPreferredSize(new java.awt.Dimension(200, 90));
+        btnRekamMedisElektronikSatuSehat.addActionListener(this::btnRekamMedisElektronikSatuSehatActionPerformed);
     }
 }

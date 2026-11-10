@@ -28,6 +28,7 @@ import bridging.DlgDataTB;
 import surat.SuratKontrol;
 import bridging.INACBGPerawatanCorona;
 import bridging.PCareDataPendaftaran;
+import bridging.SatuSehatRekamMedisElektronik;
 import bridging.SisruteRujukanKeluar;
 import laporan.DlgDiagnosaPenyakit;
 import informasi.InformasiAnalisaKamin;
@@ -319,7 +320,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
             tbKamIn.setDefaultRenderer(Object.class, new WarnaTable());
         }
 
-        norawat.setDocument(new batasInput((byte)17).getKata(norawat));
+        norawat.setDocument(new batasInput((byte)17).getTeksBebas(norawat));
         kdkamar.setDocument(new batasInput((byte)15).getKata(kdkamar));
         kdkamarpindah.setDocument(new batasInput((byte)15).getKata(kdkamarpindah));
         ttlbiaya.setDocument(new batasInput((byte)25).getKata(ttlbiaya));
@@ -630,6 +631,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         ppPerawatanCorona = new javax.swing.JMenuItem();
         MnTeridentifikasiTB = new javax.swing.JMenuItem();
         MnPCare = new javax.swing.JMenuItem();
+        MnRekamMedisElektronikSatuSehat = new javax.swing.JMenuItem();
         MenuInputData = new javax.swing.JMenu();
         ppCatatanPasien = new javax.swing.JMenuItem();
         ppDataHAIs = new javax.swing.JMenuItem();
@@ -3747,6 +3749,21 @@ public class DlgKamarInap extends javax.swing.JDialog {
         MnPCare.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 MnPCareActionPerformed(evt);
+            }
+        });
+
+        MnRekamMedisElektronikSatuSehat.setBackground(new java.awt.Color(255, 255, 254));
+        MnRekamMedisElektronikSatuSehat.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        MnRekamMedisElektronikSatuSehat.setForeground(new java.awt.Color(50, 50, 50));
+        MnRekamMedisElektronikSatuSehat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        MnRekamMedisElektronikSatuSehat.setText("Rekam Medis Elektronik Satu Sehat (SSRME)");
+        MnRekamMedisElektronikSatuSehat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnRekamMedisElektronikSatuSehat.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnRekamMedisElektronikSatuSehat.setName("MnRekamMedisElektronikSatuSehat"); // NOI18N
+        MnRekamMedisElektronikSatuSehat.setPreferredSize(new java.awt.Dimension(320, 26));
+        MnRekamMedisElektronikSatuSehat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                MnRekamMedisElektronikSatuSehatActionPerformed(evt);
             }
         });
 
@@ -11426,6 +11443,43 @@ public class DlgKamarInap extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_MnPCareActionPerformed
 
+    private void MnRekamMedisElektronikSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnRekamMedisElektronikSatuSehatActionPerformed
+        if(tabMode.getRowCount()==0){
+            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+            TCari.requestFocus();
+        }else if(TPasien.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            tbKamIn.requestFocus();
+        }else{
+            if(tbKamIn.getSelectedRow()!= -1){
+                //baris bayi rawat gabung tidak menampilkan No.Rawat, nomornya diambil dari data rawat gabung ibunya
+                String norawatssrme=norawat.getText();
+                if(tbKamIn.getValueAt(tbKamIn.getSelectedRow(),0).toString().equals("")){
+                    norawatssrme="";
+                    if(tbKamIn.getSelectedRow()>0){
+                        norawatssrme=Sequel.cariIsi("select ranap_gabung.no_rawat2 from ranap_gabung where ranap_gabung.no_rawat=?",tbKamIn.getValueAt(tbKamIn.getSelectedRow()-1,0).toString());
+                    }
+                }
+                if(norawatssrme.equals("")){
+                    JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu pasien...!!!");
+                    tbKamIn.requestFocus();
+                }else{
+                    this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                    SatuSehatRekamMedisElektronik dlgki=new SatuSehatRekamMedisElektronik(null,false);
+                    dlgki.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                    dlgki.setLocationRelativeTo(internalFrame1);
+                    dlgki.isCek();
+                    dlgki.setNoRm(norawatssrme);
+                    dlgki.setVisible(true);
+                    this.setCursor(Cursor.getDefaultCursor());
+                }
+            }else{
+                JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+                tbKamIn.requestFocus();
+            }
+        }
+    }//GEN-LAST:event_MnRekamMedisElektronikSatuSehatActionPerformed
+
     private void MnBarcode2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnBarcode2ActionPerformed
         if(TPasien.getText().trim().equals("")){
             JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu pasien...!!!");
@@ -18943,6 +18997,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
     private javax.swing.JMenu MnObservasi;
     private javax.swing.JMenuItem MnOperasi;
     private javax.swing.JMenuItem MnPCare;
+    private javax.swing.JMenuItem MnRekamMedisElektronikSatuSehat;
     private javax.swing.JMenuItem MnPemantauanEWSNeonatus;
     private javax.swing.JMenuItem MnPemantauanMEOWS;
     private javax.swing.JMenu MnPemantauanPEWS;
@@ -19776,6 +19831,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         ppPasienCorona.setEnabled(akses.getpasien_corona());
         ppPerawatanCorona.setEnabled(akses.getpasien_corona());
         MnPCare.setEnabled(akses.getbridging_pcare_daftar()); 
+        MnRekamMedisElektronikSatuSehat.setEnabled(akses.getsatu_sehat_rekam_medis_elektronik());
         ppMonitoringAsuhanGizi.setEnabled(akses.getmonitoring_asuhan_gizi()); 
         MnHemodialisa.setEnabled(akses.gethemodialisa()); 
         MnPenjualan1.setEnabled(akses.getpenjualan_obat()); 
@@ -20719,6 +20775,7 @@ public class DlgKamarInap extends javax.swing.JDialog {
         MenuBPJS.add(ppPerawatanCorona);
         MenuBPJS.add(MnTeridentifikasiTB);
         MenuBPJS.add(MnPCare);
+        MenuBPJS.add(MnRekamMedisElektronikSatuSehat);
         
         MnPenilaianLain.add(MnPenilaianTambahanGeriatri);
         MnPenilaianLain.add(MnPenilaianTambahanBunuhDiri);

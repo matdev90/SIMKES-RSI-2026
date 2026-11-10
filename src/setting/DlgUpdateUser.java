@@ -228,7 +228,7 @@ public class DlgUpdateUser extends javax.swing.JDialog {
             pcra_icra_identifkasi_risiko_kebakaran=false,pcra_icra_identifkasi_risiko_utilitas=false,bpjs_daftar_resep_apotek=false,daftar_permintaan_resep_iterasi_bpjs=false,pcra_icra_pengkajian_risiko_prakonstruksi=false,
             pcra_icra_persyaratan_harus_dipenuhi=false,satu_sehat_kirim_questionresponse_telaah_farmasi=false,satu_sehat_kirim_allergy_intolerance=false,satu_sehat_kirim_episode_of_care=false,satu_sehat_kirim_image_study=false,
             berkas_klaim_ralan=false,berkas_klaim_ranap=false,satu_sehat_mapping_kptl_tindakan_ralan=false,satu_sehat_mapping_kptl_tindakan_ranap=false,satu_sehat_mapping_kptl_tindakan_radiologi=false,satu_sehat_mapping_kptl_tindakan_laborat=false,satu_sehat_mapping_kptl_tindakan_operasi=false,
-            satu_sehat_mapping_kptl_tarif_kamar=false,satu_sehat_tanda_tangan_elektronik=false,satu_sehat_kirim_composition=false,bridging_smart_klaim_bpjs=false,mapping_prosedur_smart_klaim_bpjs=false,mapping_penyakit_smart_klaim_bpjs=false;
+            satu_sehat_mapping_kptl_tarif_kamar=false,satu_sehat_tanda_tangan_elektronik=false,satu_sehat_kirim_composition=false,bridging_smart_klaim_bpjs=false,mapping_prosedur_smart_klaim_bpjs=false,mapping_penyakit_smart_klaim_bpjs=false,satu_sehat_rekam_medis_elektronik=false;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
 
@@ -905,7 +905,7 @@ public class DlgUpdateUser extends javax.swing.JDialog {
         pcra_icra_identifkasi_risiko_kebakaran=false;pcra_icra_identifkasi_risiko_utilitas=false;bpjs_daftar_resep_apotek=false;daftar_permintaan_resep_iterasi_bpjs=false;pcra_icra_pengkajian_risiko_prakonstruksi=false;
         pcra_icra_persyaratan_harus_dipenuhi=false;satu_sehat_kirim_questionresponse_telaah_farmasi=false;satu_sehat_kirim_allergy_intolerance=false;satu_sehat_kirim_episode_of_care=false;satu_sehat_kirim_image_study=false;
         berkas_klaim_ralan=false;berkas_klaim_ranap=false;satu_sehat_mapping_kptl_tindakan_ralan=false;satu_sehat_mapping_kptl_tindakan_ranap=false;satu_sehat_mapping_kptl_tindakan_radiologi=false;satu_sehat_mapping_kptl_tindakan_laborat=false;satu_sehat_mapping_kptl_tindakan_operasi=false;
-        satu_sehat_mapping_kptl_tarif_kamar=false;satu_sehat_tanda_tangan_elektronik=false;satu_sehat_kirim_composition=false;bridging_smart_klaim_bpjs=false;mapping_prosedur_smart_klaim_bpjs=false;mapping_penyakit_smart_klaim_bpjs=false;
+        satu_sehat_mapping_kptl_tarif_kamar=false;satu_sehat_tanda_tangan_elektronik=false;satu_sehat_kirim_composition=false;bridging_smart_klaim_bpjs=false;mapping_prosedur_smart_klaim_bpjs=false;mapping_penyakit_smart_klaim_bpjs=false;satu_sehat_rekam_medis_elektronik=false;
         try{    
             jml=0;
             for(i=0;i<tbUser.getRowCount();i++){
@@ -1173,7 +1173,7 @@ public class DlgUpdateUser extends javax.swing.JDialog {
                 "user.satu_sehat_kirim_episode_of_care,user.satu_sehat_kirim_image_study,user.berkas_klaim_ralan,user.berkas_klaim_ranap,"+
                 "user.satu_sehat_mapping_kptl_tindakan_ralan,user.satu_sehat_mapping_kptl_tindakan_ranap,user.satu_sehat_mapping_kptl_tindakan_radiologi,user.satu_sehat_mapping_kptl_tindakan_laborat,"+
                 "user.satu_sehat_mapping_kptl_tindakan_operasi,user.satu_sehat_mapping_kptl_tarif_kamar,user.satu_sehat_tanda_tangan_elektronik,user.satu_sehat_kirim_composition,user.bridging_smart_klaim_bpjs,user.mapping_prosedur_smart_klaim_bpjs,"+
-                "user.mapping_penyakit_smart_klaim_bpjs from user where user.id_user=AES_ENCRYPT(?,'nur')");
+                "user.mapping_penyakit_smart_klaim_bpjs,user.satu_sehat_rekam_medis_elektronik from user where user.id_user=AES_ENCRYPT(?,'nur')");
             try {
                 ps.setString(1,user);
                 rs=ps.executeQuery();
@@ -1312,7 +1312,7 @@ public class DlgUpdateUser extends javax.swing.JDialog {
                     pcra_icra_tindakan_pengendalian=rs.getBoolean("pcra_icra_tindakan_pengendalian");pcra_icra_identifkasi_risiko_infeksi=rs.getBoolean("pcra_icra_identifkasi_risiko_infeksi");pcra_icra_identifkasi_risiko_keselamatan=rs.getBoolean("pcra_icra_identifkasi_risiko_keselamatan");pcra_icra_identifkasi_risiko_kebakaran=rs.getBoolean("pcra_icra_identifkasi_risiko_kebakaran");pcra_icra_identifkasi_risiko_utilitas=rs.getBoolean("pcra_icra_identifkasi_risiko_utilitas");bpjs_daftar_resep_apotek=rs.getBoolean("bpjs_daftar_resep_apotek");daftar_permintaan_resep_iterasi_bpjs=rs.getBoolean("daftar_permintaan_resep_iterasi_bpjs");
                     pcra_icra_pengkajian_risiko_prakonstruksi=rs.getBoolean("pcra_icra_pengkajian_risiko_prakonstruksi");pcra_icra_persyaratan_harus_dipenuhi=rs.getBoolean("pcra_icra_persyaratan_harus_dipenuhi");satu_sehat_kirim_questionresponse_telaah_farmasi=rs.getBoolean("satu_sehat_kirim_questionresponse_telaah_farmasi");satu_sehat_kirim_allergy_intolerance=rs.getBoolean("satu_sehat_kirim_allergy_intolerance");satu_sehat_kirim_episode_of_care=rs.getBoolean("satu_sehat_kirim_episode_of_care");;satu_sehat_kirim_image_study=rs.getBoolean("satu_sehat_kirim_image_study");berkas_klaim_ralan=rs.getBoolean("berkas_klaim_ralan");
                     berkas_klaim_ranap=rs.getBoolean("berkas_klaim_ranap");satu_sehat_mapping_kptl_tindakan_ralan=rs.getBoolean("satu_sehat_mapping_kptl_tindakan_ralan");satu_sehat_mapping_kptl_tindakan_ranap=rs.getBoolean("satu_sehat_mapping_kptl_tindakan_ranap");satu_sehat_mapping_kptl_tindakan_radiologi=rs.getBoolean("satu_sehat_mapping_kptl_tindakan_radiologi");satu_sehat_mapping_kptl_tindakan_laborat=rs.getBoolean("satu_sehat_mapping_kptl_tindakan_laborat");satu_sehat_mapping_kptl_tindakan_operasi=rs.getBoolean("satu_sehat_mapping_kptl_tindakan_operasi");satu_sehat_mapping_kptl_tarif_kamar=rs.getBoolean("satu_sehat_mapping_kptl_tarif_kamar");
-                    satu_sehat_tanda_tangan_elektronik=rs.getBoolean("satu_sehat_tanda_tangan_elektronik");satu_sehat_kirim_composition=rs.getBoolean("satu_sehat_kirim_composition");bridging_smart_klaim_bpjs=rs.getBoolean("bridging_smart_klaim_bpjs");mapping_prosedur_smart_klaim_bpjs=rs.getBoolean("mapping_prosedur_smart_klaim_bpjs");mapping_penyakit_smart_klaim_bpjs=rs.getBoolean("mapping_penyakit_smart_klaim_bpjs");setTampil();setTampil2();
+                    satu_sehat_tanda_tangan_elektronik=rs.getBoolean("satu_sehat_tanda_tangan_elektronik");satu_sehat_kirim_composition=rs.getBoolean("satu_sehat_kirim_composition");bridging_smart_klaim_bpjs=rs.getBoolean("bridging_smart_klaim_bpjs");mapping_prosedur_smart_klaim_bpjs=rs.getBoolean("mapping_prosedur_smart_klaim_bpjs");mapping_penyakit_smart_klaim_bpjs=rs.getBoolean("mapping_penyakit_smart_klaim_bpjs");satu_sehat_rekam_medis_elektronik=rs.getBoolean("satu_sehat_rekam_medis_elektronik");setTampil();setTampil2();
                 }
                 LCount.setText(""+tabMode.getRowCount());
             } catch (Exception e) {
@@ -4156,6 +4156,10 @@ public class DlgUpdateUser extends javax.swing.JDialog {
         
         if("[L]Mapping Penyakit Smart Klaim BPJS".toLowerCase().contains(TCari.getText().toLowerCase())){
             tabMode.addRow(new Object[]{false,"[L]Mapping Penyakit Smart Klaim BPJS",mapping_penyakit_smart_klaim_bpjs});
+        }
+        
+        if("[L]Rekam Medis Elektronik Satu Sehat".toLowerCase().contains(TCari.getText().toLowerCase())){
+            tabMode.addRow(new Object[]{false,"[L]Rekam Medis Elektronik Satu Sehat",satu_sehat_rekam_medis_elektronik});
         }
 
         if("[M]Pasien".toLowerCase().contains(TCari.getText().toLowerCase())){
@@ -8979,6 +8983,10 @@ public class DlgUpdateUser extends javax.swing.JDialog {
             
             if("[L]Mapping Penyakit Smart Klaim BPJS".equals(tbUser.getValueAt(i,1).toString())){
                 Sequel.mengedit("user","id_user=AES_ENCRYPT('"+TKd.getText()+"','nur')","mapping_penyakit_smart_klaim_bpjs='"+tbUser.getValueAt(i,2).toString()+"'");
+            }
+            
+            if("[L]Rekam Medis Elektronik Satu Sehat".equals(tbUser.getValueAt(i,1).toString())){
+                Sequel.mengedit("user","id_user=AES_ENCRYPT('"+TKd.getText()+"','nur')","satu_sehat_rekam_medis_elektronik='"+tbUser.getValueAt(i,2).toString()+"'");
             }
                     
             if("[M]Pasien".equals(tbUser.getValueAt(i,1).toString())){

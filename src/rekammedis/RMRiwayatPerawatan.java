@@ -245,6 +245,7 @@ public final class RMRiwayatPerawatan extends javax.swing.JDialog {
 
         ChkAccor.setSelected(false);
         isMenu();
+        isTabSatuSehatRME();
     }
 
     /**
@@ -4305,6 +4306,144 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
     private widget.panelisi panelisi6;
     private widget.Table tbRegistrasi;
     // End of variables declaration//GEN-END:variables
+
+    // ------------------------------------------------------------------------------ tab Satu Sehat RME (modul SSRME)
+    private bridging.SatuSehatRekamMedisElektronik ssrme = null;
+    private String ssrmenorm = "";
+    private boolean ssrmeterjadwal = false;
+    private boolean ssrmemuat = false;
+    private final javax.swing.JPanel PanelSatuSehatRME = new javax.swing.JPanel(new java.awt.BorderLayout());
+
+    /**
+     * Menambah tab "Satu Sehat RME" di sebelah kanan tab terakhir. Tab dibuat di sini dan bukan di initComponents(),
+     * supaya tidak hilang ketika form ini disimpan ulang dari tampilan Design NetBeans. Harus dipanggil paling akhir
+     * di konstruktor, setelah NoRM.setDocument(...), karena memasang pendengar pada dokumen NoRM dan NmPasien.
+     */
+    private void isTabSatuSehatRME() {
+        PanelSatuSehatRME.setName("PanelSatuSehatRME");
+        PanelSatuSehatRME.setBackground(new java.awt.Color(255, 255, 255));
+        TabRawat.addTab("Satu Sehat RME", PanelSatuSehatRME);
+        if (fungsi.akses.getsatu_sehat_rekam_medis_elektronik() == false) {
+            TabRawat.setEnabledAt(TabRawat.indexOfComponent(PanelSatuSehatRME), false);
+            TabRawat.setToolTipTextAt(TabRawat.indexOfComponent(PanelSatuSehatRME), "Anda tidak mempunyai hak akses Rekam Medis Elektronik Satu Sehat");
+        }
+        //tab ini dibuka, atau tombol tampilkan diklik selagi tab ini terbuka : isi tab dimuat
+        TabRawat.addChangeListener(new javax.swing.event.ChangeListener() {
+            @Override
+            public void stateChanged(javax.swing.event.ChangeEvent e) {
+                jadwalSatuSehatRME(true);
+            }
+        });
+        BtnCari1.addActionListener(new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                jadwalSatuSehatRME(true);
+            }
+        });
+        //pasien di form ini diganti : isi tab dimuat lagi setelah nama pasien terisi. Bila hanya No.RM yang berubah
+        //(sedang diketik, atau nomornya tidak dikenal), isi tab cukup dikosongkan supaya tidak menampilkan pasien lain
+        NmPasien.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                jadwalSatuSehatRME(true);
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                jadwalSatuSehatRME(true);
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        });
+        NoRM.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                jadwalSatuSehatRME(false);
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                jadwalSatuSehatRME(false);
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        });
+        //form ditutup : modul SSRME ikut ditutup supaya permintaan yang belum selesai dibatalkan
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                tutupSatuSehatRME();
+            }
+        });
+    }
+
+    /** Penyelarasan dijalankan setelah form ini selesai mengisi No.RM dan nama pasien, satu kali untuk beberapa perubahan sekaligus */
+    private void jadwalSatuSehatRME(boolean muat) {
+        if (muat == true) {
+            ssrmemuat = true;
+        }
+        if (ssrmeterjadwal == false) {
+            ssrmeterjadwal = true;
+            javax.swing.SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    boolean muatsekarang = ssrmemuat;
+                    ssrmeterjadwal = false;
+                    ssrmemuat = false;
+                    tampilSatuSehatRME(muatsekarang);
+                }
+            });
+        }
+    }
+
+    /**
+     * Menyelaraskan tab Satu Sehat RME dengan pasien yang sedang dipilih di form ini. Bila muat = true dan tab sedang terbuka,
+     * tab diisi pasien itu (memakai kunjungan terakhirnya). Selain itu tab hanya dikosongkan bila pasiennya sudah berbeda.
+     */
+    private void tampilSatuSehatRME(boolean muat) {
+        String norm = NoRM.getText().trim();
+        if (norm.equals("") || NmPasien.getText().equals("")) {
+            norm = "";
+        }
+        if ((muat == true) && (norm.equals("") == false) && (TabRawat.getSelectedComponent() == PanelSatuSehatRME)) {
+            if (ssrme == null) {
+                this.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.WAIT_CURSOR));
+                try {
+                    ssrme = new bridging.SatuSehatRekamMedisElektronik(null, false);
+                    ssrme.isCek();
+                    PanelSatuSehatRME.add(ssrme.getPanel(), java.awt.BorderLayout.CENTER);
+                    PanelSatuSehatRME.revalidate();
+                    PanelSatuSehatRME.repaint();
+                } catch (Exception e) {
+                    ssrme = null;
+                    System.out.println("Notifikasi : " + e);
+                    javax.swing.JOptionPane.showMessageDialog(null, "Maaf, tab Satu Sehat RME gagal dibuka : " + e);
+                } finally {
+                    this.setCursor(java.awt.Cursor.getDefaultCursor());
+                }
+            }
+            if (ssrme != null) {
+                ssrmenorm = norm;
+                ssrme.setPasien(norm);
+            }
+        } else if ((ssrme != null) && (ssrmenorm.equals("") == false) && (ssrmenorm.equals(norm) == false)) {
+            ssrmenorm = "";
+            ssrme.setPasien("");
+        }
+    }
+
+    private void tutupSatuSehatRME() {
+        if (ssrme != null) {
+            PanelSatuSehatRME.removeAll();
+            ssrme.dispose();
+            ssrme = null;
+            ssrmenorm = "";
+        }
+    }
 
     public void setNoRm(String norm, String nama) {
         NoRM.setText(norm);

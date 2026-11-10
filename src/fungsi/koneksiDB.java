@@ -1838,4 +1838,14 @@ public class koneksiDB {
         }
         return var;
     }
+    
+    public static String URLSSRMESATUSEHAT(){
+        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
+            prop.loadFromXML(fis);
+            var=prop.getProperty("URLSSRMESATUSEHAT");
+        }catch(Exception e){
+            var=""; 
+        }
+        return var;
+    }
 }
