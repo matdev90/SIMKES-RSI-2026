@@ -4,6 +4,7 @@
  */
 
 package bridging;
+
 import fungsi.WarnaTable;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
@@ -91,10 +92,10 @@ public final class SatuSehatMapingLaborat extends javax.swing.JDialog {
 
         KodePemeriksaan.setDocument(new batasInput((byte)15).getKata(KodePemeriksaan)); 
         Code.setDocument(new batasInput((byte)15).getKata(Code)); 
-        RadiologiSystem.setDocument(new batasInput((byte)100).getKata(RadiologiSystem)); 
+        RadiologiSystem.setDocument(new batasInput((byte)100).getTeksBebas(RadiologiSystem)); 
         Display.setDocument(new batasInput((byte)80).getKata(Display)); 
         SampelCode.setDocument(new batasInput((byte)15).getKata(SampelCode)); 
-        SampelRadiologiSystem.setDocument(new batasInput((byte)100).getKata(SampelRadiologiSystem)); 
+        SampelRadiologiSystem.setDocument(new batasInput((byte)100).getTeksBebas(SampelRadiologiSystem)); 
         SampelDisplay.setDocument(new batasInput((byte)80).getKata(SampelDisplay)); 
         TCari.setDocument(new batasInput((byte)100).getKata(TCari));                  
         

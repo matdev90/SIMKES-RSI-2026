@@ -28,7 +28,6 @@ import bridging.DlgDataTB;
 import surat.SuratKontrol;
 import bridging.INACBGPerawatanCorona;
 import bridging.PCareDataPendaftaran;
-import bridging.SatuSehatRekamMedisElektronik;
 import bridging.SisruteRujukanKeluar;
 import laporan.DlgDiagnosaPenyakit;
 import informasi.InformasiAnalisaKamin;
@@ -11444,39 +11443,31 @@ public class DlgKamarInap extends javax.swing.JDialog {
     }//GEN-LAST:event_MnPCareActionPerformed
 
     private void MnRekamMedisElektronikSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnRekamMedisElektronikSatuSehatActionPerformed
-        if(tabMode.getRowCount()==0){
-            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+        if (tabMode.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(null, "Maaf, table masih kosong...!!!!");
             TCari.requestFocus();
-        }else if(TPasien.getText().trim().equals("")){
-            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+        } else if (tbKamIn.getSelectedRow() == -1) {
+            JOptionPane.showMessageDialog(null, "Maaf, Silahkan anda pilih dulu data kamar inap pada table...!!!");
             tbKamIn.requestFocus();
-        }else{
-            if(tbKamIn.getSelectedRow()!= -1){
-                //baris bayi rawat gabung tidak menampilkan No.Rawat, nomornya diambil dari data rawat gabung ibunya
-                String norawatssrme=norawat.getText();
-                if(tbKamIn.getValueAt(tbKamIn.getSelectedRow(),0).toString().equals("")){
-                    norawatssrme="";
-                    if(tbKamIn.getSelectedRow()>0){
-                        norawatssrme=Sequel.cariIsi("select ranap_gabung.no_rawat2 from ranap_gabung where ranap_gabung.no_rawat=?",tbKamIn.getValueAt(tbKamIn.getSelectedRow()-1,0).toString());
-                    }
-                }
-                if(norawatssrme.equals("")){
-                    JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu pasien...!!!");
-                    tbKamIn.requestFocus();
-                }else{
-                    this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-                    SatuSehatRekamMedisElektronik dlgki=new SatuSehatRekamMedisElektronik(null,false);
-                    dlgki.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                    dlgki.setLocationRelativeTo(internalFrame1);
-                    dlgki.isCek();
-                    dlgki.setNoRm(norawatssrme);
-                    dlgki.setVisible(true);
-                    this.setCursor(Cursor.getDefaultCursor());
-                }
-            }else{
-                JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+        } else {
+            String norm = TNoRMCari.getText() == null ? "" : TNoRMCari.getText().trim();
+            String nama = TPasienCari.getText() == null ? "" : TPasienCari.getText().trim();
+            if (norm.isEmpty() || nama.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Nomor rekam medis/nama pasien pada kunjungan terpilih tidak tersedia.",
+                        "RME Satu Sehat", JOptionPane.WARNING_MESSAGE);
                 tbKamIn.requestFocus();
+                return;
             }
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            RMRiwayatPerawatan resume = new RMRiwayatPerawatan(null, true);
+            resume.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
+            resume.setLocationRelativeTo(internalFrame1);
+            if (resume.bukaTabSatuSehatRME(norm, nama)) {
+                resume.setVisible(true);
+            } else {
+                resume.dispose();
+            }
+            this.setCursor(Cursor.getDefaultCursor());
         }
     }//GEN-LAST:event_MnRekamMedisElektronikSatuSehatActionPerformed
 

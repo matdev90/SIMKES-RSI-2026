@@ -10,6 +10,22 @@
  */
 package rekammedis;
 
+import bridging.ApiSatuSehat;
+import bridging.SatuSehatCekNIK;
+import javafx.embed.swing.JFXPanel;
+import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
+import javafx.concurrent.Worker.State;
+import static javafx.concurrent.Worker.State.FAILED;
+import javafx.scene.Scene;
+import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
+import netscape.javascript.JSObject;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpStatusCodeException;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fungsi.WarnaTable;
@@ -89,6 +105,12 @@ public final class RMRiwayatPerawatan extends javax.swing.JDialog {
     private GetMethod get;
     private boolean esign = false, sertisign = false;
     private ObjectMapper mapper = new ObjectMapper();
+    private ApiSatuSehat api = new ApiSatuSehat();
+    private JFXPanel PanelRMESatuSehat;
+    private WebEngine webRMESatuSehat;
+    private volatile String NoRMSatuSehat = "";
+    private String bodySatuSehat = "";
+    private final KriptoSatuSehat kriptoSatuSehat = new KriptoSatuSehat();
     private JsonNode root;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean ceksukses = false;
@@ -3053,6 +3075,9 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             case 7:
                 runBackground(() -> tampilTbak());
                 break;
+            case 8:
+                runBackground(() -> tampilSatuSehat());
+                break;
             default:
                 break;
         }
@@ -4307,142 +4332,54 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
     private widget.Table tbRegistrasi;
     // End of variables declaration//GEN-END:variables
 
-    // ------------------------------------------------------------------------------ tab Satu Sehat RME (modul SSRME)
-    private bridging.SatuSehatRekamMedisElektronik ssrme = null;
-    private String ssrmenorm = "";
-    private boolean ssrmeterjadwal = false;
-    private boolean ssrmemuat = false;
-    private final javax.swing.JPanel PanelSatuSehatRME = new javax.swing.JPanel(new java.awt.BorderLayout());
+    // Tab RME Satu Sehat mengikuti tampilan bawaan Khanza: WebView memenuhi panel.
+    private widget.PanelBiasa PanelSatuSehat;
+    private widget.PanelBiasa PanelWebSatuSehat;
 
-    /**
-     * Menambah tab "Satu Sehat RME" di sebelah kanan tab terakhir. Tab dibuat di sini dan bukan di initComponents(),
-     * supaya tidak hilang ketika form ini disimpan ulang dari tampilan Design NetBeans. Harus dipanggil paling akhir
-     * di konstruktor, setelah NoRM.setDocument(...), karena memasang pendengar pada dokumen NoRM dan NmPasien.
-     */
+    /** Membuat tab RME Satu Sehat sebagai tab paling kanan. */
     private void isTabSatuSehatRME() {
-        PanelSatuSehatRME.setName("PanelSatuSehatRME");
-        PanelSatuSehatRME.setBackground(new java.awt.Color(255, 255, 255));
-        TabRawat.addTab("Satu Sehat RME", PanelSatuSehatRME);
-        if (fungsi.akses.getsatu_sehat_rekam_medis_elektronik() == false) {
-            TabRawat.setEnabledAt(TabRawat.indexOfComponent(PanelSatuSehatRME), false);
-            TabRawat.setToolTipTextAt(TabRawat.indexOfComponent(PanelSatuSehatRME), "Anda tidak mempunyai hak akses Rekam Medis Elektronik Satu Sehat");
-        }
-        //tab ini dibuka, atau tombol tampilkan diklik selagi tab ini terbuka : isi tab dimuat
-        TabRawat.addChangeListener(new javax.swing.event.ChangeListener() {
-            @Override
-            public void stateChanged(javax.swing.event.ChangeEvent e) {
-                jadwalSatuSehatRME(true);
-            }
-        });
-        BtnCari1.addActionListener(new java.awt.event.ActionListener() {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent e) {
-                jadwalSatuSehatRME(true);
-            }
-        });
-        //pasien di form ini diganti : isi tab dimuat lagi setelah nama pasien terisi. Bila hanya No.RM yang berubah
-        //(sedang diketik, atau nomornya tidak dikenal), isi tab cukup dikosongkan supaya tidak menampilkan pasien lain
-        NmPasien.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                jadwalSatuSehatRME(true);
-            }
-
-            @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                jadwalSatuSehatRME(true);
-            }
-
-            @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) {
-            }
-        });
-        NoRM.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                jadwalSatuSehatRME(false);
-            }
-
-            @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                jadwalSatuSehatRME(false);
-            }
-
-            @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) {
-            }
-        });
-        //form ditutup : modul SSRME ikut ditutup supaya permintaan yang belum selesai dibatalkan
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowClosed(java.awt.event.WindowEvent e) {
-                tutupSatuSehatRME();
-            }
-        });
-    }
-
-    /** Penyelarasan dijalankan setelah form ini selesai mengisi No.RM dan nama pasien, satu kali untuk beberapa perubahan sekaligus */
-    private void jadwalSatuSehatRME(boolean muat) {
-        if (muat == true) {
-            ssrmemuat = true;
-        }
-        if (ssrmeterjadwal == false) {
-            ssrmeterjadwal = true;
-            javax.swing.SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    boolean muatsekarang = ssrmemuat;
-                    ssrmeterjadwal = false;
-                    ssrmemuat = false;
-                    tampilSatuSehatRME(muatsekarang);
-                }
-            });
+        PanelSatuSehat = new widget.PanelBiasa();
+        PanelWebSatuSehat = new widget.PanelBiasa();
+        PanelSatuSehat.setBackground(java.awt.Color.WHITE);
+        PanelSatuSehat.setBorder(null);
+        PanelSatuSehat.setName("PanelSatuSehat");
+        PanelSatuSehat.setLayout(new java.awt.BorderLayout(1, 1));
+        PanelWebSatuSehat.setBackground(java.awt.Color.WHITE);
+        PanelWebSatuSehat.setBorder(null);
+        PanelWebSatuSehat.setName("PanelWebSatuSehat");
+        PanelWebSatuSehat.setLayout(new java.awt.BorderLayout(1, 1));
+        PanelSatuSehat.add(PanelWebSatuSehat, java.awt.BorderLayout.CENTER);
+        TabRawat.addTab("RME Satu Sehat", PanelSatuSehat);
+        if (!fungsi.akses.getsatu_sehat_rekam_medis_elektronik()) {
+            int index = TabRawat.indexOfComponent(PanelSatuSehat);
+            TabRawat.setEnabledAt(index, false);
+            TabRawat.setToolTipTextAt(index, "Anda tidak mempunyai hak akses Rekam Medis Elektronik Satu Sehat");
         }
     }
 
     /**
-     * Menyelaraskan tab Satu Sehat RME dengan pasien yang sedang dipilih di form ini. Bila muat = true dan tab sedang terbuka,
-     * tab diisi pasien itu (memakai kunjungan terakhirnya). Selain itu tab hanya dikosongkan bila pasiennya sudah berbeda.
+     * Membuka tab RME Satu Sehat yang sama dari shortcut IGD/Registrasi/Ranap/Kasir.
+     * Menggunakan form Riwayat Perawatan Khanza yang sedang dipakai, bukan dialog SSRME terpisah.
+     * @param norm nomor rekam medis pasien terpilih
+     * @param nama nama pasien terpilih
+     * @return true jika tab RME berhasil dipilih dan permintaan pemuatan dijadwalkan
      */
-    private void tampilSatuSehatRME(boolean muat) {
-        String norm = NoRM.getText().trim();
-        if (norm.equals("") || NmPasien.getText().equals("")) {
-            norm = "";
+    public boolean bukaTabSatuSehatRME(String norm, String nama) {
+        if (norm == null || norm.trim().isEmpty() || nama == null || nama.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih pasien terlebih dahulu.", "RME Satu Sehat", JOptionPane.WARNING_MESSAGE);
+            return false;
         }
-        if ((muat == true) && (norm.equals("") == false) && (TabRawat.getSelectedComponent() == PanelSatuSehatRME)) {
-            if (ssrme == null) {
-                this.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.WAIT_CURSOR));
-                try {
-                    ssrme = new bridging.SatuSehatRekamMedisElektronik(null, false);
-                    ssrme.isCek();
-                    PanelSatuSehatRME.add(ssrme.getPanel(), java.awt.BorderLayout.CENTER);
-                    PanelSatuSehatRME.revalidate();
-                    PanelSatuSehatRME.repaint();
-                } catch (Exception e) {
-                    ssrme = null;
-                    System.out.println("Notifikasi : " + e);
-                    javax.swing.JOptionPane.showMessageDialog(null, "Maaf, tab Satu Sehat RME gagal dibuka : " + e);
-                } finally {
-                    this.setCursor(java.awt.Cursor.getDefaultCursor());
-                }
-            }
-            if (ssrme != null) {
-                ssrmenorm = norm;
-                ssrme.setPasien(norm);
-            }
-        } else if ((ssrme != null) && (ssrmenorm.equals("") == false) && (ssrmenorm.equals(norm) == false)) {
-            ssrmenorm = "";
-            ssrme.setPasien("");
+        int index = TabRawat.indexOfComponent(PanelSatuSehat);
+        if (index < 0 || !TabRawat.isEnabledAt(index)) {
+            JOptionPane.showMessageDialog(this, "Akun ini tidak memiliki hak akses RME Satu Sehat.", "RME Satu Sehat", JOptionPane.WARNING_MESSAGE);
+            return false;
         }
-    }
-
-    private void tutupSatuSehatRME() {
-        if (ssrme != null) {
-            PanelSatuSehatRME.removeAll();
-            ssrme.dispose();
-            ssrme = null;
-            ssrmenorm = "";
-        }
+        NoRM.setText(norm.trim());
+        NmPasien.setText(nama.trim());
+        isPasien();
+        TabRawat.setSelectedIndex(index);
+        BtnCari1ActionPerformed(null);
+        return true;
     }
 
     public void setNoRm(String norm, String nama) {
@@ -37369,6 +37306,297 @@ private String cekIsi(String teks) {
         } catch (Exception e) {
             System.out.println("Notif Skrining CRUB-65 : " + e);
         }
+    }
+
+    private void tampilSatuSehat() {
+        String norm = NoRM.getText();
+        if (norm.equals(NoRMSatuSehat)) {
+            return;
+        }
+        try {
+            SatuSehatCekNIK cekID = new SatuSehatCekNIK();
+            String idpasien = cekID.tampilIDPasien(Sequel.cariIsi("select pasien.no_ktp from pasien where pasien.no_rkm_medis=?", norm));
+            if (idpasien.equals("")) {
+                JOptionPane.showMessageDialog(null, "Pasien belum terdaftar di SATUSEHAT atau NIK pasien belum diisi");
+                return;
+            }
+            String nikPraktisi = Sequel.cariIsi(
+                    "select pegawai.no_ktp from pegawai where pegawai.nik=?",
+                    akses.getkode());
+
+            if (nikPraktisi == null || nikPraktisi.trim().isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        null,
+                        "NIK praktisi untuk akun yang sedang login belum diisi.",
+                        "RME Satu Sehat",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            String idpraktisi = cekID.tampilIDParktisi(nikPraktisi.trim());
+
+            if (idpraktisi == null || idpraktisi.trim().isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        null,
+                        "ID praktisi tidak ditemukan di SATUSEHAT. Periksa registrasi praktisi.",
+                        "RME Satu Sehat",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            bodySatuSehat = "{" +
+                    "\"patient_id\": \"" + idpasien + "\"," +
+                    "\"patient_name\": \"" + NmPasien.getText() + "\"," +
+                    "\"practitioner_id\": \"" + idpraktisi + "\"," +
+                    "\"practitioner_name\": \"" + Sequel.cariIsi("select pegawai.nama from pegawai where pegawai.nik=?", akses.getkode()) + "\"," +
+                    "\"organization_id\": \"" + koneksiDB.IDSATUSEHAT() + "\"," +
+                    "\"organization_name\": \"" + akses.getnamars() + "\"" +
+                 "}";
+            NoRMSatuSehat = norm;
+            try {
+                loadURLSatuSehat(ambilLinkSatuSehat("shl"));
+            } catch (Exception e) {
+                System.out.println("Notifikasi SHL : " + e.getMessage());
+                loadURLSatuSehat(ambilLinkSatuSehat("chl"));
+                Thread cek = new Thread(() -> {
+                    for (int i = 0; i < 120; i++) {
+                        try {
+                            Thread.sleep(5000);
+                        } catch (InterruptedException ex) {
+                            return;
+                        }
+                        if (!isDisplayable() || !norm.equals(NoRMSatuSehat)) {
+                            return;
+                        }
+                        try {
+                            loadURLSatuSehat(ambilLinkSatuSehat("shl"));
+                            return;
+                        } catch (Exception ex) {
+                            System.out.println("Menunggu persetujuan akses SATUSEHAT : " + ex.getMessage());
+                        }
+                    }
+                    NoRMSatuSehat = "";
+                });
+                cek.setDaemon(true);
+                cek.start();
+                JOptionPane.showMessageDialog(null, "Minta pasien membagikan Kode Akses dari SATUSEHAT Mobile, lalu masukkan di halaman persetujuan.\nRME Nasional akan terbuka otomatis setelah kode diterima");
+            }
+        } catch (Exception e) {
+            NoRMSatuSehat = "";
+            System.out.println("Notifikasi Bridging : " + e);
+            JOptionPane.showMessageDialog(null, "Gagal : " + e.getMessage());
+            if (e.getMessage() != null && e.getMessage().contains("belum dibagikan")) {
+                JOptionPane.showMessageDialog(null, "Pasien belum mengaktifkan berbagi resume medis.\n\nMinta pasien:\n"
+                        + "1. Membuka aplikasi SATUSEHAT Mobile\n2. Melakukan verifikasi identitas (KYC)\n"
+                        + "3. Mengaktifkan 'Bagikan Resume Medis' di pengaturan aplikasi");
+            }
+        }
+    }
+
+    private String ambilLinkSatuSehat(String endpoint) throws Exception {
+        HttpHeaders hdr = new HttpHeaders();
+        hdr.setContentType(MediaType.APPLICATION_JSON);
+        hdr.add("Authorization", "Bearer " + api.TokenSatuSehat());
+        String hasil;
+        try {
+            hasil = api.getRest().exchange(
+                    koneksiDB.URLSSRMESATUSEHAT() + "/" + endpoint,
+                    HttpMethod.POST,
+                    new org.springframework.http.HttpEntity<String>(bodySatuSehat, hdr),
+                    String.class).getBody();
+        } catch (HttpStatusCodeException ex) {
+            // Menerima body error 4xx/5xx agar pesan SATUSEHAT tetap dapat dibaca.
+            hasil = ex.getResponseBodyAsString();
+        }
+        JsonNode data = mapper.readTree(hasil);
+        String tautan = data.path("data").path(endpoint.equals("chl") ? "verificationUrl" : "shlinkUrl").asText();
+        if (tautan.equals("")) {
+            throw new Exception(data.path("message").asText());
+        }
+        return tautan;
+    }
+
+    private void createSceneSatuSehat() {
+        Platform.runLater(new Runnable() {
+            public void run() {
+                WebView view = new WebView();
+                
+                webRMESatuSehat = view.getEngine();
+                webRMESatuSehat.setJavaScriptEnabled(true);
+                webRMESatuSehat.setUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15");
+                
+                webRMESatuSehat.setCreatePopupHandler(p -> webRMESatuSehat);
+                
+                webRMESatuSehat.setOnAlert(e -> System.out.println("Notifikasi WebView : "+e.getData()));
+                
+                webRMESatuSehat.documentProperty().addListener((o, lama, baru) -> {
+                    if (baru != null) {
+                        pasangKriptoSatuSehat();
+                    }
+                });
+                
+                webRMESatuSehat.getLoadWorker().exceptionProperty().addListener((ObservableValue<? extends Throwable> o, Throwable old, final Throwable value) -> {
+                    if (webRMESatuSehat.getLoadWorker().getState() == FAILED) {
+                        SwingUtilities.invokeLater(() -> {
+                            JOptionPane.showMessageDialog(
+                                    PanelWebSatuSehat,
+                                    (value != null) ?
+                                            webRMESatuSehat.getLocation() + "\n" + value.getMessage() :
+                                            webRMESatuSehat.getLocation() + "\nUnexpected Catatan.",
+                                    "Loading Catatan...",
+                                    JOptionPane.ERROR_MESSAGE);
+                        });
+                    }
+                });
+                
+                PanelRMESatuSehat.setScene(new Scene(view));
+            }
+        });
+    }
+    
+    @SuppressWarnings("removal")
+    private void pasangKriptoSatuSehat() {
+        try {
+            ((JSObject) webRMESatuSehat.executeScript("window")).setMember("kriptoJava", kriptoSatuSehat);
+            webRMESatuSehat.executeScript(JS_KRIPTO_SATUSEHAT);
+        } catch (Exception e) {
+            System.out.println("Notifikasi Kripto WebView : " + e);
+        }
+    }
+
+    private static final String JS_KRIPTO_SATUSEHAT =
+        "(function(){\n" +
+        "if(!window.crypto||window.crypto.subtle||!window.kriptoJava)return;\n" +
+        "var J=window.kriptoJava;\n" +
+        "var HL={'SHA-1':20,'SHA-256':32,'SHA-384':48,'SHA-512':64};\n" +
+        "function u8(x){return x instanceof ArrayBuffer?new Uint8Array(x):new Uint8Array(x.buffer,x.byteOffset,x.byteLength);}\n" +
+        "function enc(x){var a=u8(x),s='',i;for(i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).split('+').join('-').split('/').join('_').replace(/=+$/,'');}\n" +
+        "function dec(s){s=s.split('-').join('+').split('_').join('/');while(s.length%4)s+='=';var t=atob(s),a=new Uint8Array(t.length),i;for(i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a;}\n" +
+        "function buf(a){return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);}\n" +
+        "function cat(){var n=0,i,o,p=0;for(i=0;i<arguments.length;i++)n+=arguments[i].length;o=new Uint8Array(n);for(i=0;i<arguments.length;i++){o.set(arguments[i],p);p+=arguments[i].length;}return o;}\n" +
+        "function nm(a){return typeof a==='string'?a:a.name;}\n" +
+        "function hs(h){return (typeof h==='string'?h:h.name).toUpperCase();}\n" +
+        "function sz(c){return c==='P-384'?48:32;}\n" +
+        "function Kunci(t,a,e,u,o){this.type=t;this.algorithm=a;this.extractable=e;this.usages=u;this._=o;}\n" +
+        "function sec(a,e,u,k){var n=nm(a),al={name:n};if(a.hash)al.hash={name:hs(a.hash)};if(n==='HMAC')al.length=a.length||k.length*8;if(n.indexOf('AES')===0)al.length=k.length*8;return new Kunci('secret',al,e,u,{k:k});}\n" +
+        "function ec(a,e,u,c,d,x,y){return new Kunci(d?'private':'public',{name:'ECDH',namedCurve:c},e,u,{c:c,d:d,x:x,y:y});}\n" +
+        "function hmac(h,k,d){return dec(J.hmac(h,enc(k),enc(d)));}\n" +
+        "function hkdf(h,ikm,salt,info,n){var l=HL[h],prk=hmac(h,salt.length?salt:new Uint8Array(l),ikm),t=new Uint8Array(0),o=new Uint8Array(0),i=1;while(o.length<n){t=hmac(h,prk,cat(t,info,new Uint8Array([i++])));o=cat(o,t);}return o.subarray(0,n);}\n" +
+        "var S={\n" +
+        "async digest(a,d){return buf(dec(J.digest(hs(a),enc(d))));},\n" +
+        "async generateKey(a,e,u){var n=nm(a),p;if(n==='ECDH'){p=J.ecGenerate(a.namedCurve).split('.');return{privateKey:ec(a,e,u,a.namedCurve,p[0],p[1],p[2]),publicKey:ec(a,true,[],a.namedCurve,null,p[1],p[2])};}\n" +
+        "if(n==='AES-GCM'){p=new Uint8Array(a.length/8);window.crypto.getRandomValues(p);return sec(a,e,u,p);}\n" +
+        "throw new Error('NotSupportedError: generateKey '+n);},\n" +
+        "async importKey(f,d,a,e,u){var n=nm(a),r,s=sz(a.namedCurve);\n" +
+        "if(n==='ECDH'){if(f==='raw'){r=u8(d);if(r.length!==2*s+1||r[0]!==4)throw new Error('DataError: raw EC key');return ec(a,e,u,a.namedCurve,null,enc(r.subarray(1,1+s)),enc(r.subarray(1+s)));}\n" +
+        "if(f==='jwk'){if(d.kty!=='EC'||d.crv!==a.namedCurve||!d.x||!d.y)throw new Error('DataError: jwk EC key');return ec(a,e,u,a.namedCurve,d.d||null,d.x,d.y);}\n" +
+        "throw new Error('NotSupportedError: importKey '+f+' '+n);}\n" +
+        "if(f==='raw')return sec(a,e,u,new Uint8Array(u8(d)));\n" +
+        "if(f==='jwk'&&d.kty==='oct')return sec(a,e,u,dec(d.k));\n" +
+        "throw new Error('NotSupportedError: importKey '+f+' '+n);},\n" +
+        "async exportKey(f,k){var o=k._,r;if(!k.extractable)throw new Error('InvalidAccessError: key not extractable');\n" +
+        "if(k.algorithm.name==='ECDH'){if(f==='raw'){if(o.d)throw new Error('InvalidAccessError: private key');return buf(cat(new Uint8Array([4]),dec(o.x),dec(o.y)));}\n" +
+        "if(f==='jwk'){r={kty:'EC',crv:o.c,x:o.x,y:o.y,ext:true,key_ops:k.usages};if(o.d)r.d=o.d;return r;}}\n" +
+        "else{if(f==='raw')return buf(o.k);if(f==='jwk')return{kty:'oct',k:enc(o.k),ext:true,key_ops:k.usages};}\n" +
+        "throw new Error('NotSupportedError: exportKey '+f);},\n" +
+        "async deriveBits(a,k,n){var o=k._,r;\n" +
+        "if(nm(a)==='ECDH'){r=dec(J.ecdh(o.c,o.d,a.public._.x,a.public._.y));return buf(n?r.subarray(0,n>>3):r);}\n" +
+        "if(nm(a)==='HKDF')return buf(hkdf(hs(a.hash),o.k,u8(a.salt),u8(a.info),n>>3));\n" +
+        "throw new Error('NotSupportedError: deriveBits '+nm(a));},\n" +
+        "async sign(a,k,d){if(nm(a)!=='HMAC')throw new Error('NotSupportedError: sign '+nm(a));return buf(hmac(k.algorithm.hash.name,k._.k,u8(d)));},\n" +
+        "async encrypt(a,k,d){return buf(dec(J.gcm(true,enc(k._.k),enc(a.iv),enc(a.additionalData||new Uint8Array(0)),enc(d))));},\n" +
+        "async decrypt(a,k,d){return buf(dec(J.gcm(false,enc(k._.k),enc(a.iv),enc(a.additionalData||new Uint8Array(0)),enc(d))));}\n" +
+        "};\n" +
+        "Object.defineProperty(window.crypto,'subtle',{value:S,configurable:true});\n" +
+        "})();";
+
+
+    public static class KriptoSatuSehat {
+        private static java.security.spec.ECParameterSpec kurva(String nama) throws Exception {
+            java.security.AlgorithmParameters ap = java.security.AlgorithmParameters.getInstance("EC");
+            ap.init(new java.security.spec.ECGenParameterSpec(nama.equals("P-384") ? "secp384r1" : "secp256r1"));
+            return ap.getParameterSpec(java.security.spec.ECParameterSpec.class);
+        }
+
+        private static byte[] tetap(java.math.BigInteger v, int n) {
+            byte[] b = v.toByteArray(), h = new byte[n];
+            if (b.length > n) {
+                System.arraycopy(b, b.length - n, h, 0, n);
+            } else {
+                System.arraycopy(b, 0, h, n - b.length, b.length);
+            }
+            return h;
+        }
+
+        private static String enc(byte[] b) {
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+        }
+
+        private static byte[] dec(String s) {
+            return Base64.getUrlDecoder().decode(s);
+        }
+
+        public String ecGenerate(String crv) throws Exception {
+            java.security.spec.ECParameterSpec sp = kurva(crv);
+            java.security.KeyPairGenerator kpg = java.security.KeyPairGenerator.getInstance("EC");
+            kpg.initialize(sp);
+            java.security.KeyPair kp = kpg.generateKeyPair();
+            int n = (sp.getOrder().bitLength() + 7) / 8;
+            java.security.spec.ECPoint w = ((java.security.interfaces.ECPublicKey) kp.getPublic()).getW();
+            return enc(tetap(((java.security.interfaces.ECPrivateKey) kp.getPrivate()).getS(), n)) + "." + enc(tetap(w.getAffineX(), n)) + "." + enc(tetap(w.getAffineY(), n));
+        }
+
+        public String ecdh(String crv, String d, String x, String y) throws Exception {
+            java.security.spec.ECParameterSpec sp = kurva(crv);
+            java.security.KeyFactory kf = java.security.KeyFactory.getInstance("EC");
+            javax.crypto.KeyAgreement ka = javax.crypto.KeyAgreement.getInstance("ECDH");
+            ka.init(kf.generatePrivate(new java.security.spec.ECPrivateKeySpec(new java.math.BigInteger(1, dec(d)), sp)));
+            ka.doPhase(kf.generatePublic(new java.security.spec.ECPublicKeySpec(new java.security.spec.ECPoint(new java.math.BigInteger(1, dec(x)), new java.math.BigInteger(1, dec(y))), sp)), true);
+            return enc(ka.generateSecret());
+        }
+
+        public String hmac(String hash, String key, String data) throws Exception {
+            javax.crypto.Mac m = javax.crypto.Mac.getInstance("Hmac" + hash.replace("-", ""));
+            byte[] k = dec(key);
+            m.init(new javax.crypto.spec.SecretKeySpec(k.length == 0 ? new byte[1] : k, m.getAlgorithm()));
+            return enc(m.doFinal(dec(data)));
+        }
+
+        public String digest(String hash, String data) throws Exception {
+            return enc(java.security.MessageDigest.getInstance(hash).digest(dec(data)));
+        }
+
+        public String gcm(boolean sandi, String key, String iv, String aad, String data) throws Exception {
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(sandi ? javax.crypto.Cipher.ENCRYPT_MODE : javax.crypto.Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(dec(key), "AES"), new javax.crypto.spec.GCMParameterSpec(128, dec(iv)));
+            byte[] a = dec(aad);
+            if (a.length > 0) {
+                c.updateAAD(a);
+            }
+            return enc(c.doFinal(dec(data)));
+        }
+    }
+
+    private void loadURLSatuSehat(String url) {
+        SwingUtilities.invokeLater(() -> {
+            if (PanelRMESatuSehat == null) {
+                PanelRMESatuSehat = new JFXPanel();
+                PanelWebSatuSehat.add(PanelRMESatuSehat, java.awt.BorderLayout.CENTER);
+                PanelWebSatuSehat.revalidate();
+            }
+            Platform.setImplicitExit(false);
+            try {
+                createSceneSatuSehat();
+            } catch (Exception e) {
+            }
+
+            Platform.runLater(() -> {
+                try {
+                    webRMESatuSehat.load(url);
+                } catch (Exception exception) {
+                    webRMESatuSehat.load(url);
+                }
+            });
+        });
     }
 
     private void runBackground(Runnable task) {

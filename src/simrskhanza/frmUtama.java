@@ -525,7 +525,6 @@ import bridging.SatuSehatMapingTindakanRanapKPTL;
 import bridging.SatuSehatMapingVaksin;
 import bridging.SatuSehatReferensiPasien;
 import bridging.SatuSehatReferensiPraktisi;
-import bridging.SatuSehatRekamMedisElektronik;
 import dapur.DapurSuplier;
 import grafikanalisa.GrafikHemodialisaPerBulan;
 import grafikanalisa.GrafikHemodialisaPerTanggal;
@@ -7475,7 +7474,7 @@ public class frmUtama extends javax.swing.JFrame {
         jLabel7.setForeground(new java.awt.Color(50, 50, 50));
         jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/file-edit-16x16.png"))); // NOI18N
-        jLabel7.setText("SIMKES UPDATE 11-11-2026");
+        jLabel7.setText("SIMKES UPDATE 12-11-2026");
         jLabel7.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         jLabel7.setIconTextGap(3);
         jLabel7.setName("jLabel7"); // NOI18N
@@ -21848,15 +21847,9 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
     }
     
     private void btnRekamMedisElektronikSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {
-        isTutup();
-        DlgHome.dispose();
-        this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-        SatuSehatRekamMedisElektronik aplikasi=new SatuSehatRekamMedisElektronik(this,false);
-        aplikasi.setSize(PanelUtama.getWidth(), PanelUtama.getHeight());
-        aplikasi.setLocationRelativeTo(PanelUtama);
-        aplikasi.setVisible(true);
-        aplikasi.isCek();
-        this.setCursor(Cursor.getDefaultCursor());
+        JOptionPane.showMessageDialog(this,
+                "Akses RME Satu Sehat tersedia dari tab RME pada Riwayat Perawatan setelah memilih pasien.",
+                "RME Satu Sehat", JOptionPane.INFORMATION_MESSAGE);
     }
     
     private void btnKirimMedicationStatementSatuSehatActionPerformed(java.awt.event.ActionEvent evt) {  
@@ -27913,11 +27906,6 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
                 jmlmenu++;
             }
             
-            if(akses.getsatu_sehat_rekam_medis_elektronik()==true){
-                Panelmenu.add(btnRekamMedisElektronikSatuSehat);
-                jmlmenu++;
-            }
-            
             if(akses.getreferensi_poli_mobilejknfktp()==true){
                 Panelmenu.add(btnReferensiPoliMobileJKNFKTP);
                 jmlmenu++;
@@ -33898,11 +33886,6 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         
         if(akses.getsatu_sehat_kirim_careplan()==true){
             Panelmenu.add(btnKirimCarePlanSatuSehat);
-            jmlmenu++;
-        }
-        
-        if(akses.getsatu_sehat_rekam_medis_elektronik()==true){
-            Panelmenu.add(btnRekamMedisElektronikSatuSehat);
             jmlmenu++;
         }
         
@@ -41264,13 +41247,6 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         if(akses.getsatu_sehat_kirim_careplan()==true){
             if(btnKirimCarePlanSatuSehat.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
                 Panelmenu.add(btnKirimCarePlanSatuSehat);
-                jmlmenu++;
-            }                
-        }
-        
-        if(akses.getsatu_sehat_rekam_medis_elektronik()==true){
-            if(btnRekamMedisElektronikSatuSehat.getText().toLowerCase().trim().contains(TCari.getText().toLowerCase().trim())){
-                Panelmenu.add(btnRekamMedisElektronikSatuSehat);
                 jmlmenu++;
             }                
         }
@@ -50703,5 +50679,6 @@ private void MnGantiPasswordBtnLogActionPerformed(java.awt.event.ActionEvent evt
         btnRekamMedisElektronikSatuSehat.setName("btnRekamMedisElektronikSatuSehat"); 
         btnRekamMedisElektronikSatuSehat.setPreferredSize(new java.awt.Dimension(200, 90));
         btnRekamMedisElektronikSatuSehat.addActionListener(this::btnRekamMedisElektronikSatuSehatActionPerformed);
+        btnRekamMedisElektronikSatuSehat.setVisible(false);
     }
 }
