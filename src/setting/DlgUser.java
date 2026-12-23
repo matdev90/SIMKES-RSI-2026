@@ -357,7 +357,7 @@ public class DlgUser extends javax.swing.JDialog {
                 "an_ranap`,`satu_sehat_mapping_kptl_tindakan_radiologi`,`satu_sehat_mapping_kptl_tindakan_laborat`,`s" +
                 "atu_sehat_mapping_kptl_tindakan_operasi`,`satu_sehat_mapping_kptl_tarif_kamar`,`satu_sehat_tanda_tan" +
                 "gan_elektronik`,`satu_sehat_kirim_composition`,`bridging_smart_klaim_bpjs`,`mapping_prosedur_smart_k" +
-                "laim_bpjs`,`mapping_penyakit_smart_klaim_bpjs`,`satu_sehat_rekam_medis_elektronik`";
+                "laim_bpjs`,`mapping_penyakit_smart_klaim_bpjs`,`satu_sehat_rekam_medis_elektronik`,`konsultasi_perawat`,`jawaban_konsultasi_perawat`";
     private DlgCariDokter dlgdokter;
     private DlgCariPetugas dlgpetugas;
     private DlgUpdateUser personal;
@@ -592,7 +592,8 @@ public class DlgUser extends javax.swing.JDialog {
                 "[R]Pengkajian Risiko Pra Konstruksi/PCRA","[R]Persyaratan Harus Dipenuhi PCRA","[L]Kirim Q.R. Telaah Farmasi Satu Sehat","[L]Kirim Allergy Intolerance Satu Sehat",
                 "[L]Kirim EpisodeOfCare Satu Sehat","[L]Kirim ImageStudy Satu Sehat","[M]Berkas Klaim Ralan","[M]Berkas Klaim Ranap","[L]Mapping Tindakan Ralan KPTL Satu Sehat","[L]Mapping Tindakan Ranap KPTL Satu Sehat",
                 "[L]Mapping Tindakan Radiologi KPTL Satu Sehat","[L]Mapping Tindakan Laborat KPTL Satu Sehat","[L]Mapping Tindakan Operasi KPTL Satu Sehat","[L]Mapping Tarif Kamar KPTL Satu Sehat",
-                "[L]Bridging TTE Satu Sehat","[L]Kirim Composition Satu Sehat","[L]Kirim FHIR Smart Klaim BPJS","[L]Mapping Prosedur Smart Klaim BPJS","[L]Mapping Penyakit Smart Klaim BPJS","[L]Rekam Medis Elektronik Satu Sehat"
+                "[L]Bridging TTE Satu Sehat","[L]Kirim Composition Satu Sehat","[L]Kirim FHIR Smart Klaim BPJS","[L]Mapping Prosedur Smart Klaim BPJS","[L]Mapping Penyakit Smart Klaim BPJS","[L]Rekam Medis Elektronik Satu Sehat",
+                "[M]Konsultasi Perawat","[M]Jawaban Konsultasi Perawat"
         };
         
         tabMode=new DefaultTableModel(null,row){
@@ -928,7 +929,7 @@ public class DlgUser extends javax.swing.JDialog {
         tbUser.setPreferredScrollableViewportSize(new Dimension(500,500));
         tbUser.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-        for (i = 0; i < 1207;i++) {
+        for (i = 0; i < tabMode.getColumnCount();i++) {
             TableColumn column = tbUser.getColumnModel().getColumn(i);
             switch (i) {
                 case 0:
@@ -4003,6 +4004,10 @@ public class DlgUser extends javax.swing.JDialog {
                 case 1206:
                     column.setPreferredWidth(207);
                     break;
+                case 1207:
+                case 1208:
+                    column.setPreferredWidth(220);
+                    break;
                 default:
                     column.setPreferredWidth(133);
                     break;
@@ -5671,7 +5676,9 @@ public class DlgUser extends javax.swing.JDialog {
                     "bridging_smart_klaim_bpjs='"+tbUser.getValueAt(i,1203).toString()+"',"+
                     "mapping_prosedur_smart_klaim_bpjs='"+tbUser.getValueAt(i,1204).toString()+"',"+
                     "mapping_penyakit_smart_klaim_bpjs='"+tbUser.getValueAt(i,1205).toString()+"',"+
-                    "satu_sehat_rekam_medis_elektronik='"+tbUser.getValueAt(i,1206).toString()+"'")==true){
+                    "satu_sehat_rekam_medis_elektronik='"+tbUser.getValueAt(i,1206).toString()+"',"+
+                    "konsultasi_perawat='"+tbUser.getValueAt(i,1207).toString()+"',"+
+                    "jawaban_konsultasi_perawat='"+tbUser.getValueAt(i,1208).toString()+"'")==true){
                     emptTeks();
                 }
             }         
@@ -7149,7 +7156,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {
                                         "bridging_smart_klaim_bpjs='"+tbUser.getValueAt(barisdicopy,1203).toString()+"',"+
                                         "mapping_prosedur_smart_klaim_bpjs='"+tbUser.getValueAt(barisdicopy,1204).toString()+"',"+
                                         "mapping_penyakit_smart_klaim_bpjs='"+tbUser.getValueAt(barisdicopy,1205).toString()+"',"+
-                                        "satu_sehat_rekam_medis_elektronik='"+tbUser.getValueAt(barisdicopy,1206).toString()+"'");
+                                        "satu_sehat_rekam_medis_elektronik='"+tbUser.getValueAt(barisdicopy,1206).toString()+"',"+
+                                        "konsultasi_perawat='"+tbUser.getValueAt(barisdicopy,1207).toString()+"',"+
+                                        "jawaban_konsultasi_perawat='"+tbUser.getValueAt(barisdicopy,1208).toString()+"'");
                                 }
                                 userdicopy="";
                                 copyhakakses="";
@@ -7491,7 +7500,7 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {
                             "user.satu_sehat_kirim_allergy_intolerance,user.satu_sehat_kirim_episode_of_care,user.satu_sehat_kirim_image_study,user.satu_sehat_mapping_kptl_tindakan_ralan,"+
                             "user.satu_sehat_mapping_kptl_tindakan_ranap,user.satu_sehat_mapping_kptl_tindakan_radiologi,user.satu_sehat_mapping_kptl_tindakan_laborat,user.satu_sehat_mapping_kptl_tindakan_operasi,"+
                             "user.satu_sehat_mapping_kptl_tarif_kamar,user.satu_sehat_tanda_tangan_elektronik,user.satu_sehat_kirim_composition,user.bridging_smart_klaim_bpjs,user.mapping_prosedur_smart_klaim_bpjs,"+
-                            "user.mapping_penyakit_smart_klaim_bpjs,user.satu_sehat_rekam_medis_elektronik from user order by AES_DECRYPT(user.id_user,'nur')");
+                            "user.mapping_penyakit_smart_klaim_bpjs,user.satu_sehat_rekam_medis_elektronik,user.konsultasi_perawat,user.jawaban_konsultasi_perawat from user order by AES_DECRYPT(user.id_user,'nur')");
                         try {
                             ResultSet rs=ps.executeQuery();
                             try {
@@ -8712,7 +8721,9 @@ private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {
                                            rs.getBoolean("bridging_smart_klaim_bpjs"),
                                            rs.getBoolean("mapping_prosedur_smart_klaim_bpjs"),
                                            rs.getBoolean("mapping_penyakit_smart_klaim_bpjs"),
-                                           rs.getBoolean("satu_sehat_rekam_medis_elektronik")
+                                           rs.getBoolean("satu_sehat_rekam_medis_elektronik"),
+                                           rs.getBoolean("konsultasi_perawat"),
+                                           rs.getBoolean("jawaban_konsultasi_perawat")
                                         });
                                     }   
                                 } catch (Exception e) {

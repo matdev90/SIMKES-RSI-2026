@@ -29,7 +29,7 @@ public class koneksiDB {
     private static final AtomicBoolean initialized=new AtomicBoolean(false);
     private static final Object LOCK=new Object();
     private static volatile long lastCheck =0;
-    private static final long CHECK_INTERVAL =30000;
+    private static final long CHECK_INTERVAL =40000;
     
     private koneksiDB(){}
     
@@ -57,6 +57,14 @@ public class koneksiDB {
                         if (!isConnectionAlive()) {
                             reconnect();
                         }
+                    }
+                }
+            }
+            
+            if (connection == null || connection.isClosed()) {
+                synchronized (LOCK) {
+                    if (connection == null || connection.isClosed()) {
+                        reconnect();
                     }
                 }
             }
@@ -101,7 +109,7 @@ public class koneksiDB {
                 connection.setAutoCommit(true);
                 connection.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
                 System.out.println(
-                    "  Koneksi Berhasil. Sorry bro loading, silahkan baca dulu.... \n\n"+
+                     "  Koneksi Berhasil. Sorry bro loading, silahkan baca dulu.... \n\n"+
                     "	Software ini adalah Software Menejemen Rumah Sakit/Klinik/\n" +
                     "  Puskesmas yang  gratis dan boleh digunakan siapa saja tanpa dikenai \n" +
                     "  biaya apapun. Dilarang keras memperjualbelikan/mengambil \n" +
@@ -120,7 +128,7 @@ public class koneksiDB {
                     "  Licensi yang dianut di software ini https://en.wikipedia.org/wiki/Aladdin_Free_Public_License \n"+
                     "  Informasi dan panduan bisa dicek di halaman https://github.com/mas-elkhanza/SIMRS-Khanza/wiki \n"+
                     "  Bagi yang ingin berdonasi untuk pengembangan aplikasi ini bisa ke BSI 1015369872 atas nama Windiarto\n"+
-                    "                                                                           "
+                    "                                                                               "
                 );         
                 return;
             } catch (SQLException e) {
@@ -1298,6 +1306,33 @@ public class koneksiDB {
         }
         return var;
     }
+
+    /**
+     * URL dasar API SSRME. Bila URLSSRMESATUSEHAT tidak diisi di database.xml,
+     * turunkan dari URLAUTHSATUSEHAT dengan menghapus path /oauth2/... .
+     */
+    public static String URLSSRMESATUSEHAT(){
+        try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
+            prop.loadFromXML(fis);
+            var = prop.getProperty("URLSSRMESATUSEHAT", "");
+            if (var == null || var.trim().isEmpty()) {
+                String auth = prop.getProperty("URLAUTHSATUSEHAT", "");
+                if (auth == null) auth = "";
+                auth = auth.trim();
+                int oauth = auth.indexOf("/oauth2/");
+                if (oauth >= 0) auth = auth.substring(0, oauth);
+                while (auth.endsWith("/")) auth = auth.substring(0, auth.length() - 1);
+                var = auth.isEmpty() ? "" : auth + "/ssrme/v2/ntl";
+            }
+            if (var != null) {
+                var = var.trim();
+                while (var.endsWith("/")) var = var.substring(0, var.length() - 1);
+            }
+        } catch (Exception e) {
+            var = "";
+        }
+        return var;
+    }
     
     public static String URLFHIRSATUSEHAT(){
         try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
@@ -1355,36 +1390,6 @@ public class koneksiDB {
             var=prop.getProperty("KODEPOSSATUSEHAT");
         }catch(Exception e){
             var=""; 
-        }
-        return var;
-    }
-    
-    public static String URLAPPLINKSATUSEHAT() {
-        try {
-            prop.loadFromXML(new FileInputStream("setting/database.xml"));
-            var = prop.getProperty("URLAPPLINKSATUSEHAT");
-        } catch (Exception e) {
-            var = "";
-        }
-        return var;
-    }
-    
-    public static String IDORGBPJSSATUSEHAT() {
-        try {
-            prop.loadFromXML(new FileInputStream("setting/database.xml"));
-            var = prop.getProperty("IDORGBPJSSATUSEHAT");
-        } catch (Exception e) {
-            var = "";
-        }
-        return var;
-    }
-    
-    public static String KODEAKUNPENGELUARANHARIAN() {
-        try {
-            prop.loadFromXML(new FileInputStream("setting/database.xml"));
-            var = prop.getProperty("KODEAKUNPENGELUARANHARIAN");
-        } catch (Exception e) {
-            var = "";
         }
         return var;
     }
@@ -1839,12 +1844,42 @@ public class koneksiDB {
         return var;
     }
     
-    public static String URLSSRMESATUSEHAT(){
+    public static String TAMPILTARIFOPERASI(){
         try (FileInputStream fis = new FileInputStream("setting/database.xml")) {
             prop.loadFromXML(fis);
-            var=prop.getProperty("URLSSRMESATUSEHAT");
+            var=prop.getProperty("TAMPILTARIFOPERASI");
         }catch(Exception e){
-            var=""; 
+            var="no"; 
+        }
+        return var;
+    }
+    
+    public static String URLAPPLINKSATUSEHAT() {
+        try {
+            prop.loadFromXML(new FileInputStream("setting/database.xml"));
+            var = prop.getProperty("URLAPPLINKSATUSEHAT");
+        } catch (Exception e) {
+            var = "";
+        }
+        return var;
+    }
+    
+    public static String IDORGBPJSSATUSEHAT() {
+        try {
+            prop.loadFromXML(new FileInputStream("setting/database.xml"));
+            var = prop.getProperty("IDORGBPJSSATUSEHAT");
+        } catch (Exception e) {
+            var = "";
+        }
+        return var;
+    }
+    
+    public static String KODEAKUNPENGELUARANHARIAN() {
+        try {
+            prop.loadFromXML(new FileInputStream("setting/database.xml"));
+            var = prop.getProperty("KODEAKUNPENGELUARANHARIAN");
+        } catch (Exception e) {
+            var = "";
         }
         return var;
     }

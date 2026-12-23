@@ -88,6 +88,7 @@ import keuangan.Jurnal;
 import laporan.DlgBerkasRawat;
 import laporan.DlgDataInsidenKeselamatan;
 import permintaan.DlgPermintaanKonsultasiMedik;
+import permintaan.DlgPermintaanKonsultasiPerawat;
 import rekammedis.RMDataResumePasien;
 import permintaan.DlgPermintaanLaboratorium;
 import permintaan.DlgPermintaanPelayananInformasiObat;
@@ -295,6 +296,7 @@ public final class DlgKasirRalan extends javax.swing.JDialog {
         initComponents();
         initKasirRalan();
 
+
         this.setLocation(8,1);
         setSize(885,674);
 
@@ -307,6 +309,7 @@ public final class DlgKasirRalan extends javax.swing.JDialog {
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
         };
         tbKasirRalan.setModel(tabModekasir);
+        apmPoliInit();
 
         tbKasirRalan.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbKasirRalan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -14301,6 +14304,29 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         }
     }
     
+    private void MnPermintaanKonsultasiPerawatActionPerformed(java.awt.event.ActionEvent evt) {
+        if(tabModekasir.getRowCount()==0){
+            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+            TCari.requestFocus();
+        }else if(TNoRw.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            tbKasirRalan.requestFocus();
+        }else{
+            if(tbKasirRalan.getSelectedRow()!= -1){
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                DlgPermintaanKonsultasiPerawat form=new DlgPermintaanKonsultasiPerawat(null,false);
+                form.isCek();
+                form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                form.setLocationRelativeTo(internalFrame1);
+                form.setVisible(true);
+                form.emptTeks();
+                form.setNoRm(TNoRw.getText(),TNoRMCari.getText(),TPasienCari.getText());
+                form.tampil2();
+                this.setCursor(Cursor.getDefaultCursor());  
+            }                
+        }
+    }
+
     private void MnPermintaanKonsultasiMedikActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MnPermintaanInformasiObatActionPerformed
         if(tabModekasir.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
@@ -16039,7 +16065,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
     // End of variables declaration//GEN-END:variables
     private javax.swing.JMenuItem MnPenilaianPreInduksi,MnHasilPemeriksaanUSG,MnHasilPemeriksaanUSGUrologi,MnHasilPemeriksaanUSGGynecologi,MnHasilPemeriksaanEKG,MnSudahTerbitSEP,MnPenatalaksanaanTerapiOkupasi,MnHasilPemeriksaanUSGNeonatus,
                                   MnHasilEndoskopiFaringLaring,MnHasilEndoskopiHidung,MnHasilEndoskopiTelinga,MnPenilaianPasienImunitasRendah,MnCatatanKeseimbanganCairan,MnCatatanObservasiCHBP,MnCatatanObservasiInduksiPersalinan,
-                                  MnPermintaanKonsultasiMedik,MnDataOperasi,MnDataKonsultasiMedik,MnSkriningMerokokUsiaSekolahRemaja,MnSkriningKekerasanPadaWanita,MnSkriningObesitas,MnSkriningRisikoKankerPayudara,MnSkriningRisikoKankerParu,
+                                  MnPermintaanKonsultasiMedik,MnPermintaanKonsultasiPerawat,MnDataOperasi,MnDataKonsultasiMedik,MnSkriningMerokokUsiaSekolahRemaja,MnSkriningKekerasanPadaWanita,MnSkriningObesitas,MnSkriningRisikoKankerPayudara,MnSkriningRisikoKankerParu,
                                   MnSkriningKesehatanGigiMulutRemaja,MnSkriningTBC,MnCatatanAnastesiSedasi,MnSkriningPUMA,MnSkriningAdiksiNikotin,MnSkriningThalassemia,MnSkriningInstrumenSDQ,MnSkriningInstrumenSRQ,MnChecklistPemberianFibrinolitik,
                                   MnSkriningKankerKolorektal,MnPenilaianPsikologKlinis,MnPenilaianDerajatDehidrasi,MnHasilPemeriksaanECHO,MnPenilaianBayiBaruLahir,MnSkriningDiabetesMelitus,MnLaporanTindakan,MnPelaksanaanInformasiEdukasi,
                                   MnLayananKedokteranFisikRehabilitasi,MnSkriningKesehatanGigiMulutBalita,MnSkriningAnemia,MnSkriningHipertensi,MnSkriningKesehatanPenglihatan,MnCatatanObservasiHemodialisa,MnSkriningKesehatanGigiMulutDewasa,
@@ -16457,6 +16483,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnCatatanCairanHemodialisa.setEnabled(akses.getcatatan_cairan_hemodialisa());
         MnChecklistPemberianFibrinolitik.setEnabled(akses.getchecklist_pemberian_fibrinolitik());
         MnPermintaanKonsultasiMedik.setEnabled(akses.getkonsultasi_medik());
+        MnPermintaanKonsultasiPerawat.setEnabled(akses.getkonsultasi_perawat());
         MnDataKonsultasiMedik.setEnabled(akses.getjawaban_konsultasi_medik());
         MnSkriningMerokokUsiaSekolahRemaja.setEnabled(akses.getskrining_perilaku_merokok_sekolah_remaja());
         MnSkriningKekerasanPadaWanita.setEnabled(akses.getskrining_kekerasan_pada_perempuan());
@@ -17457,6 +17484,17 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnPermintaanKonsultasiMedik.setName("MnPermintaanKonsultasiMedik");
         MnPermintaanKonsultasiMedik.setPreferredSize(new java.awt.Dimension(210, 26));
         MnPermintaanKonsultasiMedik.addActionListener(this::MnPermintaanKonsultasiMedikActionPerformed);
+        MnPermintaanKonsultasiPerawat = new javax.swing.JMenuItem();
+        MnPermintaanKonsultasiPerawat.setBackground(new java.awt.Color(255, 255, 254));
+        MnPermintaanKonsultasiPerawat.setFont(new java.awt.Font("Tahoma", 0, 11));
+        MnPermintaanKonsultasiPerawat.setForeground(new java.awt.Color(50, 50, 50));
+        MnPermintaanKonsultasiPerawat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); 
+        MnPermintaanKonsultasiPerawat.setText("Konsultasi Perawat");
+        MnPermintaanKonsultasiPerawat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPermintaanKonsultasiPerawat.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPermintaanKonsultasiPerawat.setName("MnPermintaanKonsultasiPerawat");
+        MnPermintaanKonsultasiPerawat.setPreferredSize(new java.awt.Dimension(210, 26));
+        MnPermintaanKonsultasiPerawat.addActionListener(this::MnPermintaanKonsultasiPerawatActionPerformed);
         
         MnSkriningMerokokUsiaSekolahRemaja = new javax.swing.JMenuItem();
         MnSkriningMerokokUsiaSekolahRemaja.setBackground(new java.awt.Color(255, 255, 254));
@@ -18339,6 +18377,7 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnRehabMedik.add(MnUjiFungsiKFR);
         
         MnPermintaan.add(MnPermintaanKonsultasiMedik);
+        MnPermintaan.add(MnPermintaanKonsultasiPerawat);
         MnTindakanRalan.add(MnDataOperasi);
         jPopupMenu2.add(MnDataKonsultasiMedik);
         
@@ -18384,4 +18423,101 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
         MnSuratPersetujuan.add(MnPernyataanMemilihDPJP);
         MnSuratPersetujuan.add(MnSerahTerimaBarangAnggotaTubuh);
     }
+
+    // ===== PEMANGGIL POLI: tabel asli Khanza, tanpa perubahan mutasi berkas =====
+    private javax.swing.JLabel apmPoliPasien, apmPoliInfo;
+    private javax.swing.JButton apmPoliPanggil, apmPoliUlang;
+    private String apmPoliTerakhir = "";
+
+    private void apmPoliInit() {
+        javax.swing.JPanel atas = new javax.swing.JPanel(new java.awt.BorderLayout());
+        atas.setOpaque(false);
+        internalFrame1.remove(panelGlass9);
+        atas.add(panelGlass9, java.awt.BorderLayout.NORTH);
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout(8, 4));
+        panel.setBackground(new java.awt.Color(237,246,231));
+        panel.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+            javax.swing.BorderFactory.createLineBorder(new java.awt.Color(170,190,155)),
+            javax.swing.BorderFactory.createEmptyBorder(7,10,7,10)));
+        apmPoliPasien = new javax.swing.JLabel("Pilih pasien pada tabel untuk memanggil");
+        apmPoliPasien.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
+        apmPoliInfo = new javax.swing.JLabel("Pemanggilan Poliklinik • nomor registrasi asli Khanza");
+        apmPoliInfo.setFont(new java.awt.Font("Tahoma", 0, 11));
+        javax.swing.JPanel teks = new javax.swing.JPanel(new java.awt.GridLayout(2,1,0,3));
+        teks.setOpaque(false); teks.add(apmPoliPasien); teks.add(apmPoliInfo);
+        panel.add(teks, java.awt.BorderLayout.CENTER);
+        javax.swing.JPanel tombol = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT,5,0));
+        tombol.setOpaque(false);
+        apmPoliPanggil = new javax.swing.JButton("Panggil");
+        apmPoliUlang = new javax.swing.JButton("Ulangi");
+        apmPoliPanggil.setEnabled(false); apmPoliUlang.setEnabled(false);
+        tombol.add(apmPoliPanggil); tombol.add(apmPoliUlang);
+        // Tombol pada baris sendiri agar tidak terpotong pada layar kecil.
+        panel.add(tombol, java.awt.BorderLayout.SOUTH);
+        atas.add(panel, java.awt.BorderLayout.SOUTH);
+        internalFrame1.add(atas, java.awt.BorderLayout.PAGE_START);
+        tbKasirRalan.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int r = tbKasirRalan.getSelectedRow();
+                apmPoliPanggil.setEnabled(r >= 0);
+                if (r >= 0) {
+                    apmPoliPasien.setText(String.valueOf(tbKasirRalan.getValueAt(r,14)) + " — " +
+                        String.valueOf(tbKasirRalan.getValueAt(r,3)));
+                    apmPoliInfo.setText(String.valueOf(tbKasirRalan.getValueAt(r,4)) + " • " +
+                        String.valueOf(tbKasirRalan.getValueAt(r,1)));
+                } else { apmPoliPasien.setText("Pilih pasien pada tabel untuk memanggil"); }
+            }
+        });
+        apmPoliPanggil.addActionListener(e -> {
+            int r = tbKasirRalan.getSelectedRow();
+            if (r >= 0) apmPoliKirim(String.valueOf(tbKasirRalan.getValueAt(r,11)));
+        });
+        apmPoliUlang.addActionListener(e -> {
+            if (!apmPoliTerakhir.isEmpty()) apmPoliKirim(apmPoliTerakhir);
+        });
+    }
+
+    private void apmPoliKirim(String noRawat) {
+        // Validasi ulang kunjungan, bukan mempercayai teks filter atau nomor baris.
+        try (java.sql.PreparedStatement ps = koneksi.prepareStatement(
+                "select r.kd_dokter,r.kd_poli,r.no_reg,p.nm_pasien " +
+                "from reg_periksa r join pasien p on p.no_rkm_medis=r.no_rkm_medis " +
+                "where r.no_rawat=? and r.tgl_registrasi=current_date() " +
+                "and r.status_lanjut='Ralan' and r.stts not in ('Batal','Meninggal')")) {
+            ps.setString(1, noRawat);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    javax.swing.JOptionPane.showMessageDialog(this,"Kunjungan tidak valid untuk panggilan hari ini."); return;
+                }
+                String kdDokter=rs.getString(1), kdPoli=rs.getString(2);
+                // Pertahankan pembatasan dokter akun seperti pada form bawaan.
+                if (!akses.getkode().equals("Admin Utama") && !akses.getakses_dokter_lain_rawat_jalan()) {
+                    String dokterLogin=Sequel.CariDokter(akses.getkode());
+                    if (dokterLogin != null && !dokterLogin.isEmpty()) {
+                        try (java.sql.PreparedStatement cek=koneksi.prepareStatement("select kd_dokter from dokter where kd_dokter=?")) {
+                            cek.setString(1,akses.getkode());
+                            try(java.sql.ResultSet dr=cek.executeQuery()) {
+                                if(!dr.next() || !kdDokter.equals(dr.getString(1))) {
+                                    javax.swing.JOptionPane.showMessageDialog(this,"Pasien bukan milik dokter yang login."); return;
+                                }
+                            }
+                        }
+                    }
+                }
+                try(java.sql.PreparedStatement del=koneksi.prepareStatement("delete from antripoli where kd_dokter=? and kd_poli=?")) {
+                    del.setString(1,kdDokter); del.setString(2,kdPoli); del.executeUpdate();
+                }
+                try(java.sql.PreparedStatement ins=koneksi.prepareStatement(
+                        "insert into antripoli (kd_dokter,kd_poli,status,no_rawat) values (?,?,'1',?)")) {
+                    ins.setString(1,kdDokter); ins.setString(2,kdPoli); ins.setString(3,noRawat); ins.executeUpdate();
+                }
+                apmPoliTerakhir=noRawat; apmPoliUlang.setEnabled(true);
+                apmPoliInfo.setText("Panggilan dikirim: " + rs.getString(3) + " — " + rs.getString(4));
+            }
+        } catch (java.sql.SQLException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this,"Gagal mengirim panggilan poli. Periksa koneksi database.");
+            System.err.println("Pemanggil poli: " + ex.getMessage());
+        }
+    }
+    // ===== AKHIR PEMANGGIL POLI =====
 }

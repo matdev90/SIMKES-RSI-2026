@@ -2249,11 +2249,7 @@ public final class RMDataResumePasien extends javax.swing.JDialog {
         ));
 
         // ==== LAB ====
-        HasilLaborat.setText(Sequel.cariIsi(
-            "select tgl_periksa,jam,template_laboratorium.Pemeriksaan,nilai " +
-            "from detail_periksa_lab inner join template_laboratorium on detail_periksa_lab.id_template=template_laboratorium.id_template " +
-            "where no_rawat=? order by template_laboratorium.Pemeriksaan,tgl_periksa,jam", norawat
-        ));
+        // Hasil lab diisi di setNoRm() (satu baris per pemeriksaan); tidak lagi ditulis di sini
 
         // ==== DIAGNOSA & PROSEDUR ====
         if (Sequel.cariInteger("select count(no_rawat) from pemeriksaan_ralan where no_rawat=?", norawat) > 0) {
@@ -2287,6 +2283,8 @@ public final class RMDataResumePasien extends javax.swing.JDialog {
     }
     
     public void setNoRm(String norwt, Date tgl2) {
+        HasilLaborat.setText("");
+        Obat2an.setText("");
         TNoRw.setText(norwt);
         TCari.setText(norwt);
         isRawat();

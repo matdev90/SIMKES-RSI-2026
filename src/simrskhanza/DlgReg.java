@@ -101,6 +101,7 @@ import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.data.general.DefaultPieDataset;
 import permintaan.DlgPermintaanKonsultasiMedik;
+import permintaan.DlgPermintaanKonsultasiPerawat;
 import permintaan.DlgPermintaanLaboratorium;
 import permintaan.DlgPermintaanPelayananInformasiObat;
 import permintaan.DlgPermintaanRadiologi;
@@ -687,6 +688,7 @@ public final class DlgReg extends javax.swing.JDialog {
         
         ChkInput.setSelected(false);
         isForm(); 
+        initAntrianLoket(); // APM: panel antrian loket + tombol aplikasi BPJS
     }
     
     
@@ -15009,6 +15011,29 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         }
     }
     
+    private void MnPermintaanKonsultasiPerawatActionPerformed(java.awt.event.ActionEvent evt) {
+        if(tabMode.getRowCount()==0){
+            JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
+            TNoReg.requestFocus();
+        }else if(TPasien.getText().trim().equals("")){
+            JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
+            tbPetugas.requestFocus();
+        }else{
+            if(tbPetugas.getSelectedRow()!= -1){
+                this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+                DlgPermintaanKonsultasiPerawat form=new DlgPermintaanKonsultasiPerawat(null,false);
+                form.isCek();
+                form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+                form.setLocationRelativeTo(internalFrame1);
+                form.setVisible(true);
+                form.emptTeks();
+                form.setNoRm(TNoRw.getText(),TNoRM.getText(),TPasien.getText());
+                form.tampil2();
+                this.setCursor(Cursor.getDefaultCursor());  
+            }                
+        }
+    }
+
     private void MnPermintaanKonsultasiMedikActionPerformed(java.awt.event.ActionEvent evt) {
         if(tabMode.getRowCount()==0){
             JOptionPane.showMessageDialog(null,"Maaf, table masih kosong...!!!!");
@@ -16743,7 +16768,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
     // End of variables declaration//GEN-END:variables
     private javax.swing.JMenuItem MnSkorBromagePascaAnestesi,MnPenilaianRisikoJatuhDewasa,MnPenilaianRisikoJatuhAnak,MnPenilaianRisikoJatuhLansia,MnPenilaianRisikoJatuhNeonatus,MnPenilaianRisikoJatuhGeriatri,MnPenilaianRisikoJatuhPsikiatri,MnPenilaianLanjutanSkriningFungsional,
             MnPenilaianPreInduksi,MnHasilPemeriksaanUSGUrologi,MnHasilPemeriksaanUSGGynecologi,MnHasilPemeriksaanEKG,MnSudahTerbitSEP,MnPenatalaksanaanTerapiOkupasi,MnHasilPemeriksaanUSGNeonatus,MnHasilEndoskopiFaringLaring,MnHasilEndoskopiHidung,MnHasilEndoskopiTelinga,
-            MnPenilaianPasienImunitasRendah,MnCatatanKeseimbanganCairan,MnCatatanObservasiCHBP,MnCatatanObservasiInduksiPersalinan,MnPermintaanKonsultasiMedik,MnDataOperasi,MnDataKonsultasiMedik,MnSkriningMerokokUsiaSekolahRemaja,MnSkriningKekerasanPadaWanita,MnSkriningObesitas,
+            MnPenilaianPasienImunitasRendah,MnCatatanKeseimbanganCairan,MnCatatanObservasiCHBP,MnCatatanObservasiInduksiPersalinan,MnPermintaanKonsultasiMedik,MnPermintaanKonsultasiPerawat,MnDataOperasi,MnDataKonsultasiMedik,MnSkriningMerokokUsiaSekolahRemaja,MnSkriningKekerasanPadaWanita,MnSkriningObesitas,
             MnSkriningRisikoKankerPayudara,MnSkriningRisikoKankerParu,MnSkriningKesehatanGigiMulutRemaja,MnSkriningTBC,MnCatatanAnastesiSedasi,MnSkriningPUMA,MnSkriningAdiksiNikotin,MnSkriningThalassemia,MnSkriningInstrumenSDQ,MnSkriningInstrumenSRQ,MnChecklistPemberianFibrinolitik,
             MnSkriningKankerKolorektal,MnPenilaianPsikologKlinis,MnPenilaianDerajatDehidrasi,MnHasilPemeriksaanECHO,MnPenilaianBayiBaruLahir,MnSkriningDiabetesMelitus,MnLaporanTindakan,MnPelaksanaanInformasiEdukasi,MnLayananKedokteranFisikRehabilitasi,MnSkriningKesehatanGigiMulutBalita,
             MnSkriningAnemia,MnSkriningHipertensi,MnSkriningKesehatanPenglihatan,MnCatatanObservasiHemodialisa,MnSkriningKesehatanGigiMulutDewasa,MnSkriningRisikoKankerServiks,MnCatatanCairanHemodialisa,MnSkriningKesehatanGigiMulutLansia,MnSkriningIndraPendengaran,
@@ -17389,6 +17414,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         MnPenatalaksanaanTerapiOkupasi.setEnabled(akses.getpenatalaksanaan_terapi_okupasi());
         MnCatatanKeseimbanganCairan.setEnabled(akses.getbalance_cairan());
         MnPermintaanKonsultasiMedik.setEnabled(akses.getkonsultasi_medik());
+        MnPermintaanKonsultasiPerawat.setEnabled(akses.getkonsultasi_perawat());
         MnDataKonsultasiMedik.setEnabled(akses.getjawaban_konsultasi_medik());
         MnSkriningMerokokUsiaSekolahRemaja.setEnabled(akses.getskrining_perilaku_merokok_sekolah_remaja());
         MnSkriningKekerasanPadaWanita.setEnabled(akses.getskrining_kekerasan_pada_perempuan());
@@ -17740,6 +17766,548 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         pasien.setVisible(true);
     }
     
+    // ===== APM: antrian loket + tombol aplikasi BPJS (tambahan, di luar initComponents) =====
+    // Semua kode tambahan ada di blok ini. Tidak ada berkas .java atau berkas pengaturan baru.
+    // Nomor loket dan lokasi aplikasi BPJS disimpan per PC lewat java.util.prefs (registry Windows).
+    private final java.util.prefs.Preferences apmPrefs = java.util.prefs.Preferences.userRoot().node("khanza/apm");
+    private final java.util.Map<String, Process> apmProses = new java.util.HashMap<>();
+    private final java.awt.Font apmHuruf = new java.awt.Font("Tahoma", java.awt.Font.PLAIN, 11);
+    private final java.awt.Font apmHurufTebal = new java.awt.Font("Tahoma", java.awt.Font.BOLD, 11);
+    private static final String APM_URUT = " order by (jenis='P') desc, id limit 1";
+    private javax.swing.JPanel apmPanel;
+    private javax.swing.JComboBox<String> apmCmbLoket, apmCmbJenis;
+    private javax.swing.JLabel apmLblNomor, apmLblInfo, apmLblJudul, apmLblLoket;
+    private javax.swing.JButton apmBtnTerlewat;
+    private javax.swing.JButton[] apmTombol;
+    private widget.Button BtnFingerBPJS, BtnFristaBPJS;
+    private boolean apmRingkas = false, apmTersusun = false;
+    private javax.swing.Timer apmTimer;
+    private long apmIdAktif = -1;
+    private String apmNomorAktif = "";
+    private boolean apmSiap = false;
+
+    private void initAntrianLoket() {
+        try {
+            // ---------- komponen pemanggil ----------
+            apmPanel = new javax.swing.JPanel();
+            apmPanel.setBackground(new java.awt.Color(255, 255, 254));
+            apmLblJudul = new javax.swing.JLabel("Antrian Loket");
+            apmLblJudul.setFont(apmHurufTebal);
+            apmLblJudul.setForeground(new java.awt.Color(22, 101, 52));
+            apmLblLoket = new javax.swing.JLabel("Loket :");
+            apmLblLoket.setFont(apmHuruf);
+            apmCmbLoket = new javax.swing.JComboBox<>();
+            for (int i = 1; i <= Math.max(1, apmPrefs.getInt("jumlah_loket", 6)); i++) {
+                apmCmbLoket.addItem(String.valueOf(i));
+            }
+            apmCmbLoket.setFont(apmHuruf);
+            apmCmbLoket.setPreferredSize(new Dimension(50, 22));
+            apmCmbLoket.setSelectedItem(apmPrefs.get("loket", "1"));
+            apmCmbLoket.setToolTipText("Nomor loket PC ini");
+
+            apmLblNomor = new javax.swing.JLabel("-", javax.swing.SwingConstants.CENTER);
+            apmLblNomor.setOpaque(true);
+            apmLblNomor.setBackground(new java.awt.Color(14, 42, 61));
+            apmLblNomor.setForeground(new java.awt.Color(251, 191, 36));
+            apmLblNomor.setToolTipText("Nomor yang sedang dipanggil loket ini");
+            apmLblInfo = new javax.swing.JLabel("Menunggu : 0");
+            apmLblInfo.setFont(apmHuruf);
+
+            javax.swing.JButton apmBtnPanggil = apmBuatTombol("Panggil", "Panggil nomor berikutnya", new java.awt.Color(22, 163, 74), java.awt.Color.WHITE);
+            javax.swing.JButton apmBtnUlang = apmBuatTombol("Ulang", "Bunyikan ulang nomor yang sedang dipanggil", null, null);
+            javax.swing.JButton apmBtnSelesai = apmBuatTombol("Selesai", "Tandai nomor ini selesai dilayani", new java.awt.Color(14, 42, 61), java.awt.Color.WHITE);
+            javax.swing.JButton apmBtnLewati = apmBuatTombol("Lewati", "Pasien tidak datang, lewati nomor ini", new java.awt.Color(245, 158, 11), java.awt.Color.BLACK);
+            apmBtnTerlewat = apmBuatTombol("Terlewat", "Panggil lagi nomor yang tadi dilewati", null, null);
+            apmTombol = new javax.swing.JButton[]{apmBtnPanggil, apmBtnUlang, apmBtnSelesai, apmBtnLewati, apmBtnTerlewat};
+            apmCmbJenis = new javax.swing.JComboBox<>(new String[]{"Semua", "A", "B", "P"});
+            apmCmbJenis.setFont(apmHuruf);
+            apmCmbJenis.setToolTipText("Jenis antrian yang dipanggil loket ini");
+
+            apmBtnPanggil.addActionListener(e -> apmPanggil());
+            apmBtnUlang.addActionListener(e -> apmUlang());
+            apmBtnSelesai.addActionListener(e -> apmTutupAktif("selesai"));
+            apmBtnLewati.addActionListener(e -> apmTutupAktif("terlewat"));
+            apmBtnTerlewat.addActionListener(e -> apmTampilTerlewat());
+            apmCmbJenis.addActionListener(e -> { if (apmSiap) apmSegarkan(); });
+            apmCmbLoket.addActionListener(e -> {
+                if (apmSiap) {
+                    apmPrefs.put("loket", apmLoket());
+                    apmMuatAktif();
+                    apmSegarkan();
+                }
+            });
+
+            // jumlah menunggu diperbarui tiap 3 detik, hanya selama pemanggil terlihat
+            apmTimer = new javax.swing.Timer(3000, e -> apmSegarkan());
+            apmPanel.addHierarchyListener(e -> {
+                if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0) {
+                    if (apmPanel.isShowing()) {
+                        apmMuatAktif();
+                        apmSegarkan();
+                        apmTimer.start();
+                    } else {
+                        apmTimer.stop();
+                    }
+                }
+            });
+
+            // Pemanggil selalu tampil dan menyesuaikan ukuran jendela:
+            // jendela lebar + Input Data terbuka -> panel di kanan form input;
+            // jendela sempit atau Input Data ditutup -> satu baris ringkas di atas form input.
+            apmAturTata();
+            PanelInput.addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    apmAturTata();
+                }
+            });
+            ChkInput.addActionListener(e -> javax.swing.SwingUtilities.invokeLater(() -> apmAturTata()));
+            apmSiap = true;
+
+            // ---------- dua tombol aplikasi BPJS, di kiri tulisan Record ----------
+            BtnFingerBPJS = new widget.Button();
+            BtnFingerBPJS.setIcon(apmIkon("finger"));
+            BtnFingerBPJS.setToolTipText("Finger BPJS : buka aplikasi sidik jari BPJS di PC ini");
+            BtnFingerBPJS.setName("BtnFingerBPJS");
+            BtnFingerBPJS.addActionListener(e -> apmBukaAplikasi("finger", "Aplikasi Sidik Jari BPJS"));
+
+            BtnFristaBPJS = new widget.Button();
+            BtnFristaBPJS.setIcon(apmIkon("frista"));
+            BtnFristaBPJS.setToolTipText("Frista BPJS : buka aplikasi pengenalan wajah BPJS di PC ini");
+            BtnFristaBPJS.setName("BtnFristaBPJS");
+            BtnFristaBPJS.addActionListener(e -> apmBukaAplikasi("frista", "Aplikasi Frista BPJS"));
+
+            int apmPosisi = panelGlass6.getComponentZOrder(jLabel10);
+            if (apmPosisi < 0) {
+                apmPosisi = panelGlass6.getComponentCount();
+            }
+            panelGlass6.add(BtnFingerBPJS, apmPosisi);
+            panelGlass6.add(BtnFristaBPJS, apmPosisi + 1);
+            apmAturTombol();
+            panelGlass6.addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    apmAturTombol();
+                }
+            });
+        } catch (Exception e) {
+            System.out.println("Notif APM : " + e);
+        }
+    }
+
+    /** Menata pemanggil sesuai lebar jendela, supaya tidak pernah terpotong atau hilang. */
+    private void apmAturTata() {
+        boolean buka = ChkInput.isSelected();
+        // form input butuh lebar 885 + panel 250
+        boolean ringkas = !buka || PanelInput.getWidth() < 1140;
+        if (!apmTersusun || ringkas != apmRingkas) {
+            apmTersusun = true;
+            apmRingkas = ringkas;
+            PanelInput.remove(apmPanel);
+            apmPanel.removeAll();
+            java.awt.Color hijau = new java.awt.Color(22, 163, 74);
+            if (ringkas) {
+                apmPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 3));
+                apmPanel.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, hijau));
+                apmPanel.setPreferredSize(new Dimension(100, 31));
+                apmLblJudul.setText("Antrian Loket :");
+                apmLblNomor.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
+                apmLblNomor.setPreferredSize(new Dimension(84, 24));
+                apmCmbJenis.setPreferredSize(new Dimension(80, 24));
+                apmPanel.add(apmLblJudul);
+                apmPanel.add(apmCmbLoket);
+                apmPanel.add(apmLblNomor);
+                for (javax.swing.JButton b : apmTombol) {
+                    b.setPreferredSize(new Dimension(b == apmBtnTerlewat ? 78 : 64, 24));
+                    apmPanel.add(b);
+                }
+                apmPanel.add(apmCmbJenis);
+                apmPanel.add(apmLblInfo);
+                PanelInput.add(apmPanel, java.awt.BorderLayout.PAGE_START);
+            } else {
+                apmPanel.setLayout(new java.awt.BorderLayout(2, 2));
+                apmPanel.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                        javax.swing.BorderFactory.createLineBorder(hijau),
+                        javax.swing.BorderFactory.createEmptyBorder(2, 4, 3, 4)));
+                apmPanel.setPreferredSize(new Dimension(250, 160));
+                apmLblJudul.setText("Antrian Loket");
+                apmLblNomor.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 34));
+                apmLblNomor.setPreferredSize(null);
+                apmCmbJenis.setPreferredSize(null);
+                javax.swing.JPanel atas = new javax.swing.JPanel(new java.awt.BorderLayout(4, 0));
+                atas.setOpaque(false);
+                atas.add(apmLblJudul, java.awt.BorderLayout.CENTER);
+                javax.swing.JPanel kanan = new javax.swing.JPanel(new java.awt.BorderLayout(3, 0));
+                kanan.setOpaque(false);
+                kanan.add(apmLblLoket, java.awt.BorderLayout.LINE_START);
+                kanan.add(apmCmbLoket, java.awt.BorderLayout.CENTER);
+                atas.add(kanan, java.awt.BorderLayout.LINE_END);
+                javax.swing.JPanel grid = new javax.swing.JPanel(new java.awt.GridLayout(2, 3, 3, 3));
+                grid.setOpaque(false);
+                grid.setPreferredSize(new Dimension(240, 51));
+                for (javax.swing.JButton b : apmTombol) {
+                    b.setPreferredSize(null);
+                    grid.add(b);
+                }
+                grid.add(apmCmbJenis);
+                javax.swing.JPanel bawah = new javax.swing.JPanel(new java.awt.BorderLayout(2, 2));
+                bawah.setOpaque(false);
+                apmLblInfo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                bawah.add(apmLblInfo, java.awt.BorderLayout.PAGE_START);
+                bawah.add(grid, java.awt.BorderLayout.CENTER);
+                apmPanel.add(atas, java.awt.BorderLayout.PAGE_START);
+                apmPanel.add(apmLblNomor, java.awt.BorderLayout.CENTER);
+                apmPanel.add(bawah, java.awt.BorderLayout.PAGE_END);
+                PanelInput.add(apmPanel, java.awt.BorderLayout.LINE_END);
+            }
+        }
+        // isForm() memberi tinggi 188 (terbuka) atau 20 (tertutup); baris ringkas menambah 31
+        int tinggi = (buka ? 188 : 20) + (ringkas ? 31 : 0);
+        if (PanelInput.getPreferredSize().height != tinggi) {
+            PanelInput.setPreferredSize(new Dimension(PanelInput.getPreferredSize().width, tinggi));
+        }
+        PanelInput.revalidate();
+        PanelInput.repaint();
+    }
+
+    /** Tombol BPJS memakai ikon + nama; bila baris tombol tidak muat, cukup ikonnya saja. */
+    private void apmAturTombol() {
+        int perlu = 10;
+        for (java.awt.Component c : panelGlass6.getComponents()) {
+            if (c != BtnFingerBPJS && c != BtnFristaBPJS && c.isVisible()) {
+                perlu += c.getPreferredSize().width + 5;
+            }
+        }
+        boolean muat = panelGlass6.getWidth() == 0 || panelGlass6.getWidth() >= perlu + 2 * 145;
+        Dimension ukuran = new Dimension(muat ? 140 : 42, 30);
+        if (!ukuran.equals(BtnFingerBPJS.getPreferredSize())) {
+            BtnFingerBPJS.setText(muat ? "Finger BPJS" : "");
+            BtnFristaBPJS.setText(muat ? "Frista BPJS" : "");
+            BtnFingerBPJS.setPreferredSize(ukuran);
+            BtnFristaBPJS.setPreferredSize(ukuran);
+            panelGlass6.revalidate();
+            panelGlass6.repaint();
+        }
+    }
+
+    /**
+     * Ikon tombol BPJS. Bila di folder picture ada fingerbpjs.png / fristabpjs.png (mis. logo resmi),
+     * gambar itu yang dipakai; bila tidak ada, ikon digambar langsung sehingga tidak perlu berkas gambar.
+     */
+    private javax.swing.Icon apmIkon(String kunci) {
+        try {
+            java.net.URL u = getClass().getResource("/picture/" + kunci + "bpjs.png");
+            if (u != null) {
+                return new javax.swing.ImageIcon(new javax.swing.ImageIcon(u).getImage()
+                        .getScaledInstance(18, 18, java.awt.Image.SCALE_SMOOTH));
+            }
+        } catch (Exception e) {
+            System.out.println("Notif APM ikon : " + e);
+        }
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(18, 18, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_STROKE_CONTROL, java.awt.RenderingHints.VALUE_STROKE_PURE);
+        g.setStroke(new java.awt.BasicStroke(1.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+        if ("finger".equals(kunci)) {
+            // sidik jari: garis lengkung berlapis
+            g.setColor(new java.awt.Color(14, 116, 144));
+            g.draw(new java.awt.geom.Arc2D.Double(1.5, 1.5, 15, 17, -25, 230, java.awt.geom.Arc2D.OPEN));
+            g.draw(new java.awt.geom.Arc2D.Double(4.5, 4.5, 9, 12, -40, 260, java.awt.geom.Arc2D.OPEN));
+            g.draw(new java.awt.geom.Arc2D.Double(7.5, 7.5, 3, 6, 0, 180, java.awt.geom.Arc2D.OPEN));
+            g.draw(new java.awt.geom.Line2D.Double(9, 10.5, 9, 16));
+        } else {
+            // pengenalan wajah: wajah di dalam bingkai pemindai
+            g.setColor(new java.awt.Color(22, 163, 74));
+            int[][] sudut = {{1, 1, 1, 0, 0, 1}, {16, 1, -1, 0, 0, 1}, {1, 16, 1, 0, 0, -1}, {16, 16, -1, 0, 0, -1}};
+            for (int[] s : sudut) {
+                g.drawLine(s[0], s[1], s[0] + 4 * s[2], s[1]);
+                g.drawLine(s[0], s[1], s[0], s[1] + 4 * s[5]);
+            }
+            g.setColor(new java.awt.Color(14, 42, 61));
+            g.draw(new java.awt.geom.Ellipse2D.Double(4.5, 3.5, 9, 11));
+            g.fill(new java.awt.geom.Ellipse2D.Double(6.4, 7, 1.6, 1.6));
+            g.fill(new java.awt.geom.Ellipse2D.Double(10, 7, 1.6, 1.6));
+            g.draw(new java.awt.geom.Arc2D.Double(6.5, 8, 5, 4, 200, 140, java.awt.geom.Arc2D.OPEN));
+        }
+        g.dispose();
+        return new javax.swing.ImageIcon(img);
+    }
+
+    private javax.swing.JButton apmBuatTombol(String teks, String petunjuk, java.awt.Color latar, java.awt.Color huruf) {
+        javax.swing.JButton b = new javax.swing.JButton(teks);
+        b.setFont(apmHurufTebal);
+        b.setMargin(new java.awt.Insets(1, 1, 1, 1));
+        b.setFocusable(false);
+        b.setToolTipText(petunjuk);
+        if (latar != null) {
+            b.setBackground(latar);
+            b.setForeground(huruf);
+            b.setOpaque(true);
+            b.setBorderPainted(false);
+        }
+        return b;
+    }
+
+    private String apmLoket() {
+        Object o = apmCmbLoket.getSelectedItem();
+        return o == null ? "1" : o.toString();
+    }
+
+    /** null berarti semua jenis. */
+    private String apmJenis() {
+        Object o = apmCmbJenis.getSelectedItem();
+        return (o == null || "Semua".equals(o.toString())) ? null : o.toString();
+    }
+
+    private String apmTeks(String jenis, int nomor) {
+        return jenis + nomor;
+    }
+
+    private int apmUbah(String sql, Object... nilai) throws Exception {
+        try (PreparedStatement apmPs = koneksiDB.condb().prepareStatement(sql)) {
+            for (int i = 0; i < nilai.length; i++) {
+                apmPs.setObject(i + 1, nilai[i]);
+            }
+            return apmPs.executeUpdate();
+        }
+    }
+
+    private void apmGagal(String aksi, Exception e) {
+        System.out.println("Notif APM antrian : " + e);
+        JOptionPane.showMessageDialog(rootPane, "Gagal " + aksi + " antrian :\n" + e.getMessage());
+    }
+
+    /** Menitip event suara untuk display TV. */
+    private void apmBunyikan() throws Exception {
+        apmUbah("insert into apm_panggilan (antrian_id, teks_nomor, loket, waktu) values (?,?,?,now())",
+                apmIdAktif, apmNomorAktif, apmLoket());
+    }
+
+    /** Mengisi form bila tiket membawa No. RM. */
+    private void apmIsiPasien(String norm) {
+        if (norm != null && !norm.trim().isEmpty()) {
+            emptTeks();
+            SetPasien(norm.trim());
+        }
+    }
+
+    private void apmPanggil() {
+        try {
+            // 1) tutup nomor yang masih dipegang loket ini
+            apmUbah("update apm_antrian_loket set status='selesai', waktu_selesai=now() "
+                    + "where tanggal=curdate() and loket=? and status='dipanggil'", apmLoket());
+            // 2) klaim satu nomor; satu perintah UPDATE sehingga aman bila dua loket menekan bersamaan
+            String jenis = apmJenis();
+            int dapat;
+            if (jenis == null) {
+                dapat = apmUbah("update apm_antrian_loket set status='dipanggil', loket=?, petugas=?, waktu_panggil=now() "
+                        + "where tanggal=curdate() and status='menunggu'" + APM_URUT, apmLoket(), akses.getkode());
+            } else {
+                dapat = apmUbah("update apm_antrian_loket set status='dipanggil', loket=?, petugas=?, waktu_panggil=now() "
+                        + "where tanggal=curdate() and status='menunggu' and jenis=?" + APM_URUT, apmLoket(), akses.getkode(), jenis);
+            }
+            if (dapat == 0) {
+                apmIdAktif = -1;
+                apmNomorAktif = "";
+                apmLblNomor.setText("-");
+                apmSegarkan();
+                JOptionPane.showMessageDialog(rootPane, "Tidak ada antrian yang menunggu.");
+                return;
+            }
+            // 3) baca nomor yang didapat, bunyikan di TV, isi form bila tiket membawa No. RM
+            String norm = apmMuatAktif();
+            apmBunyikan();
+            apmSegarkan();
+            apmIsiPasien(norm);
+        } catch (Exception e) {
+            apmGagal("memanggil", e);
+        }
+    }
+
+    private void apmUlang() {
+        if (apmIdAktif < 0) {
+            JOptionPane.showMessageDialog(rootPane, "Belum ada nomor yang dipanggil di loket ini.");
+            return;
+        }
+        try {
+            apmBunyikan();
+        } catch (Exception e) {
+            apmGagal("memanggil ulang", e);
+        }
+    }
+
+    private void apmTutupAktif(String status) {
+        if (apmIdAktif < 0) {
+            JOptionPane.showMessageDialog(rootPane, "Belum ada nomor yang dipanggil di loket ini.");
+            return;
+        }
+        try {
+            apmUbah("update apm_antrian_loket set status=?, waktu_selesai=now() where id=? and status='dipanggil'",
+                    status, apmIdAktif);
+            apmIdAktif = -1;
+            apmNomorAktif = "";
+            apmLblNomor.setText("-");
+            apmSegarkan();
+        } catch (Exception e) {
+            apmGagal("menyimpan", e);
+        }
+    }
+
+    private void apmTampilTerlewat() {
+        javax.swing.JPopupMenu menu = new javax.swing.JPopupMenu();
+        try (PreparedStatement apmPs = koneksiDB.condb().prepareStatement(
+                "select id, jenis, nomor from apm_antrian_loket "
+                + "where tanggal=curdate() and status='terlewat' order by id limit 20");
+             ResultSet apmRs = apmPs.executeQuery()) {
+            while (apmRs.next()) {
+                final long id = apmRs.getLong(1);
+                javax.swing.JMenuItem item = new javax.swing.JMenuItem(apmTeks(apmRs.getString(2), apmRs.getInt(3)));
+                item.setFont(apmHuruf);
+                item.addActionListener(e -> apmPanggilTerlewat(id));
+                menu.add(item);
+            }
+        } catch (Exception e) {
+            apmGagal("membaca daftar terlewat", e);
+            return;
+        }
+        if (menu.getComponentCount() == 0) {
+            JOptionPane.showMessageDialog(rootPane, "Tidak ada nomor yang terlewat hari ini.");
+            return;
+        }
+        menu.show(apmBtnTerlewat, 0, apmBtnTerlewat.getHeight());
+    }
+
+    private void apmPanggilTerlewat(long id) {
+        try {
+            apmUbah("update apm_antrian_loket set status='selesai', waktu_selesai=now() "
+                    + "where tanggal=curdate() and loket=? and status='dipanggil'", apmLoket());
+            int dapat = apmUbah("update apm_antrian_loket set status='dipanggil', loket=?, petugas=?, waktu_panggil=now(), "
+                    + "waktu_selesai=null where id=? and status='terlewat'", apmLoket(), akses.getkode(), id);
+            if (dapat == 0) {
+                JOptionPane.showMessageDialog(rootPane, "Nomor itu sudah dipanggil loket lain.");
+                apmMuatAktif();
+                apmSegarkan();
+                return;
+            }
+            String norm = apmMuatAktif();
+            apmBunyikan();
+            apmSegarkan();
+            apmIsiPasien(norm);
+        } catch (Exception e) {
+            apmGagal("memanggil", e);
+        }
+    }
+
+    /** Membaca nomor yang sedang dipegang loket ini. Mengembalikan No. RM di tiket (bisa null). */
+    private String apmMuatAktif() {
+        String norm = null;
+        apmIdAktif = -1;
+        apmNomorAktif = "";
+        try (PreparedStatement apmPs = koneksiDB.condb().prepareStatement(
+                "select id, jenis, nomor, no_rkm_medis from apm_antrian_loket "
+                + "where tanggal=curdate() and loket=? and status='dipanggil' "
+                + "order by waktu_panggil desc, id desc limit 1")) {
+            apmPs.setString(1, apmLoket());
+            try (ResultSet apmRs = apmPs.executeQuery()) {
+                if (apmRs.next()) {
+                    apmIdAktif = apmRs.getLong(1);
+                    apmNomorAktif = apmTeks(apmRs.getString(2), apmRs.getInt(3));
+                    norm = apmRs.getString(4);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notif APM antrian : " + e);
+        }
+        apmLblNomor.setText(apmIdAktif < 0 ? "-" : apmNomorAktif);
+        return norm;
+    }
+
+    /** Memperbarui jumlah menunggu dan nomor berikutnya. Dipanggil timer tiap 3 detik. */
+    private void apmSegarkan() {
+        String jenis = apmJenis();
+        String saring = jenis == null ? "" : " and jenis=?";
+        try {
+            int tunggu = 0;
+            String berikut = "-";
+            try (PreparedStatement apmPs = koneksiDB.condb().prepareStatement(
+                    "select count(*) from apm_antrian_loket where tanggal=curdate() and status='menunggu'" + saring)) {
+                if (jenis != null) {
+                    apmPs.setString(1, jenis);
+                }
+                try (ResultSet apmRs = apmPs.executeQuery()) {
+                    if (apmRs.next()) {
+                        tunggu = apmRs.getInt(1);
+                    }
+                }
+            }
+            if (tunggu > 0) {
+                try (PreparedStatement apmPs = koneksiDB.condb().prepareStatement(
+                        "select jenis, nomor from apm_antrian_loket where tanggal=curdate() and status='menunggu'"
+                        + saring + APM_URUT)) {
+                    if (jenis != null) {
+                        apmPs.setString(1, jenis);
+                    }
+                    try (ResultSet apmRs = apmPs.executeQuery()) {
+                        if (apmRs.next()) {
+                            berikut = apmTeks(apmRs.getString(1), apmRs.getInt(2));
+                        }
+                    }
+                }
+            }
+            apmLblInfo.setForeground(java.awt.Color.DARK_GRAY);
+            apmLblInfo.setToolTipText(null);
+            apmLblInfo.setText("Menunggu : " + tunggu + "   Berikut : " + berikut);
+        } catch (Exception e) {
+            String pesan = String.valueOf(e.getMessage());
+            apmLblInfo.setForeground(java.awt.Color.RED);
+            apmLblInfo.setText(pesan.contains("doesn't exist") ? "Tabel apm_ belum dibuat" : "Antrian tidak terbaca");
+            apmLblInfo.setToolTipText(pesan);
+        }
+    }
+
+    /** Membuka aplikasi BPJS yang terpasang di PC ini. kunci: "finger" atau "frista". */
+    private void apmBukaAplikasi(String kunci, String nama) {
+        try {
+            // no. kartu BPJS pasien di form disalin supaya tinggal Ctrl+V di aplikasi BPJS
+            if (!NoKa.getText().trim().isEmpty()) {
+                java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
+                        .setContents(new java.awt.datatransfer.StringSelection(NoKa.getText().trim()), null);
+            }
+            Process lama = apmProses.get(kunci);
+            if (lama != null && lama.isAlive()) {
+                JOptionPane.showMessageDialog(rootPane, nama + " sudah terbuka.\nSilakan pindah ke jendela aplikasi tersebut.");
+                return;
+            }
+            java.io.File exe = new java.io.File(apmPrefs.get(kunci, ""));
+            if (!exe.isFile()) {
+                String pesan = exe.getPath().isEmpty()
+                        ? "Lokasi " + nama + " belum diatur di PC ini."
+                        : "Berkas " + nama + " tidak ditemukan :\n" + exe.getPath();
+                if (JOptionPane.showConfirmDialog(rootPane, pesan + "\nPilih berkas aplikasinya sekarang?",
+                        nama, JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                javax.swing.JFileChooser pilih = new javax.swing.JFileChooser();
+                pilih.setDialogTitle("Pilih berkas " + nama);
+                pilih.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Aplikasi (*.exe, *.bat)", "exe", "bat"));
+                if (pilih.showOpenDialog(rootPane) != javax.swing.JFileChooser.APPROVE_OPTION
+                        || pilih.getSelectedFile() == null || !pilih.getSelectedFile().isFile()) {
+                    return;
+                }
+                exe = pilih.getSelectedFile();
+                apmPrefs.put(kunci, exe.getAbsolutePath());
+            }
+            ProcessBuilder pb = new ProcessBuilder(exe.getAbsolutePath());
+            pb.directory(exe.getParentFile());
+            apmProses.put(kunci, pb.start());
+        } catch (Exception e) {
+            System.out.println("Notif APM peluncur : " + e);
+            JOptionPane.showMessageDialog(rootPane, "Gagal membuka " + nama + " :\n" + e.getMessage());
+        }
+    }
+    // ===== akhir tambahan APM =====
+
     private void initRegistrasi() {
         MnPenilaianPreInduksi = new javax.swing.JMenuItem();
         MnPenilaianPreInduksi.setBackground(new java.awt.Color(255, 255, 254));
@@ -18160,6 +18728,17 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         MnPermintaanKonsultasiMedik.setName("MnPermintaanKonsultasiMedik");
         MnPermintaanKonsultasiMedik.setPreferredSize(new java.awt.Dimension(210, 26));
         MnPermintaanKonsultasiMedik.addActionListener(this::MnPermintaanKonsultasiMedikActionPerformed);
+        MnPermintaanKonsultasiPerawat = new javax.swing.JMenuItem();
+        MnPermintaanKonsultasiPerawat.setBackground(new java.awt.Color(255, 255, 254));
+        MnPermintaanKonsultasiPerawat.setFont(new java.awt.Font("Tahoma", 0, 11));
+        MnPermintaanKonsultasiPerawat.setForeground(new java.awt.Color(50, 50, 50));
+        MnPermintaanKonsultasiPerawat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); 
+        MnPermintaanKonsultasiPerawat.setText("Konsultasi Perawat");
+        MnPermintaanKonsultasiPerawat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        MnPermintaanKonsultasiPerawat.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        MnPermintaanKonsultasiPerawat.setName("MnPermintaanKonsultasiPerawat");
+        MnPermintaanKonsultasiPerawat.setPreferredSize(new java.awt.Dimension(210, 26));
+        MnPermintaanKonsultasiPerawat.addActionListener(this::MnPermintaanKonsultasiPerawatActionPerformed);
         
         MnDataKonsultasiMedik = new javax.swing.JMenuItem();
         MnDataKonsultasiMedik.setBackground(new java.awt.Color(255, 255, 254));
@@ -18989,6 +19568,7 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
         MnRehabMedik.add(MnUjiFungsiKFR);
         
         MnPermintaan.add(MnPermintaanKonsultasiMedik);
+        MnPermintaan.add(MnPermintaanKonsultasiPerawat);
         MnTindakan.add(MnDataOperasi);
         jPopupMenu2.add(MnDataKonsultasiMedik);
         

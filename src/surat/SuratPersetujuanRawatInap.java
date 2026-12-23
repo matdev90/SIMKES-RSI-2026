@@ -127,10 +127,10 @@ public final class SuratPersetujuanRawatInap extends javax.swing.JDialog {
         }
         tbObat.setDefaultRenderer(Object.class, new WarnaTable());
         
-        TNoRw.setDocument(new batasInput((byte)17).getKata(TNoRw));    
+        TNoRw.setDocument(new batasInput((byte)17).getTeksBebas(TNoRw));    
         KdPetugas.setDocument(new batasInput((byte)20).getKata(KdPetugas));  
         NoSurat.setDocument(new batasInput((byte)20).getKata(NoSurat));
-        TCari.setDocument(new batasInput((int)100).getKata(TCari));
+        TCari.setDocument(new batasInput((int)100).getTeksBebas(TCari));
         NamaPJ.setDocument(new batasInput((byte)50).getKata(NamaPJ));
         NoKTP.setDocument(new batasInput((byte)20).getKata(NoKTP));
         RuangDipilih.setDocument(new batasInput((byte)40).getKata(RuangDipilih));

@@ -596,8 +596,26 @@ public final class SatuSehatKirimDiagnosticReportLabPK extends javax.swing.JDial
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
+        // Satu identifier bisa muncul di beberapa baris grid (duplikasi join).
+        // Cukup dikirim sekali per klik; baris kembar di klik yang sama dilewati.
+        final java.util.Set<String> sudahDicoba = new java.util.HashSet<String>();
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,4).toString().equals(""))&&(!tbObat.getValueAt(i,7).toString().equals(""))&&tbObat.getValueAt(i,20).toString().equals("")){
+            if(tbObat.getValueAt(i,0).toString().equals("true")){
+                if(tbObat.getValueAt(i,4).toString().equals("")){
+                    System.out.println("Notifikasi Bridging : DiagnosticReport lab "+tbObat.getValueAt(i,1).toString()+" dilewati, No.KTP pasien kosong.");
+                    continue;
+                }
+                if(!tbObat.getValueAt(i,20).toString().equals("")){
+                    continue;
+                }
+                if(tbObat.getValueAt(i,7).toString().equals("")){
+                    System.out.println("Notifikasi Bridging : DiagnosticReport lab "+tbObat.getValueAt(i,1).toString()+" dilewati, NIK dokter perujuk kosong.");
+                    continue;
+                }
+                final String nilaiId = tbObat.getValueAt(i,9).toString()+"."+tbObat.getValueAt(i,17).toString();
+                if(!sudahDicoba.add(nilaiId)){
+                    continue;
+                }
                 try {
                     iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,7).toString());
                     idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,4).toString());
@@ -678,6 +696,36 @@ public final class SatuSehatKirimDiagnosticReportLabPK extends javax.swing.JDial
                                 tbObat.setValueAt(false,i,0);
                             }
                         }
+                    }catch(org.springframework.web.client.HttpStatusCodeException e){
+                        // baris pertama tetap format bawaan; baris kedua = OperationOutcome
+                        String bodyGalat = e.getResponseBodyAsString();
+                        System.out.println("Notifikasi Bridging : "+e);
+                        System.out.println("Notifikasi Bridging : "+bodyGalat);
+                        if(bodyGalat.contains("20002") || bodyGalat.contains("duplicate")){
+                            // Sudah ada di SATUSEHAT (dikirim sesi sebelumnya) tetapi tidak
+                            // tercatat lokal. Ambil ID-nya lewat GET lalu simpan, supaya
+                            // baris ini sembuh sendiri dan tidak gagal selamanya.
+                            try{
+                                headers = new HttpHeaders();
+                                headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
+                                String cari = api.getRest().exchange(link+"/DiagnosticReport?identifier=http://sys-ids.kemkes.go.id/diagnostic/"+koneksiDB.IDSATUSEHAT()+"/lab|"+nilaiId, HttpMethod.GET, new HttpEntity(headers), String.class).getBody();
+                                JsonNode entri = mapper.readTree(cari).path("entry");
+                                if(entri.isArray() && entri.size() > 0){
+                                    String idLama = entri.get(0).path("resource").path("id").asText();
+                                    if(idLama != null && !idLama.equals("")){
+                                        if(Sequel.menyimpantf2("satu_sehat_diagnosticreport_lab","?,?,?,?","No.Order",4,new String[]{
+                                            tbObat.getValueAt(i,9).toString(),tbObat.getValueAt(i,22).toString(),tbObat.getValueAt(i,17).toString(),idLama
+                                        })==true){
+                                            tbObat.setValueAt(idLama,i,20);
+                                            tbObat.setValueAt(false,i,0);
+                                            System.out.println("Notifikasi Bridging : DiagnosticReport "+nilaiId+" sudah ada di SATUSEHAT ("+idLama+"), ID disimpan lokal.");
+                                        }
+                                    }
+                                }
+                            }catch(Exception ex){
+                                System.out.println("Notifikasi Bridging : gagal mengambil ID duplikat, "+ex);
+                            }
+                        }
                     }catch(Exception e){
                         System.out.println("Notifikasi Bridging : "+e);
                     }
@@ -702,7 +750,18 @@ public final class SatuSehatKirimDiagnosticReportLabPK extends javax.swing.JDial
 
     private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,4).toString().equals(""))&&(!tbObat.getValueAt(i,7).toString().equals(""))&&(!tbObat.getValueAt(i,20).toString().equals(""))){
+            if(tbObat.getValueAt(i,0).toString().equals("true")){
+                if(tbObat.getValueAt(i,4).toString().equals("")){
+                    System.out.println("Notifikasi Bridging : Update DiagnosticReport lab "+tbObat.getValueAt(i,1).toString()+" dilewati, No.KTP pasien kosong.");
+                    continue;
+                }
+                if(tbObat.getValueAt(i,7).toString().equals("")){
+                    System.out.println("Notifikasi Bridging : Update DiagnosticReport lab "+tbObat.getValueAt(i,1).toString()+" dilewati, NIK dokter perujuk kosong.");
+                    continue;
+                }
+                if(tbObat.getValueAt(i,20).toString().equals("")){
+                    continue;
+                }
                 try {
                     iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,7).toString());
                     idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,4).toString());
@@ -775,6 +834,10 @@ public final class SatuSehatKirimDiagnosticReportLabPK extends javax.swing.JDial
                         json=api.getRest().exchange(link+"/DiagnosticReport/"+tbObat.getValueAt(i,20).toString(), HttpMethod.PUT, requestEntity, String.class).getBody();
                         System.out.println("Result JSON : "+json);
                         tbObat.setValueAt(false,i,0);
+                    }catch(org.springframework.web.client.HttpStatusCodeException e){
+                        // baris pertama tetap format bawaan; baris kedua = OperationOutcome
+                        System.out.println("Notifikasi Bridging : "+e);
+                        System.out.println("Notifikasi Bridging : "+e.getResponseBodyAsString());
                     }catch(Exception e){
                         System.out.println("Notifikasi Bridging : "+e);
                     }
@@ -875,80 +938,47 @@ public final class SatuSehatKirimDiagnosticReportLabPK extends javax.swing.JDial
     private void tampil() {
         Valid.tabelKosong(tabMode);
         try{
-            String queryRalan = "select reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp,periksa_lab.kd_dokter,pegawai.nama,pegawai.no_ktp as ktpdokter,"+
+            String queryRalan = "select distinct reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp,periksa_lab.kd_dokter,pegawai.nama,pegawai.no_ktp as ktpdokter,"+
                    "satu_sehat_encounter.id_encounter,permintaan_lab.noorder,permintaan_lab.tgl_hasil,permintaan_lab.jam_hasil,permintaan_lab.diagnosa_klinis,"+
                    "template_laboratorium.Pemeriksaan,satu_sehat_mapping_lab.code,satu_sehat_mapping_lab.system,satu_sehat_mapping_lab.display,"+
                    "satu_sehat_servicerequest_lab.id_servicerequest,permintaan_detail_permintaan_lab.id_template,satu_sehat_specimen_lab.id_specimen,"+
-                   "satu_sehat_observation_lab.id_observation,ifnull(satu_sehat_diagnosticreport_lab.id_diagnosticreport,'') as id_diagnosticreport,saran_kesan_lab.kesan,"+
+                   "satu_sehat_observation_lab.id_observation,ifnull(satu_sehat_diagnosticreport_lab.id_diagnosticreport,'') as id_diagnosticreport,ifnull(saran_kesan_lab.kesan,'') as kesan,"+
                    "template_laboratorium.kd_jenis_prw from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join permintaan_lab on permintaan_lab.no_rawat=reg_periksa.no_rawat "+
+                   "inner join (select no_rawat,max(id_encounter) as id_encounter from satu_sehat_encounter group by no_rawat) satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join permintaan_lab on permintaan_lab.no_rawat=reg_periksa.no_rawat "+
                    "inner join permintaan_detail_permintaan_lab on permintaan_detail_permintaan_lab.noorder=permintaan_lab.noorder "+
                    "inner join template_laboratorium on template_laboratorium.id_template=permintaan_detail_permintaan_lab.id_template "+
                    "inner join satu_sehat_mapping_lab on satu_sehat_mapping_lab.id_template=template_laboratorium.id_template "+
-                   "inner join satu_sehat_servicerequest_lab on satu_sehat_servicerequest_lab.noorder=permintaan_detail_permintaan_lab.noorder "+
+                   "inner join (select noorder,id_template,kd_jenis_prw,max(id_servicerequest) as id_servicerequest from satu_sehat_servicerequest_lab group by noorder,id_template,kd_jenis_prw) satu_sehat_servicerequest_lab on satu_sehat_servicerequest_lab.noorder=permintaan_detail_permintaan_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=permintaan_detail_permintaan_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw "+
-                   "inner join satu_sehat_specimen_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_specimen_lab.noorder "+
+                   "inner join (select noorder,id_template,kd_jenis_prw,max(id_specimen) as id_specimen from satu_sehat_specimen_lab group by noorder,id_template,kd_jenis_prw) satu_sehat_specimen_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_specimen_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_specimen_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_specimen_lab.kd_jenis_prw "+
-                   "inner join periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
+                   "inner join (select no_rawat,tgl_periksa,jam,dokter_perujuk,max(kd_dokter) as kd_dokter from periksa_lab group by no_rawat,tgl_periksa,jam,dokter_perujuk) periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
                    "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk "+
-                   "inner join saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
+                   "left join (select no_rawat,tgl_periksa,jam,max(kesan) as kesan from saran_kesan_lab group by no_rawat,tgl_periksa,jam) saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
                    "and periksa_lab.jam=saran_kesan_lab.jam "+
-                   "inner join satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
+                   "inner join (select noorder,id_template,kd_jenis_prw,max(id_observation) as id_observation from satu_sehat_observation_lab group by noorder,id_template,kd_jenis_prw) satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
                    "and satu_sehat_specimen_lab.id_template=satu_sehat_observation_lab.id_template "+
                    "and satu_sehat_specimen_lab.kd_jenis_prw=satu_sehat_observation_lab.kd_jenis_prw "+
-                   "left join satu_sehat_diagnosticreport_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_diagnosticreport_lab.noorder "+
+                   "left join (select noorder,id_template,kd_jenis_prw,max(id_diagnosticreport) as id_diagnosticreport from satu_sehat_diagnosticreport_lab group by noorder,id_template,kd_jenis_prw) satu_sehat_diagnosticreport_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_diagnosticreport_lab.noorder "+
                    "and satu_sehat_servicerequest_lab.id_template=satu_sehat_diagnosticreport_lab.id_template "+
                    "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_diagnosticreport_lab.kd_jenis_prw "+
                    "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
                    "where reg_periksa.tgl_registrasi between ? and ? "+
                    (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
                    "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.nama like ? or template_laboratorium.Pemeriksaan like ? or "+
-                   "satu_sehat_mapping_lab.code like ? or permintaan_lab.noorder like ?)");
+                   "satu_sehat_mapping_lab.code like ? or permintaan_lab.noorder like ?)");            
             
-            
-            String queryRanap = "select reg_periksa.no_rawat,reg_periksa.no_rkm_medis,pasien.nm_pasien,pasien.no_ktp,periksa_lab.kd_dokter,pegawai.nama,pegawai.no_ktp as ktpdokter,"+
-                   "satu_sehat_encounter.id_encounter,permintaan_lab.noorder,permintaan_lab.tgl_hasil,permintaan_lab.jam_hasil,permintaan_lab.diagnosa_klinis,"+
-                   "template_laboratorium.Pemeriksaan,satu_sehat_mapping_lab.code,satu_sehat_mapping_lab.system,satu_sehat_mapping_lab.display,"+
-                   "satu_sehat_servicerequest_lab.id_servicerequest,permintaan_detail_permintaan_lab.id_template,satu_sehat_specimen_lab.id_specimen,"+
-                   "satu_sehat_observation_lab.id_observation,ifnull(satu_sehat_diagnosticreport_lab.id_diagnosticreport,'') as id_diagnosticreport,saran_kesan_lab.kesan,"+
-                   "template_laboratorium.kd_jenis_prw from reg_periksa inner join pasien on reg_periksa.no_rkm_medis=pasien.no_rkm_medis "+
-                   "inner join satu_sehat_encounter on satu_sehat_encounter.no_rawat=reg_periksa.no_rawat inner join permintaan_lab on permintaan_lab.no_rawat=reg_periksa.no_rawat "+
-                   "inner join permintaan_detail_permintaan_lab on permintaan_detail_permintaan_lab.noorder=permintaan_lab.noorder "+
-                   "inner join template_laboratorium on template_laboratorium.id_template=permintaan_detail_permintaan_lab.id_template "+
-                   "inner join satu_sehat_mapping_lab on satu_sehat_mapping_lab.id_template=template_laboratorium.id_template "+
-                   "inner join satu_sehat_servicerequest_lab on satu_sehat_servicerequest_lab.noorder=permintaan_detail_permintaan_lab.noorder "+
-                   "and satu_sehat_servicerequest_lab.id_template=permintaan_detail_permintaan_lab.id_template "+
-                   "and satu_sehat_servicerequest_lab.kd_jenis_prw=permintaan_detail_permintaan_lab.kd_jenis_prw "+
-                   "inner join satu_sehat_specimen_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_specimen_lab.noorder "+
-                   "and satu_sehat_servicerequest_lab.id_template=satu_sehat_specimen_lab.id_template "+
-                   "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_specimen_lab.kd_jenis_prw "+
-                   "inner join periksa_lab on periksa_lab.no_rawat=permintaan_lab.no_rawat and periksa_lab.tgl_periksa=permintaan_lab.tgl_hasil "+
-                   "and periksa_lab.jam=permintaan_lab.jam_hasil and periksa_lab.dokter_perujuk=permintaan_lab.dokter_perujuk "+
-                   "inner join saran_kesan_lab on periksa_lab.no_rawat=saran_kesan_lab.no_rawat and periksa_lab.tgl_periksa=saran_kesan_lab.tgl_periksa "+
-                   "and periksa_lab.jam=saran_kesan_lab.jam "+
-                   "inner join satu_sehat_observation_lab on satu_sehat_specimen_lab.noorder=satu_sehat_observation_lab.noorder "+
-                   "and satu_sehat_specimen_lab.id_template=satu_sehat_observation_lab.id_template "+
-                   "and satu_sehat_specimen_lab.kd_jenis_prw=satu_sehat_observation_lab.kd_jenis_prw "+
-                   "left join satu_sehat_diagnosticreport_lab on satu_sehat_servicerequest_lab.noorder=satu_sehat_diagnosticreport_lab.noorder "+
-                   "and satu_sehat_servicerequest_lab.id_template=satu_sehat_diagnosticreport_lab.id_template "+
-                   "and satu_sehat_servicerequest_lab.kd_jenis_prw=satu_sehat_diagnosticreport_lab.kd_jenis_prw "+
-                   "inner join pegawai on periksa_lab.kd_dokter=pegawai.nik "+
-                   "where reg_periksa.tgl_registrasi between ? and ? "+
-                   (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
-                   "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.nama like ? or template_laboratorium.Pemeriksaan like ? or "+
-                   "satu_sehat_mapping_lab.code like ? or permintaan_lab.noorder like ?)");
+;
             
              // Add conditions based on cmbStatus selection
             if (cmbStatus.getSelectedItem().toString().equals("Terkirim")) {
                 queryRalan += " and satu_sehat_diagnosticreport_lab.id_diagnosticreport IS NOT NULL";
-                queryRanap += " and satu_sehat_diagnosticreport_lab.id_diagnosticreport IS NOT NULL";
             }
 
             if (cmbStatus.getSelectedItem().toString().equals("Belum Terkirim")) {
                 queryRalan += " and satu_sehat_diagnosticreport_lab.id_diagnosticreport IS NULL";
-                queryRanap += " and satu_sehat_diagnosticreport_lab.id_diagnosticreport IS NULL";
             }
 
             // Prepare and execute the query for Ralan
@@ -987,40 +1017,6 @@ public final class SatuSehatKirimDiagnosticReportLabPK extends javax.swing.JDial
                 }
             }
             
-            ps = koneksi.prepareStatement(queryRanap);
-            try {
-                ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
-                ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
-                if(!TCari.getText().equals("")){
-                    ps.setString(3,"%"+TCari.getText()+"%");
-                    ps.setString(4,"%"+TCari.getText()+"%");
-                    ps.setString(5,"%"+TCari.getText()+"%");
-                    ps.setString(6,"%"+TCari.getText()+"%");
-                    ps.setString(7,"%"+TCari.getText()+"%");
-                    ps.setString(8,"%"+TCari.getText()+"%");
-                    ps.setString(9,"%"+TCari.getText()+"%");
-                    ps.setString(10,"%"+TCari.getText()+"%");
-                }
-                rs=ps.executeQuery();
-                while(rs.next()){
-                    tabMode.addRow(new Object[]{
-                        false,rs.getString("no_rawat"),rs.getString("no_rkm_medis"),rs.getString("nm_pasien"),rs.getString("no_ktp"),rs.getString("kd_dokter"),
-                        rs.getString("nama"),rs.getString("ktpdokter"),rs.getString("id_encounter"),rs.getString("noorder"),rs.getString("tgl_hasil")+" "+rs.getString("jam_hasil"),
-                        rs.getString("diagnosa_klinis"),rs.getString("Pemeriksaan"),rs.getString("code"),rs.getString("system"),rs.getString("display"),rs.getString("id_servicerequest"),
-                        rs.getString("id_template"),rs.getString("id_specimen"),rs.getString("id_observation"),rs.getString("id_diagnosticreport"),rs.getString("kesan"),
-                        rs.getString("kd_jenis_prw")
-                    });
-                }
-            } catch (Exception e) {
-                System.out.println("Notif : "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
-                }
-                if(ps!=null){
-                    ps.close();
-                }
-            }
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }

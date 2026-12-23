@@ -1,11 +1,7 @@
-/*
-  by Ananda Widitomo,S.Kom.
-  IT - SIMRS Hj. Fatimah Sulhan
- */
 package bridging;
+
 import bridging.ApiSatuSehat;
 import bridging.SatuSehatCekNIK;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fungsi.koneksiDB;
@@ -489,7 +485,8 @@ public class SatuSehatSignatureAssembler {
         }
     }
 
-    /** Dokter anestesi (laporan_anestesi.kd_dokter_anastesi) -> penanda-tangan Laporan Anestesi. */
+    /** Dokter anestesi (laporan_anestesi.kd_dokter_anastesi; cadangan untuk skema
+     *  generasi lama: operasi.dokter_anestesi) -> penanda-tangan Laporan Anestesi. */
     private void resolveAnestesi(String noRawat, Hasil h) {
         try {
             PreparedStatement p = koneksi.prepareStatement(
@@ -507,7 +504,27 @@ public class SatuSehatSignatureAssembler {
             r.close();
             p.close();
         } catch (Exception e) {
-            System.out.println("Notifikasi TTEPerakit resolveAnestesi : " + e);
+            // Skema generasi lama tidak punya laporan_anestesi.kd_dokter_anastesi:
+            // jatuh ke cadangan di bawah, jadi tidak perlu Notifikasi menakutkan.
+        }
+        if (h.idAnestesi.equals("")) {
+            try (PreparedStatement p = koneksi.prepareStatement(
+                    "select ifnull(dr.nm_dokter,'') as nm_dokter, ifnull(pg.no_ktp,'') as ktp_dokter "
+                    + "from operasi o "
+                    + "left join dokter dr on dr.kd_dokter=o.dokter_anestesi "
+                    + "left join pegawai pg on pg.nik=o.dokter_anestesi "
+                    + "where o.no_rawat=? and ifnull(o.dokter_anestesi,'')<>'' "
+                    + "order by o.mulai desc limit 1")) {
+                p.setString(1, noRawat);
+                try (ResultSet r = p.executeQuery()) {
+                    if (r.next()) {
+                        h.namaAnestesi = nz(r.getString("nm_dokter"));
+                        h.idAnestesi = nz(cek.tampilIDParktisi(nz(r.getString("ktp_dokter"))));
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Notifikasi TTEPerakit resolveAnestesi(opersi) : " + e);
+            }
         }
     }
 

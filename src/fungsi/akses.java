@@ -259,7 +259,7 @@ public final class akses {
             pcra_icra_lokasi_kelompok_risiko_area=false,pcra_icra_kelas_risiko_pencegahan=false,pcra_icra_tindakan_pengendalian=false,pcra_icra_identifkasi_risiko_infeksi=false,
             pcra_icra_identifkasi_risiko_keselamatan=false,pcra_icra_identifkasi_risiko_kebakaran=false,pcra_icra_identifkasi_risiko_utilitas=false,bpjs_daftar_resep_apotek=false,
             daftar_permintaan_resep_iterasi_bpjs=false,pcra_icra_pengkajian_risiko_prakonstruksi=false,pcra_icra_persyaratan_harus_dipenuhi=false,satu_sehat_kirim_questionresponse_telaah_farmasi=false,
-            satu_sehat_kirim_allergy_intolerance=false,satu_sehat_kirim_episode_of_care=false,satu_sehat_kirim_image_study=false,berkas_klaim_ralan=false,berkas_klaim_ranap=false,
+            satu_sehat_kirim_allergy_intolerance=false,konsultasi_perawat=false,jawaban_konsultasi_perawat=false,satu_sehat_kirim_episode_of_care=false,satu_sehat_kirim_image_study=false,berkas_klaim_ralan=false,berkas_klaim_ranap=false,
             satu_sehat_tanda_tangan_elektronik=false,satu_sehat_mapping_kptl_tarif_kamar=false,satu_sehat_kirim_composition=false,satu_sehat_mapping_kptl_tindakan_laborat=false,
             satu_sehat_mapping_kptl_tindakan_operasi=false,satu_sehat_mapping_kptl_tindakan_radiologi=false,satu_sehat_mapping_kptl_tindakan_ralan=false,
             satu_sehat_mapping_kptl_tindakan_ranap=false,bridging_smart_klaim_bpjs=false,mapping_prosedur_smart_klaim_bpjs=false,mapping_penyakit_smart_klaim_bpjs=false,satu_sehat_rekam_medis_elektronik=false;
@@ -1476,6 +1476,8 @@ public final class akses {
                         akses.pcra_icra_persyaratan_harus_dipenuhi=true;
                         akses.satu_sehat_kirim_questionresponse_telaah_farmasi=true;
                         akses.satu_sehat_kirim_allergy_intolerance=true;
+                        akses.konsultasi_perawat=true;
+                        akses.jawaban_konsultasi_perawat=true;
                         akses.satu_sehat_kirim_episode_of_care=true;
                         akses.satu_sehat_kirim_image_study=true;
                         akses.satu_sehat_tanda_tangan_elektronik=true;
@@ -2687,6 +2689,8 @@ public final class akses {
                         akses.pcra_icra_persyaratan_harus_dipenuhi=rs2.getBoolean("pcra_icra_persyaratan_harus_dipenuhi");
                         akses.satu_sehat_kirim_questionresponse_telaah_farmasi=rs2.getBoolean("satu_sehat_kirim_questionresponse_telaah_farmasi");
                         akses.satu_sehat_kirim_allergy_intolerance=rs2.getBoolean("satu_sehat_kirim_allergy_intolerance");
+                        akses.konsultasi_perawat=rs2.getBoolean("konsultasi_perawat");
+                        akses.jawaban_konsultasi_perawat=rs2.getBoolean("jawaban_konsultasi_perawat");
                         akses.satu_sehat_kirim_episode_of_care=rs2.getBoolean("satu_sehat_kirim_episode_of_care");
                         akses.satu_sehat_kirim_image_study=rs2.getBoolean("satu_sehat_kirim_image_study");
                         akses.satu_sehat_tanda_tangan_elektronik=rs2.getBoolean("satu_sehat_tanda_tangan_elektronik");
@@ -3921,6 +3925,8 @@ public final class akses {
         akses.pcra_icra_persyaratan_harus_dipenuhi=false;
         akses.satu_sehat_kirim_questionresponse_telaah_farmasi=false;
         akses.satu_sehat_kirim_allergy_intolerance=false;
+        akses.konsultasi_perawat=false;
+        akses.jawaban_konsultasi_perawat=false;
         akses.satu_sehat_kirim_episode_of_care=false;
         akses.satu_sehat_kirim_image_study=false;
         akses.satu_sehat_tanda_tangan_elektronik=false;
@@ -5171,6 +5177,8 @@ public final class akses {
     public static boolean getpcra_icra_persyaratan_harus_dipenuhi(){return akses.pcra_icra_persyaratan_harus_dipenuhi;}
     public static boolean getsatu_sehat_kirim_questionresponse_telaah_farmasi(){return akses.satu_sehat_kirim_questionresponse_telaah_farmasi;}
     public static boolean getsatu_sehat_kirim_allergy_intolerance(){return akses.satu_sehat_kirim_allergy_intolerance;}
+    public static boolean getkonsultasi_perawat(){return akses.konsultasi_perawat;}
+    public static boolean getjawaban_konsultasi_perawat(){return akses.jawaban_konsultasi_perawat;}
     public static boolean getsatu_sehat_kirim_episode_of_care(){return akses.satu_sehat_kirim_episode_of_care;}
     public static boolean getsatu_sehat_kirim_image_study(){return akses.satu_sehat_kirim_image_study;}
     public static boolean getsatu_sehat_tanda_tangan_elektronik(){return akses.satu_sehat_tanda_tangan_elektronik;}

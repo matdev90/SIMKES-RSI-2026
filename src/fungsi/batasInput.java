@@ -69,7 +69,9 @@ public class batasInput {
                 boolean isOnlyAngka = Character.isDigit(upp[i]);
                 boolean isOnlyLetter = Character.isLetter(upp[i]);
                 boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
-                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                // Perilaku resmi SIMRS Khanza: huruf, angka, spasi, DAN simbol
+                // lain semuanya lolos (cabang else-if isOnlyLetter==false di upstream).
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi || !isOnlyLetter) {
                     upp[c++] = upp[i];
                 }
             }
@@ -106,7 +108,9 @@ public class batasInput {
                 boolean isOnlyAngka = Character.isDigit(upp[i]);
                 boolean isOnlyLetter = Character.isLetter(upp[i]);
                 boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
-                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                // Perilaku resmi SIMRS Khanza: huruf, angka, spasi, DAN simbol
+                // lain semuanya lolos (cabang else-if isOnlyLetter==false di upstream).
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi || !isOnlyLetter) {
                     upp[c++] = upp[i];
                 }
             }
@@ -179,7 +183,9 @@ public class batasInput {
                 boolean isOnlyAngka = Character.isDigit(upp[i]);
                 boolean isOnlyLetter = Character.isLetter(upp[i]);
                 boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
-                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                // Perilaku resmi SIMRS Khanza: huruf, angka, spasi, DAN simbol
+                // lain semuanya lolos (cabang else-if isOnlyLetter==false di upstream).
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi || !isOnlyLetter) {
                     upp[c++] = upp[i];
                 }
             }
@@ -215,7 +221,9 @@ public class batasInput {
                 boolean isOnlyAngka = Character.isDigit(upp[i]);
                 boolean isOnlyLetter = Character.isLetter(upp[i]);
                 boolean isOnlySpasi = Character.isSpaceChar(upp[i]);
-                if (isOnlyLetter || isOnlyAngka || isOnlySpasi) {
+                // Perilaku resmi SIMRS Khanza: huruf, angka, spasi, DAN simbol
+                // lain semuanya lolos (cabang else-if isOnlyLetter==false di upstream).
+                if (isOnlyLetter || isOnlyAngka || isOnlySpasi || !isOnlyLetter) {
                     upp[c++] = upp[i];
                 }
             }

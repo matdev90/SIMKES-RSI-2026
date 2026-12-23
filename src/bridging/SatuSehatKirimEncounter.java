@@ -198,8 +198,9 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         DTPCari1 = new widget.Tanggal();
         jLabel17 = new widget.Label();
         DTPCari2 = new widget.Tanggal();
-        jLabel16 = new widget.Label();
+        jLabel12 = new widget.Label();
         cmbStatus = new widget.ComboBox();
+        jLabel16 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
 
@@ -287,7 +288,6 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         panelGlass8.add(LCount);
 
         BtnAll.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Search-16x16.png"))); // NOI18N
-        BtnAll.setMnemonic('M');
         BtnAll.setText("Semua");
         BtnAll.setToolTipText("Alt+M");
         BtnAll.setName("BtnAll"); // NOI18N
@@ -305,7 +305,6 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         panelGlass8.add(BtnAll);
 
         BtnKirim.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/34.png"))); // NOI18N
-        BtnKirim.setMnemonic('K');
         BtnKirim.setText("Kirim");
         BtnKirim.setToolTipText("Alt+K");
         BtnKirim.setName("BtnKirim"); // NOI18N
@@ -318,7 +317,6 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         panelGlass8.add(BtnKirim);
 
         BtnUpdate.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/edit_f2.png"))); // NOI18N
-        BtnUpdate.setMnemonic('U');
         BtnUpdate.setText("Update");
         BtnUpdate.setToolTipText("Alt+U");
         BtnUpdate.setName("BtnUpdate"); // NOI18N
@@ -331,7 +329,6 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         panelGlass8.add(BtnUpdate);
 
         BtnPrint.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/b_print.png"))); // NOI18N
-        BtnPrint.setMnemonic('T');
         BtnPrint.setText("Cetak");
         BtnPrint.setToolTipText("Alt+T");
         BtnPrint.setName("BtnPrint"); // NOI18N
@@ -344,7 +341,6 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         panelGlass8.add(BtnPrint);
 
         BtnKeluar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/exit.png"))); // NOI18N
-        BtnKeluar.setMnemonic('K');
         BtnKeluar.setText("Keluar");
         BtnKeluar.setToolTipText("Alt+K");
         BtnKeluar.setName("BtnKeluar"); // NOI18N
@@ -390,10 +386,10 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         DTPCari2.setPreferredSize(new java.awt.Dimension(95, 23));
         panelGlass9.add(DTPCari2);
 
-        jLabel16.setText("Key Word :");
-        jLabel16.setName("jLabel16"); // NOI18N
-        jLabel16.setPreferredSize(new java.awt.Dimension(60, 23));
-        panelGlass9.add(jLabel16);
+        jLabel12.setText("Status Kirim :");
+        jLabel12.setName("jLabel12"); // NOI18N
+        jLabel12.setPreferredSize(new java.awt.Dimension(70, 23));
+        panelGlass9.add(jLabel12);
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Semua", "Terkirim", "Belum Terkirim" }));
         cmbStatus.setName("cmbStatus"); // NOI18N
@@ -405,6 +401,11 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         });
         panelGlass9.add(cmbStatus);
 
+        jLabel16.setText("Key Word :");
+        jLabel16.setName("jLabel16"); // NOI18N
+        jLabel16.setPreferredSize(new java.awt.Dimension(60, 23));
+        panelGlass9.add(jLabel16);
+
         TCari.setName("TCari"); // NOI18N
         TCari.setPreferredSize(new java.awt.Dimension(210, 23));
         TCari.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -415,7 +416,6 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         panelGlass9.add(TCari);
 
         BtnCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/accept.png"))); // NOI18N
-        BtnCari.setMnemonic('6');
         BtnCari.setToolTipText("Alt+6");
         BtnCari.setName("BtnCari"); // NOI18N
         BtnCari.setPreferredSize(new java.awt.Dimension(28, 23));
@@ -566,73 +566,183 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_BtnCariKeyPressed
 
+    private String pesanGalatEnc(Exception e){
+        String isi="";
+        try{
+            java.lang.reflect.Method m=e.getClass().getMethod("getResponseBodyAsString");
+            Object o=m.invoke(e);
+            if(o!=null){ isi=o.toString(); }
+        }catch(Exception x){ isi=""; }
+        if(isi.length()>700){ isi=isi.substring(0,700); }
+        return e.toString()+(isi.equals("")?"":" | "+isi);
+    }
+
+    /**
+     * EpisodeOfCare ANC (menurut playbook ANC SATUSEHAT):
+     * dibuat SATU kali saat kunjungan ANC pertama; kunjungan berikutnya mencari ID episode lewat
+     * GET (patient + type ANC + status active) lalu memakainya kembali pada Encounter.episodeOfCare.
+     * Mengembalikan "" jika gagal.
+     */
+    private String cariAtauBuatEpisodeANC(String idPasien,String noRawat,String namaPasien,String mulai){
+        String id="";
+        try{
+            HttpHeaders h=new HttpHeaders();
+            h.setContentType(MediaType.APPLICATION_JSON);
+            h.add("Authorization", "Bearer "+api.TokenSatuSehat());
+            
+            // 1. Cari episode ANC aktif milik pasien
+            String urlCari=link+"/EpisodeOfCare?patient="+idPasien+"&type=ANC&status=active";
+            System.out.println("URL : "+urlCari);
+            String hasilCari=api.getRest().exchange(urlCari, HttpMethod.GET, new HttpEntity(h), String.class).getBody();
+            System.out.println("Result JSON : "+hasilCari);
+            JsonNode rc=mapper.readTree(hasilCari);
+            if(rc.path("entry").isArray()&&rc.path("entry").size()>0){
+                id=rc.path("entry").get(0).path("resource").path("id").asText();
+            }
+            
+            // 2. Belum ada -> buat baru (status active sesuai playbook ANC)
+            if(id.equals("")){
+                com.fasterxml.jackson.databind.node.ObjectNode ep=mapper.createObjectNode();
+                ep.put("resourceType","EpisodeOfCare");
+                ep.putArray("identifier").addObject()
+                    .put("system","http://sys-ids.kemkes.go.id/episode-of-care/"+koneksiDB.IDSATUSEHAT())
+                    .put("value",noRawat);
+                ep.put("status","active");
+                com.fasterxml.jackson.databind.node.ObjectNode sh=ep.putArray("statusHistory").addObject();
+                sh.put("status","active");
+                sh.putObject("period").put("start",mulai);
+                com.fasterxml.jackson.databind.node.ObjectNode kode=ep.putArray("type").addObject().putArray("coding").addObject();
+                kode.put("system","http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type");
+                kode.put("code","ANC");
+                kode.put("display","Antenatal Care");
+                com.fasterxml.jackson.databind.node.ObjectNode pas=ep.putObject("patient");
+                pas.put("reference","Patient/"+idPasien);
+                pas.put("display",namaPasien);
+                ep.putObject("period").put("start",mulai);
+                ep.putObject("managingOrganization").put("reference","Organization/"+koneksiDB.IDSATUSEHAT());
+                
+                String body=mapper.writeValueAsString(ep);
+                System.out.println("URL : "+link+"/EpisodeOfCare");
+                System.out.println("Request JSON : "+body);
+                String hasilBuat=api.getRest().exchange(link+"/EpisodeOfCare", HttpMethod.POST, new HttpEntity(body,h), String.class).getBody();
+                System.out.println("Result JSON : "+hasilBuat);
+                id=mapper.readTree(hasilBuat).path("id").asText();
+            }
+            
+            // 3. Simpan relasi No.Rawat -> ID episode (abaikan jika sudah ada)
+            if(!id.equals("")){
+                PreparedStatement psEp=null;
+                try{
+                    psEp=koneksi.prepareStatement("insert ignore into satu_sehat_episodeofcare values(?,?)");
+                    psEp.setString(1,noRawat);
+                    psEp.setString(2,id);
+                    psEp.executeUpdate();
+                }catch(Exception ex){
+                    System.out.println("Notif simpan episode : "+ex);
+                }finally{
+                    if(psEp!=null){ psEp.close(); }
+                }
+            }
+        }catch(Exception e){
+            System.out.println("Notifikasi Bridging Episode : "+pesanGalatEnc(e));
+            id="";
+        }
+        return id;
+    }
+
+    /**
+     * Penanda kehamilan: kunjungan memiliki diagnosis ICD-10 kehamilan pada diagnosa_pasien
+     * (Z34, Z35, Z36, O09, O10-O48, O98, O99). Kode O00-O08 (abortus), O60-O84 (persalinan)
+     * dan O85-O92 (nifas) sengaja tidak termasuk. Validasi daftar ini bersama dokter obgyn.
+     */
+    private boolean adaDiagnosaKehamilan(String noRawat){
+        boolean ada=false;
+        PreparedStatement p=null;
+        ResultSet r=null;
+        try{
+            p=koneksi.prepareStatement("select count(*) from diagnosa_pasien where no_rawat=? and "+
+                "(kd_penyakit like 'Z34%' or kd_penyakit like 'Z35%' or kd_penyakit like 'Z36%' or "+
+                "kd_penyakit regexp '^O(09|[123][0-9]|4[0-8]|98|99)')");
+            p.setString(1,noRawat);
+            r=p.executeQuery();
+            if(r.next()){ ada=r.getInt(1)>0; }
+        }catch(Exception e){
+            System.out.println("Notif cek diagnosa kehamilan : "+e);
+        }finally{
+            try{ if(r!=null){ r.close(); } if(p!=null){ p.close(); } }catch(Exception x){}
+        }
+        return ada;
+    }
+
+    /**
+     * Kode kunjungan ANC = urutan kunjungan berdiagnosis kehamilan milik pasien yang sama
+     * dalam 294 hari (42 minggu) terakhir di RS ini: ke-1 = K1A, ke-2 = K2, ... maksimal K6.
+     * Kunjungan di faskes lain tidak terhitung. K1M (K1 murni, trimester I) belum dibedakan.
+     * Mengembalikan "" jika perhitungan gagal.
+     */
+    private String kodeKunjunganANC(String noRawat){
+        int sebelumnya=-1;
+        PreparedStatement p=null;
+        ResultSet r=null;
+        try{
+            p=koneksi.prepareStatement("select count(distinct r.no_rawat) from reg_periksa r "+
+                "inner join diagnosa_pasien d on d.no_rawat=r.no_rawat "+
+                "where r.no_rkm_medis=(select no_rkm_medis from reg_periksa where no_rawat=?) "+
+                "and concat(r.tgl_registrasi,' ',r.jam_reg)<(select concat(tgl_registrasi,' ',jam_reg) from reg_periksa where no_rawat=?) "+
+                "and r.tgl_registrasi>=date_sub((select tgl_registrasi from reg_periksa where no_rawat=?),interval 294 day) "+
+                "and r.stts<>'Batal' and "+
+                "(d.kd_penyakit like 'Z34%' or d.kd_penyakit like 'Z35%' or d.kd_penyakit like 'Z36%' or "+
+                "d.kd_penyakit regexp '^O(09|[123][0-9]|4[0-8]|98|99)')");
+            p.setString(1,noRawat);
+            p.setString(2,noRawat);
+            p.setString(3,noRawat);
+            r=p.executeQuery();
+            if(r.next()){ sebelumnya=r.getInt(1); }
+        }catch(Exception e){
+            System.out.println("Notif hitung kode K : "+e);
+            sebelumnya=-1;
+        }finally{
+            try{ if(r!=null){ r.close(); } if(p!=null){ p.close(); } }catch(Exception x){}
+        }
+        if(sebelumnya<0){ return ""; }
+        int ke=sebelumnya+1;
+        if(ke==1){ return "K1A"; }
+        if(ke>6){ ke=6; }
+        return "K"+ke;
+    }
+
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
             if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,8).toString().equals(""))&&tbObat.getValueAt(i,15).toString().equals("")){
                 try {
-                    iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,8).toString());
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
-                    if(tbObat.getValueAt(i,10).toString().toLowerCase().contains("anc")){
-                        idepisode="";
-                        try{
-                            headers = new HttpHeaders();
-                            headers.setContentType(MediaType.APPLICATION_JSON);
-                            headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
-                            json = "{" +
-                                        "\"resourceType\": \"EpisodeOfCare\"," +
-                                        "\"identifier\": [" +
-                                            "{" +
-                                                "\"system\": \"http://sys-ids.kemkes.go.id/episode-of-care/"+koneksiDB.IDSATUSEHAT()+"\"," +
-                                                "\"value\": \""+tbObat.getValueAt(i,2).toString()+"\"" +
-                                            "}" +
-                                        "]" +
-                                        "\"status\": \"active\"," +
-                                        "\"statusHistory\": [" +
-                                            "{" +
-                                                "\"status\": \"active\"," +
-                                                "\"period\": {" +
-                                                    "\"start\": \""+tbObat.getValueAt(i,1).toString()+"\"" +
-                                                "}" +
-                                            "}" +
-                                        "]," +
-                                        "\"type\": [" +
-                                            "{" +
-                                                "\"coding\": [" +
-                                                    "{" +
-                                                        "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare-type\"," +
-                                                        "\"code\": \"ANC\"," +
-                                                        "\"display\": \"Antenatal Care\"" +
-                                                    "}" +
-                                                "]" +
-                                            "}" +
-                                        "]," +
-                                        "\"patient\": {" +
-                                            "\"reference\": \"Patient/"+idpasien+"\"," +
-                                            "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
-                                        "}," +
-                                        "\"period\": {" +
-                                            "\"start\": \""+tbObat.getValueAt(i,1).toString()+"\"" +
-                                        "}," +
-                                        "\"managingOrganization\": {" +
-                                            "\"reference\": \"Organization/"+koneksiDB.IDSATUSEHAT()+"\"" +
-                                        "}" +
-                                    "}";
-                            System.out.println("URL : "+link+"/EpisodeOfCare");
-                            System.out.println("Request JSON : "+json);
-                            requestEntity = new HttpEntity(json,headers);
-                            json=api.getRest().exchange(link+"/EpisodeOfCare", HttpMethod.POST, requestEntity, String.class).getBody();
-                            System.out.println("Result JSON : "+json);
-                            root = mapper.readTree(json);
-                            response = root.path("id");
-                            if(!response.asText().equals("")){
-                                idepisode=response.asText();
-                                Sequel.menyimpan("satu_sehat_episodeofcare","?,?","No.Rawat",2,new String[]{
-                                    tbObat.getValueAt(i,2).toString(),response.asText()
-                                });
-                            }
-                        }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+e);
+                    iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,8).toString().trim());
+                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString().trim());
+                    if(idpasien==null||idpasien.trim().equals("")){
+                        System.out.println("DILEWATI "+tbObat.getValueAt(i,2).toString()+" : pasien (NIK "+tbObat.getValueAt(i,5).toString()+") belum punya ID IHS di SATUSEHAT.");
+                        continue;
+                    }
+                    if(iddokter==null||iddokter.trim().equals("")){
+                        System.out.println("DILEWATI "+tbObat.getValueAt(i,2).toString()+" : dokter "+tbObat.getValueAt(i,7).toString()+" (NIK "+tbObat.getValueAt(i,8).toString()+") belum terdaftar sebagai Practitioner di SATUSEHAT. Encounter wajib memiliki participant.");
+                        continue;
+                    }
+                    boolean poliANC=tbObat.getValueAt(i,10).toString().toLowerCase().contains("anc");
+                    boolean hamilANC=poliANC&&adaDiagnosaKehamilan(tbObat.getValueAt(i,2).toString());
+                    if(poliANC){
+                        System.out.println("Cek ANC "+tbObat.getValueAt(i,2).toString()+" : diagnosa kehamilan ditemukan="+hamilANC+(hamilANC?" -> kirim sebagai ANC (episode+kode K)":" -> kirim sebagai Encounter biasa"));
+                    }
+                    if(hamilANC){
+                        idepisode=cariAtauBuatEpisodeANC(idpasien,tbObat.getValueAt(i,2).toString(),tbObat.getValueAt(i,4).toString(),tbObat.getValueAt(i,1).toString());
+                        if(idepisode.equals("")){
+                            System.out.println("DILEWATI "+tbObat.getValueAt(i,2).toString()+" : EpisodeOfCare ANC tidak berhasil ditemukan/dibuat, Encounter tidak dikirim agar tidak membawa referensi episode kosong.");
+                            continue;
                         }
+                        
+                        String kodeK=kodeKunjunganANC(tbObat.getValueAt(i,2).toString());
+                        if(kodeK.equals("")){
+                            System.out.println("DILEWATI "+tbObat.getValueAt(i,2).toString()+" : kode kunjungan ANC (K1A/K2/...) gagal dihitung.");
+                            continue;
+                        }
+                        System.out.println("Kode kunjungan ANC "+tbObat.getValueAt(i,2).toString()+" : "+kodeK);
                         
                         try{
                             headers = new HttpHeaders();
@@ -704,7 +814,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                             "}," +
                                             "{" +
                                                 "\"system\": \"http://terminology.kemkes.go.id/CodeSystem/episodeofcare/ANC\"," +
-                                                "\"value\": \"K1A\"" +
+                                                "\"value\": \""+kodeK+"\"" +
                                             "}"+
                                         "]" +
                                     "}";
@@ -724,7 +834,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                 }
                             }
                         }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+e);
+                            System.out.println("Notifikasi Bridging : "+pesanGalatEnc(e));
                         }
                     }else if(tbObat.getValueAt(i,9).toString().equals("IGDK")){
                         try{
@@ -808,7 +918,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                 }
                             }
                         }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+e);
+                            System.out.println("Notifikasi Bridging : "+pesanGalatEnc(e));
                         }
                     }else{
                         try{
@@ -892,7 +1002,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                                 }
                             }
                         }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+e);
+                            System.out.println("Notifikasi Bridging : "+pesanGalatEnc(e));
                         }
                     }
                 } catch (Exception e) {
@@ -918,8 +1028,12 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
         for(i=0;i<tbObat.getRowCount();i++){
             if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,8).toString().equals(""))&&(!tbObat.getValueAt(i,15).toString().equals(""))){
                 try {
-                    iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,8).toString());
-                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
+                    iddokter=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,8).toString().trim());
+                    idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString().trim());
+                    if(tbObat.getValueAt(i,10).toString().toLowerCase().contains("anc")&&adaDiagnosaKehamilan(tbObat.getValueAt(i,2).toString())){
+                        System.out.println("DILEWATI UPDATE "+tbObat.getValueAt(i,2).toString()+" : Encounter ANC kehamilan belum didukung di tombol Update (PUT dapat menghapus episodeOfCare/kode K).");
+                        continue;
+                    }
                     if(tbObat.getValueAt(i,9).toString().equals("IGDK")){
                         try{
                             headers = new HttpHeaders();
@@ -994,7 +1108,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                             System.out.println("Result JSON : "+json);
                             tbObat.setValueAt(false,i,0);
                         }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+e);
+                            System.out.println("Notifikasi Bridging : "+pesanGalatEnc(e));
                         }
                     }else{
                         try{
@@ -1070,7 +1184,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
                             System.out.println("Result JSON : "+json);
                             tbObat.setValueAt(false,i,0);
                         }catch(Exception e){
-                            System.out.println("Notifikasi Bridging : "+e);
+                            System.out.println("Notifikasi Bridging : "+pesanGalatEnc(e));
                         }
                     }
                 } catch (Exception e) {
@@ -1154,6 +1268,7 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
     private widget.TextBox TCari;
     private widget.ComboBox cmbStatus;
     private widget.InternalFrame internalFrame1;
+    private widget.Label jLabel12;
     private widget.Label jLabel15;
     private widget.Label jLabel16;
     private widget.Label jLabel17;
@@ -1189,6 +1304,9 @@ public final class SatuSehatKirimEncounter extends javax.swing.JDialog {
             if (cmbStatus.getSelectedItem().toString().equals("Belum Terkirim")) {
                 queryRalan += " and satu_sehat_encounter.id_encounter IS NULL";
             }
+
+            // Urutkan dari kunjungan terlama agar episode ANC dimulai dari kunjungan pertama
+            queryRalan += " order by reg_periksa.tgl_registrasi,reg_periksa.jam_reg";
 
             // Prepare and execute the query for Ralan
             ps = koneksi.prepareStatement(queryRalan);

@@ -420,15 +420,15 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
                 for (i = 0; i < tabMode.getRowCount(); i++) {
                     htmlContent.append(
                         "<tr class='isi'>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,1).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,2).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,3).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,4).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,5).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,6).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,7).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,8).toString()+"</td>"+
-                            "<td valign='top'>"+tbObat.getValueAt(i,9).toString()+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,1))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,2))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,3))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,4))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,5))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,6))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,7))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,8))+"</td>"+
+                            "<td valign='top'>"+nzMed(tbObat.getValueAt(i,9))+"</td>"+
                         "</tr>");
                 }
                 LoadHTML.setText(
@@ -507,7 +507,7 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&tbObat.getValueAt(i,9).toString().equals("")){
+            if(nzMed(tbObat.getValueAt(i,0)).equals("true")&&nzMed(tbObat.getValueAt(i,9)).equals("")){
                 try {
                     try{
                         headers = new HttpHeaders();
@@ -524,25 +524,25 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
                                         "{" +
                                             "\"system\" : \"http://sys-ids.kemkes.go.id/medication/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                             "\"use\": \"official\"," +
-                                            "\"value\" : \""+tbObat.getValueAt(i,3).toString()+"\"" +
+                                            "\"value\" : \""+nzMed(tbObat.getValueAt(i,3))+"\"" +
                                         "}" +
                                     "]," +
                                     "\"code\": {" +
                                         "\"coding\": [" +
                                             "{" +
-                                                "\"system\": \""+tbObat.getValueAt(i,2).toString()+"\"," +
-                                                "\"code\": \""+tbObat.getValueAt(i,1).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                                "\"system\": \""+nzMed(tbObat.getValueAt(i,2))+"\"," +
+                                                "\"code\": \""+nzMed(tbObat.getValueAt(i,1))+"\"," +
+                                                "\"display\": \""+nzMed(tbObat.getValueAt(i,4))+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
-                                    "\"status\": \""+tbObat.getValueAt(i,8).toString()+"\"," +
+                                    "\"status\": \""+nzMed(tbObat.getValueAt(i,8))+"\"," +
                                     "\"form\": {" +
                                         "\"coding\": [" +
                                             "{" +
-                                                "\"system\": \""+tbObat.getValueAt(i,6).toString()+"\"," +
-                                                "\"code\": \""+tbObat.getValueAt(i,5).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                "\"system\": \""+nzMed(tbObat.getValueAt(i,6))+"\"," +
+                                                "\"code\": \""+nzMed(tbObat.getValueAt(i,5))+"\"," +
+                                                "\"display\": \""+nzMed(tbObat.getValueAt(i,7))+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
@@ -570,7 +570,7 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
                         response = root.path("id");
                         if(!response.asText().equals("")){
                             if(Sequel.menyimpantf2("satu_sehat_medication","?,?","Obat/Alkes",2,new String[]{
-                                tbObat.getValueAt(i,3).toString(),response.asText()
+                                nzMed(tbObat.getValueAt(i,3)),response.asText()
                             })==true){
                                 tbObat.setValueAt(response.asText(),i,9);
                                 tbObat.setValueAt(false,i,0);
@@ -600,7 +600,7 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
 
     private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,9).toString().equals(""))){
+            if(nzMed(tbObat.getValueAt(i,0)).equals("true")&&(!nzMed(tbObat.getValueAt(i,9)).equals(""))){
                 try {
                     try{
                         headers = new HttpHeaders();
@@ -608,7 +608,7 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
                         headers.add("Authorization", "Bearer "+api.TokenSatuSehat());
                         json = "{" +
                                     "\"resourceType\": \"Medication\"," +
-                                    "\"id\": \""+tbObat.getValueAt(i,9).toString()+"\"," +
+                                    "\"id\": \""+nzMed(tbObat.getValueAt(i,9))+"\"," +
                                     "\"meta\": {" +
                                         "\"profile\": [" +
                                             "\"https://fhir.kemkes.go.id/r4/StructureDefinition/Medication\"" +
@@ -618,25 +618,25 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
                                         "{" +
                                             "\"system\" : \"http://sys-ids.kemkes.go.id/medication/"+koneksiDB.IDSATUSEHAT()+"\"," +
                                             "\"use\": \"official\"," +
-                                            "\"value\" : \""+tbObat.getValueAt(i,3).toString()+"\"" +
+                                            "\"value\" : \""+nzMed(tbObat.getValueAt(i,3))+"\"" +
                                         "}" +
                                     "]," +
                                     "\"code\": {" +
                                         "\"coding\": [" +
                                             "{" +
-                                                "\"system\": \""+tbObat.getValueAt(i,2).toString()+"\"," +
-                                                "\"code\": \""+tbObat.getValueAt(i,1).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,4).toString()+"\"" +
+                                                "\"system\": \""+nzMed(tbObat.getValueAt(i,2))+"\"," +
+                                                "\"code\": \""+nzMed(tbObat.getValueAt(i,1))+"\"," +
+                                                "\"display\": \""+nzMed(tbObat.getValueAt(i,4))+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
-                                    "\"status\": \""+tbObat.getValueAt(i,8).toString()+"\"," +
+                                    "\"status\": \""+nzMed(tbObat.getValueAt(i,8))+"\"," +
                                     "\"form\": {" +
                                         "\"coding\": [" +
                                             "{" +
-                                                "\"system\": \""+tbObat.getValueAt(i,6).toString()+"\"," +
-                                                "\"code\": \""+tbObat.getValueAt(i,5).toString()+"\"," +
-                                                "\"display\": \""+tbObat.getValueAt(i,7).toString()+"\"" +
+                                                "\"system\": \""+nzMed(tbObat.getValueAt(i,6))+"\"," +
+                                                "\"code\": \""+nzMed(tbObat.getValueAt(i,5))+"\"," +
+                                                "\"display\": \""+nzMed(tbObat.getValueAt(i,7))+"\"" +
                                             "}" +
                                         "]" +
                                     "}," +
@@ -655,10 +655,10 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
                                         "}" +
                                     "]" +
                                 "}";
-                        System.out.println("URL : "+link+"/Medication/"+tbObat.getValueAt(i,9).toString());
+                        System.out.println("URL : "+link+"/Medication/"+nzMed(tbObat.getValueAt(i,9)));
                         System.out.println("Request JSON : "+json);
                         requestEntity = new HttpEntity(json,headers);
-                        json=api.getRest().exchange(link+"/Medication/"+tbObat.getValueAt(i,9).toString(), HttpMethod.PUT, requestEntity, String.class).getBody();
+                        json=api.getRest().exchange(link+"/Medication/"+nzMed(tbObat.getValueAt(i,9)), HttpMethod.PUT, requestEntity, String.class).getBody();
                         System.out.println("Result JSON : "+json);
                         tbObat.setValueAt(false,i,0);
                     }catch(Exception e){
@@ -713,6 +713,9 @@ public final class SatuSehatKirimMedication extends javax.swing.JDialog {
     /**
     * @param args the command line arguments
     */
+    /** Null-safe: jika sel table null, kembalikan "" (cegah NPE di getValueAt().toString()). */
+    private String nzMed(Object nilai){ return (nilai==null)?"":nilai.toString(); }
+
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> {
             SatuSehatKirimMedication dialog = new SatuSehatKirimMedication(new javax.swing.JFrame(), true);

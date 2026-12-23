@@ -497,7 +497,7 @@ inner join dokter on penilaian_medis_igd.kd_dokter=dokter.kd_dokter]]>
 					<font fontName="Tahoma" size="8" isBold="false"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{anamnesis}+($F{hubungan}.equals("")?"":", "+$F{hubungan})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{anamnesis}==null?"":$F{anamnesis})+(($F{hubungan}==null || $F{hubungan}=="")?"":", "+$F{hubungan})]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement positionType="Float" x="418" y="41" width="7" height="11" uuid="afee6f63-d358-47d5-9fe0-1a60019153fc">

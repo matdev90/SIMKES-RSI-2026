@@ -15,7 +15,6 @@ import bridging.SatuSehatCekNIK;
 import javafx.embed.swing.JFXPanel;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
-import javafx.concurrent.Worker.State;
 import static javafx.concurrent.Worker.State.FAILED;
 import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
@@ -82,7 +81,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import javax.swing.SwingUtilities;
-import static jdk.internal.org.jline.utils.AttributedStringBuilder.append;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 
 /**
@@ -387,6 +385,7 @@ public final class RMRiwayatPerawatan extends javax.swing.JDialog {
         chkPemeriksaanObstetriRanap = new widget.CekBox();
         chkPemeriksaanGenekologiRanap = new widget.CekBox();
         chkKonsultasiMedik = new widget.CekBox();
+        chkKonsultasiPerawat = new widget.CekBox();
         chkCatatanDokter = new widget.CekBox();
         chkCatatanObservasiIGD = new widget.CekBox();
         chkCatatanObservasiCHBP = new widget.CekBox();
@@ -1003,7 +1002,7 @@ public final class RMRiwayatPerawatan extends javax.swing.JDialog {
         FormMenu.setBackground(new java.awt.Color(255, 255, 255));
         FormMenu.setBorder(null);
         FormMenu.setName("FormMenu"); // NOI18N
-        FormMenu.setPreferredSize(new java.awt.Dimension(255, 4585));
+        FormMenu.setPreferredSize(new java.awt.Dimension(255, 4608));
         FormMenu.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 1, 1));
 
         chkSemua.setSelected(true);
@@ -1458,6 +1457,13 @@ public final class RMRiwayatPerawatan extends javax.swing.JDialog {
         chkKonsultasiMedik.setOpaque(false);
         chkKonsultasiMedik.setPreferredSize(new java.awt.Dimension(245, 22));
         FormMenu.add(chkKonsultasiMedik);
+        chkKonsultasiPerawat.setSelected(true);
+        chkKonsultasiPerawat.setText("Konsultasi Perawat");
+        chkKonsultasiPerawat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        chkKonsultasiPerawat.setName("chkKonsultasiPerawat"); // NOI18N
+        chkKonsultasiPerawat.setOpaque(false);
+        chkKonsultasiPerawat.setPreferredSize(new java.awt.Dimension(245, 22));
+        FormMenu.add(chkKonsultasiPerawat);
 
         chkCatatanDokter.setSelected(true);
         chkCatatanDokter.setText("Catatan Dokter");
@@ -3231,6 +3237,7 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             chkCatatanObservasiCHBP.setSelected(true);
             chkCatatanObservasiInduksiPersalinan.setSelected(true);
             chkKonsultasiMedik.setSelected(true);
+            chkKonsultasiPerawat.setSelected(true);
             chkSkriningMerokokUsiaRemaja.setSelected(true);
             chkSkriningKekerasanPadaPerempuan.setSelected(true);
             chkSkriningObesitas.setSelected(true);
@@ -3430,6 +3437,7 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
             chkCatatanObservasiCHBP.setSelected(false);
             chkCatatanObservasiInduksiPersalinan.setSelected(false);
             chkKonsultasiMedik.setSelected(false);
+            chkKonsultasiPerawat.setSelected(false);
             chkSkriningMerokokUsiaRemaja.setSelected(false);
             chkSkriningKekerasanPadaPerempuan.setSelected(false);
             chkSkriningObesitas.setSelected(false);
@@ -4215,6 +4223,7 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
     private widget.CekBox chkHemodialisa;
     private widget.CekBox chkKonselingFarmasi;
     private widget.CekBox chkKonsultasiMedik;
+    private widget.CekBox chkKonsultasiPerawat;
     private widget.CekBox chkLaporanTindakan;
     private widget.CekBox chkLayananKedokteranFisikRehabilitasi;
     private widget.CekBox chkLayananProgramKFR;
@@ -4350,11 +4359,6 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
         PanelWebSatuSehat.setLayout(new java.awt.BorderLayout(1, 1));
         PanelSatuSehat.add(PanelWebSatuSehat, java.awt.BorderLayout.CENTER);
         TabRawat.addTab("RME Satu Sehat", PanelSatuSehat);
-        if (!fungsi.akses.getsatu_sehat_rekam_medis_elektronik()) {
-            int index = TabRawat.indexOfComponent(PanelSatuSehat);
-            TabRawat.setEnabledAt(index, false);
-            TabRawat.setToolTipTextAt(index, "Anda tidak mempunyai hak akses Rekam Medis Elektronik Satu Sehat");
-        }
     }
 
     /**
@@ -4830,6 +4834,7 @@ private void BtnPasienKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
                     menampilkanCatatanObservasi(rs.getString("no_rawat"));
                     menampilkanPemeriksaanRanap(rs.getString("no_rawat"));
                     menampilkanKonsultasiMedik(rs.getString("no_rawat"));
+                    menampilkanKonsultasiPerawat(rs.getString("no_rawat"));
                     menampilkanFollowUpDBD(rs.getString("no_rawat"));
                     menampilkanMonitoringReaksiTranfusi(rs.getString("no_rawat"));
                     menampilkanLanjutanResikoJatuhDewasa(rs.getString("no_rawat"));
@@ -15159,6 +15164,85 @@ private String cekIsi(String teks) {
             }
         } catch (Exception e) {
             System.out.println("Notif Pelayanan Informasi Obat : " + e);
+        }
+    }
+
+    private void menampilkanKonsultasiPerawat(String norawat) {
+        try {
+            if(chkKonsultasiPerawat.isSelected()==true){
+                try {
+                    rs2=koneksi.prepareStatement(
+                        "select konsultasi_perawat.no_permintaan,konsultasi_perawat.tanggal as tanggalkonsultasi,konsultasi_perawat.nip,petugas.nama,"+
+                        "konsultasi_perawat.kd_dokter_dikonsuli,dokter.nm_dokter,konsultasi_perawat.situation,konsultasi_perawat.background,konsultasi_perawat.assessment,"+
+                        "konsultasi_perawat.recomendation,jawaban_konsultasi_perawat.tanggal as tanggaljawaban,jawaban_konsultasi_perawat.respon,"+
+                        "jawaban_konsultasi_perawat.instruksi,jawaban_konsultasi_perawat.rencana "+
+                        "from konsultasi_perawat inner join petugas on konsultasi_perawat.nip=petugas.nip inner join dokter on konsultasi_perawat.kd_dokter_dikonsuli=dokter.kd_dokter "+
+                        "left join jawaban_konsultasi_perawat on jawaban_konsultasi_perawat.no_permintaan=konsultasi_perawat.no_permintaan "+
+                        "where konsultasi_perawat.no_rawat='"+norawat+"' order by konsultasi_perawat.tanggal").executeQuery();
+                    if(rs2.next()){
+                        htmlContent.append("<tr class='isi'>").
+                                        append("<td valign='top' width='2%'></td>").
+                                        append("<td valign='top' width='18%'>Konsultasi Perawat</td>").
+                                        append("<td valign='top' width='1%' align='center'>:</td>").
+                                        append("<td valign='top' width='79%'>").
+                                        append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>");
+                        do{
+                            htmlContent.append("<tr>").
+                                            append("<td valign='top'>").
+                                                append("PERMINTAAN KONSULTASI PERAWAT").
+                                                append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                    append("<tr>").
+                                                        append("<td width='33%'>Tanggal : ").append(rs2.getString("tanggalkonsultasi")).append("</td>").
+                                                        append("<td width='33%'>Perawat : ").append(rs2.getString("nip")).append(" ").append(rs2.getString("nama")).append("</td>").
+                                                        append("<td width='33%'>Dokter  : ").append(rs2.getString("kd_dokter_dikonsuli")).append(" ").append(rs2.getString("nm_dokter")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='100%' colspan='3'>Situation : ").append(rs2.getString("situation")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='100%' colspan='3'>Background : ").append(rs2.getString("background")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='100%' colspan='3'>Assessment : ").append(rs2.getString("assessment")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='100%' colspan='3'>Recommendation : ").append(rs2.getString("recomendation")).append("</td>").
+                                                    append("</tr>").
+                                                append("</table>").
+                                            append("</td>").
+                                        append("</tr>").
+                                        append("<tr>").
+                                            append("<td valign='top'>").
+                                                append("JAWABAN KONSULTASI").
+                                                append("<table width='100%' border='0' align='center' cellpadding='3px' cellspacing='0px' class='tbl_form'>").
+                                                    append("<tr>").
+                                                        append("<td width='30%'>Tanggal : ").append(rs2.getString("tanggaljawaban")).append("</td>").
+                                                        append("<td width='70%'>Respon : ").append(rs2.getString("respon")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='100%' colspan='2'>Instruksi : ").append(rs2.getString("instruksi")).append("</td>").
+                                                    append("</tr>").
+                                                    append("<tr>").
+                                                        append("<td width='100%' colspan='2'>Rencana : ").append(rs2.getString("rencana")).append("</td>").
+                                                    append("</tr>").
+                                                append("</table>").
+                                            append("</td>").
+                                        append("</tr>");
+                        }while(rs2.next());
+                        htmlContent.append("</table>").
+                                    append("</td>").
+                                    append("</tr>");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notifikasi : "+e);
+                } finally{
+                    if(rs2!=null){
+                        rs2.close();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Notif Konsultasi Perawat : "+e);
         }
     }
 

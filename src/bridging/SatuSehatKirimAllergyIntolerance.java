@@ -10,6 +10,7 @@ import fungsi.WarnaTable;
 import fungsi.batasInput;
 import fungsi.koneksiDB;
 import java.awt.Dimension;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
@@ -449,36 +450,41 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         try{
             htmlContent = new StringBuilder();
-            htmlContent.append(                             
-                "<tr class='isi'>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Alergi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas/Praktisi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Praktisi</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal</b></td>"+
-                    "<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Allergy Intolerance</b></td>"+
-                "</tr>"
-            );
+            htmlContent.append("<tr class='isi2'>").
+                    append("<td valign='top' colspan='11' align='center'>").
+                        append("<font size='4' face='Tahoma'>").append(akses.getnamars()).append("</font><br>").
+                        append(akses.getalamatrs()).append(", ").append(akses.getkabupatenrs()).append(", ").append(akses.getpropinsirs()).append("<br>").
+                        append(akses.getkontakrs()).append(", E-mail : ").append(akses.getemailrs()).append("<br><br>").
+                        append("<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT ALLERGY INTOLERANCE<br><br></font>").
+                    append("</td>").
+                append("</tr>").
+                append("<tr class='isi'>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal Registrasi</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.Rawat</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.RM</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Nama Pasien</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Pasien</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Encounter</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Alergi</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Petugas/Praktisi</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>No.KTP Praktisi</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>Tanggal</b></td>").
+                    append("<td valign='middle' bgcolor='#FFFAFA' align='center'><b>ID Allergy Intolerance</b></td>").
+                append("</tr>");
             for (i = 0; i < tabMode.getRowCount(); i++) {
-                htmlContent.append(
-                    "<tr class='isi'>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,1).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,2).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,3).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,4).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,5).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,6).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,7).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,8).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,9).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,10).toString()+"</td>"+
-                        "<td valign='top'>"+tbObat.getValueAt(i,11).toString()+"</td>"+
-                    "</tr>");
+                htmlContent.append("<tr class='isi'>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,1).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,2).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,3).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,4).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,5).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,6).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,7).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,8).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,9).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,10).toString()).append("</td>").
+                        append("<td valign='top'>").append(tbObat.getValueAt(i,11).toString()).append("</td>").
+                    append("</tr>");
             }
             LoadHTML.setText(
                 "<html>"+
@@ -489,7 +495,7 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
             );
             htmlContent=null;
 
-            File g = new File("file2.css");            
+            File g = new File("file2.css");
             BufferedWriter bg = new BufferedWriter(new FileWriter(g));
             bg.write(
                 ".isi td{border-right: 1px solid #e2e7dd;font: 8.5px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
@@ -504,27 +510,77 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
             );
             bg.close();
 
-            File f = new File("DataSatuSehatAllergyIntolerance.html");            
-            BufferedWriter bw = new BufferedWriter(new FileWriter(f));            
-            bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
-                        "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
-                        "<table width='1700px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
-                            "<tr class='isi2'>"+
-                                "<td valign='top' align='center'>"+
-                                    "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
-                                    akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
-                                    akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
-                                    "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT ALLERGY INTOLERANCE<br><br></font>"+        
-                                "</td>"+
-                           "</tr>"+
-                        "</table>")
-            );
-            bw.close();                         
-            Desktop.getDesktop().browse(f.toURI());
+            File f;
+            BufferedWriter bw;
+
+            String pilihan =(String) JOptionPane.showInputDialog(null,"Silahkan pilih laporan..!","Pilihan Cetak",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Laporan 1 (HTML)","Laporan 2 (WPS)","Laporan 3 (Excel)","Laporan 4 (CSV)"},"Laporan 1 (HTML)");
+            if(pilihan==null){
+                pilihan="";
+            }
+            switch (pilihan) {
+                case "Laporan 1 (HTML)":
+                    f = new File("DataSatuSehatAllergyIntolerance.html");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />")
+                    );
+                    bw.close();
+                    LoadHTML.setText("");
+                    Desktop.getDesktop().browse(f.toURI());
+                    break;
+                case "Laporan 2 (WPS)":
+                    f = new File("DataSatuSehatAllergyIntolerance.wps");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                "<table width='1700px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                    "<tr class='isi2'>"+
+                                        "<td valign='top' align='center'>"+
+                                            "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                            akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                            akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                            "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT ALLERGY INTOLERANCE<br><br></font>"+
+                                        "</td>"+
+                                   "</tr>"+
+                                "</table>")
+                    );
+                    bw.close();
+                    LoadHTML.setText("");
+                    Valid.panggilUrl2(f.toString());
+                    break;
+                case "Laporan 3 (Excel)":
+                    f = new File("DataSatuSehatAllergyIntolerance.xls");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("<head>","<head>"+
+                                "<link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" />"+
+                                "<table width='1700px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                    "<tr class='isi2'>"+
+                                        "<td valign='top' align='center'>"+
+                                            "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                            akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                            akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                            "<font size='2' face='Tahoma'>DATA PENGIRIMAN SATU SEHAT ALLERGY INTOLERANCE<br><br></font>"+
+                                        "</td>"+
+                                   "</tr>"+
+                                "</table>")
+                    );
+                    bw.close();
+                    LoadHTML.setText("");
+                    Valid.panggilUrl2(f.toString());
+                    break;
+                case "Laporan 4 (CSV)":
+                    f = new File("DataSatuSehatAllergyIntolerance.csv");
+                    bw = new BufferedWriter(new FileWriter(f));
+                    bw.write(LoadHTML.getText().replaceAll("\\s+"," ").replaceAll("\\s*</td>\\s*<td[^>]*>\\s*","\";\"").replaceAll("\\s*<tr[^>]*>\\s*<td[^>]*>\\s*","\"").replaceAll("\\s*</td>\\s*</tr>","\"\n").replaceAll("<br>"," ").replaceAll("<[^>]*>","").replaceAll("&nbsp;|&#160;"," ").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&quot;","\"\"").replaceAll("&amp;","&").trim());
+                    bw.close();
+                    LoadHTML.setText("");
+                    Valid.panggilUrl2(f.toString());
+                    break;
+            }
         }catch(Exception e){
             System.out.println("Notifikasi : "+e);
         }
-        this.setCursor(Cursor.getDefaultCursor());       
+        this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_BtnPrintActionPerformed
 
     private void TCariKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TCariKeyPressed
@@ -552,18 +608,22 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
     }//GEN-LAST:event_BtnCariKeyPressed
 
     private void BtnKirimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnKirimActionPerformed
+        if(!adaBarisDicentang("Kirim")){
+            return;
+        }
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&tbObat.getValueAt(i,11).toString().equals("")){
+            if(bolehProses(i,false)){
                 FileReader myObj=null;
                 try {
-                    String dicari=tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
+                    String dicari=v(i,7).replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
                            category="",coding_system="",coding_code="",coding_display="",text="";
                     myObj = new FileReader("./cache/alergisatusehat.iyem");
                     root = mapper.readTree(myObj);
                     response = root.path("alergi");
                     if(response.isArray()){
                         for(JsonNode list:response){
-                            if(dicari.contains(list.path("keyword").asText())){
+                            String kw=list.path("keyword").asText().trim();
+                            if(!kw.isEmpty()&&dicari.toLowerCase().contains(kw.toLowerCase())){
                                 category=list.path("category").asText();
                                 coding_system=list.path("coding_system").asText();
                                 coding_code=list.path("coding_code").asText();
@@ -576,6 +636,10 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                     if(!category.equals("")){
                         idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
                         idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
+                        if(idpraktisi==null||idpraktisi.equals("")||idpasien==null||idpasien.equals("")){
+                            System.out.println("Skip "+v(i,2)+" : ID praktisi/pasien tidak ditemukan di Satu Sehat, cek NIK (harus 16 digit). NIK praktisi: "+v(i,9)+", NIK pasien: "+v(i,5));
+                            continue;
+                        }
                         try{
                             headers = new HttpHeaders();
                             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -651,6 +715,8 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                         }catch(Exception e){
                             System.out.println("Notifikasi Bridging : "+e);
                         }
+                    }else{
+                        System.out.println("Skip "+v(i,2)+" : alergi '"+dicari+"' tidak cocok dengan keyword manapun di ./cache/alergisatusehat.iyem");
                     }
                     myObj.close();
                 } catch (Exception e) {
@@ -677,18 +743,22 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
     }//GEN-LAST:event_ppBersihkanActionPerformed
 
     private void BtnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnUpdateActionPerformed
+        if(!adaBarisDicentang("Update")){
+            return;
+        }
         for(i=0;i<tbObat.getRowCount();i++){
-            if(tbObat.getValueAt(i,0).toString().equals("true")&&(!tbObat.getValueAt(i,5).toString().equals(""))&&(!tbObat.getValueAt(i,6).toString().equals(""))&&(!tbObat.getValueAt(i,9).toString().equals(""))&&(!tbObat.getValueAt(i,11).toString().equals(""))){
+            if(bolehProses(i,true)){
                 FileReader myObj=null;
                 try {
-                    String dicari=tbObat.getValueAt(i,7).toString().replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
+                    String dicari=v(i,7).replaceAll("(\r\n|\r|\n|\n\r)","").replaceAll("\t", ""),
                            category="",coding_system="",coding_code="",coding_display="",text="";
                     myObj = new FileReader("./cache/alergisatusehat.iyem");
                     root = mapper.readTree(myObj);
                     response = root.path("alergi");
                     if(response.isArray()){
                         for(JsonNode list:response){
-                            if(dicari.contains(list.path("keyword").asText())){
+                            String kw=list.path("keyword").asText().trim();
+                            if(!kw.isEmpty()&&dicari.toLowerCase().contains(kw.toLowerCase())){
                                 category=list.path("category").asText();
                                 coding_system=list.path("coding_system").asText();
                                 coding_code=list.path("coding_code").asText();
@@ -701,6 +771,10 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                     if(!category.equals("")){
                         idpraktisi=cekViaSatuSehat.tampilIDParktisi(tbObat.getValueAt(i,9).toString());
                         idpasien=cekViaSatuSehat.tampilIDPasien(tbObat.getValueAt(i,5).toString());
+                        if(idpraktisi==null||idpraktisi.equals("")||idpasien==null||idpasien.equals("")){
+                            System.out.println("Skip "+v(i,2)+" : ID praktisi/pasien tidak ditemukan di Satu Sehat, cek NIK (harus 16 digit). NIK praktisi: "+v(i,9)+", NIK pasien: "+v(i,5));
+                            continue;
+                        }
                         try{
                             headers = new HttpHeaders();
                             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -768,6 +842,8 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                         }catch(Exception e){
                             System.out.println("Notifikasi Bridging : "+e);
                         }
+                    }else{
+                        System.out.println("Skip "+v(i,2)+" : alergi '"+dicari+"' tidak cocok dengan keyword manapun di ./cache/alergisatusehat.iyem");
                     }
                     myObj.close();
                 } catch (Exception e) {
@@ -886,7 +962,7 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                    (TCari.getText().equals("")?"":"and (reg_periksa.no_rawat like ? or reg_periksa.no_rkm_medis like ? or "+
                    "pasien.nm_pasien like ? or pasien.no_ktp like ? or pegawai.no_ktp like ? or pegawai.nama like ?) ");
             
-             String queryRanap = "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
+            String queryRanap = "select reg_periksa.tgl_registrasi,reg_periksa.jam_reg,reg_periksa.no_rawat,reg_periksa.no_rkm_medis,"+
                    "pasien.nm_pasien,pasien.no_ktp,satu_sehat_encounter.id_encounter,pemeriksaan_ranap.alergi,"+
                    "pegawai.nama,pegawai.no_ktp as ktppraktisi,pemeriksaan_ranap.tgl_perawatan,pemeriksaan_ranap.jam_rawat,"+
                    "ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'') as satu_sehat_allergy_intolerance "+
@@ -902,17 +978,20 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
             
              // Add conditions based on cmbStatus selection
             if (cmbStatus.getSelectedItem().toString().equals("Terkirim")) {
-                queryRalan += " and satu_sehat_allergy_intolerance.id_allergy_intolerance IS NOT NULL";
-                queryRanap += " and satu_sehat_allergy_intolerance.id_allergy_intolerance IS NOT NULL";
+                queryRalan += " and ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'')<>''";
+                queryRanap += " and ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'')<>''";
             }
 
             if (cmbStatus.getSelectedItem().toString().equals("Belum Terkirim")) {
-                queryRalan += " and satu_sehat_allergy_intolerance.id_allergy_intolerance IS NULL";
-                queryRanap += " and satu_sehat_allergy_intolerance.id_allergy_intolerance IS NULL";
+                queryRalan += " and ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'')=''";
+                queryRanap += " and ifnull(satu_sehat_allergy_intolerance.id_allergy_intolerance,'')=''";
             }
 
+            // Urutkan dari kunjungan terlama agar episode ANC dimulai dari kunjungan pertama
+            queryRalan += " order by reg_periksa.tgl_registrasi,reg_periksa.jam_reg";
+
             // Prepare and execute the query for Ralan
-            ps = koneksi.prepareStatement(queryRalan);      
+            ps = koneksi.prepareStatement(queryRalan);
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
                 ps.setString(2,Valid.SetTgl(DTPCari2.getSelectedItem()+""));
@@ -941,9 +1020,8 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
                 if(ps!=null){
                     ps.close();
                 }
-            }           
-           
-            // Prepare and execute the query for Ranap
+            }            
+            
             ps = koneksi.prepareStatement(queryRanap);
             try {
                 ps.setString(1,Valid.SetTgl(DTPCari1.getSelectedItem()+""));
@@ -990,6 +1068,59 @@ public final class SatuSehatKirimAllergyIntolerance extends javax.swing.JDialog 
         return tbObat;
     }
     
+    // ===== Helper tambahan (diagnosa & null-safe) =====
+    private String v(int row, int col) {
+        Object o = tbObat.getValueAt(row, col);
+        return o == null ? "" : o.toString().trim();
+    }
+
+    private boolean adaBarisDicentang(String aksi) {
+        int dicentang = 0;
+        for (int r = 0; r < tbObat.getRowCount(); r++) {
+            if (v(r, 0).equals("true")) {
+                dicentang++;
+            }
+        }
+        System.out.println(aksi + " diklik, total baris: " + tbObat.getRowCount() + ", dicentang: " + dicentang);
+        if (dicentang == 0) {
+            JOptionPane.showMessageDialog(rootPane, "Belum ada data yang dicentang (kolom P)..!!");
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Cek apakah baris layak diproses, dan cetak alasan jika dilewati.
+     * @param update false = kirim baru (ID Allergy harus kosong), true = update (ID Allergy harus terisi)
+     */
+    private boolean bolehProses(int row, boolean update) {
+        if (!v(row, 0).equals("true")) {
+            return false;
+        }
+        String noRawat = v(row, 2);
+        if (v(row, 5).isEmpty()) {
+            System.out.println("Skip " + noRawat + " : No.KTP pasien kosong");
+            return false;
+        }
+        if (v(row, 6).isEmpty()) {
+            System.out.println("Skip " + noRawat + " : ID Encounter kosong");
+            return false;
+        }
+        if (v(row, 9).isEmpty()) {
+            System.out.println("Skip " + noRawat + " : No.KTP praktisi kosong");
+            return false;
+        }
+        if (update && v(row, 11).isEmpty()) {
+            System.out.println("Skip " + noRawat + " : belum punya ID Allergy Intolerance, gunakan tombol Kirim");
+            return false;
+        }
+        if (!update && !v(row, 11).isEmpty()) {
+            System.out.println("Skip " + noRawat + " : sudah terkirim (ID " + v(row, 11) + "), gunakan tombol Update");
+            return false;
+        }
+        return true;
+    }
+
     private void runBackground(Runnable task) {
         if (ceksukses) return;
         if (executor.isShutdown() || executor.isTerminated()) return;
